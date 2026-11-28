@@ -81,6 +81,8 @@
 #altdt .altdt-hero .d{font-size:20px;line-height:1.5;max-width:58ch;opacity:.92}
 #altdt .altdt-hero .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 #altdt .altdt-hero .facts span{font-size:16px;line-height:1.3;border-radius:8px;padding:6px 12px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+/* Med gradientbild: svart text (färgen sätts i renderStage), mörkare faktarutor */
+#altdt .altdt-hero.altg-on .facts span{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(28,28,28,.18)}
 #altdt .altdt-ms{position:relative;z-index:1;background:rgba(255,255,255,.9);color:#1c1c1c;border-radius:var(--r-sm);padding:20px 22px;max-width:300px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #altdt .altdt-ms .lbl{font-family:var(--head);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #altdt .altdt-ms b{display:block;font-family:var(--head);font-weight:400;font-size:34px;line-height:1;letter-spacing:-.03em;margin:10px 0 8px}
@@ -358,7 +360,7 @@ function renderList(){
 function renderStage(){
   var y = TERM;
   $('.altdt-stage').innerHTML =
-    '<div class="altdt-hero' + gOn(y) + '" style="--tc:' + y.c + ';--tf:' + y.fg + '">' + gLay(y, 'hero') + ARCHES +
+    '<div class="altdt-hero' + gOn(y) + '" style="--tc:' + y.c + ';--tf:' + (gOn(y) ? '#1c1c1c' : y.fg) + '">' + gLay(y, 'hero') + ARCHES +
       '<div><p class="altdt-eyebrow">' + esc(y.eyebrow) + '</p><h3>' + esc(y.title) + '</h3>' +
         '<p class="d">' + esc(y.lead) + '</p>' +
         '<div class="facts">' + y.facts.map(function(f){ return '<span>' + esc(f) + '</span>'; }).join('') + '</div>' +
