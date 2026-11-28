@@ -352,7 +352,7 @@ function card(c){
   var dim = state.kind && ((state.kind === 'hs' && c.fhs) || (state.kind !== 'hs' && c.t !== state.kind)) ? ' dim' : '';
   var tags = (f ? '<span class="altap-tag' + (c.fhs ? ' k' : '') + '" title="' + esc(f[1]) + '">' + f[0] + '</span>' : '') +
              (!c.valbar && !c.fhs ? '<span class="altap-tag">' + a[0] + '</span>' : '');
-  return '<article class="altap-card' + dim + '" style="--c:' + (c.valbar ? 'var(--accent)' : a[1]) + '">' +
+  return '<article class="altap-card' + dim + '" data-code="' + esc(c.code) + '" style="--c:' + (c.valbar ? 'var(--accent)' : a[1]) + '">' +
     '<div class="altap-card-top"><span class="code"><i></i>' + esc(c.display) + '</span><span class="hp">' +
       (c.hp ? sv(c.hp) + ' hp' : c.fhs ? 'Folkhögskolekurs' : c.valbar ? 'Valfri' : 'Se kursplan') + '</span></div>' +
     '<h4>' + esc(c.name) + '</h4>' +
@@ -420,8 +420,31 @@ $('.altap-years').addEventListener('keydown', function(e){
   if (e.key === 'ArrowLeft') { e.preventDefault(); go(state.y - 1, true); }
 });
 
+/* ---------- Kursinfo i popup (kursinfo.js) ----------
+   Klick på en kursruta öppnar en ruta med kursens uppgifter, knapp till kursplanen
+   och texten "Innehåll och arbetsformer" ur kursplanen. */
+function withKurs(fn){
+  if (window.ALTKurs) return fn();
+  var s = document.querySelector('script[data-altkurs-js]');
+  if (!s){ s = document.createElement('script'); s.src = window.ALTKURS_SRC || 'https://akademi-for-ledarskap-och-teologi.github.io/hemsida/kursinfo.js'; s.setAttribute('data-altkurs-js', '1'); document.head.appendChild(s); }
+  s.addEventListener('load', fn);
+}
+function kursInfo(el){
+  var code = el.getAttribute('data-code'); if (!code) return null;
+  var c = currentCourses().filter(function(x){ return x.code === code; })[0]; if (!c || c.valbar) return null;
+  var a = AMNEN[c.amne], f = c.t ? FORMER[c.t] : null;
+  var alts = String(c.display).split(' · ').slice(1);
+  var pdfs = [{ id:ALTKurs.idFrom(kpLink(c).href), code:c.code }].concat(alts.map(function(k){ return { id:KP.ids[k] || KP.ids[k + 'S'], code:k }; }))
+    .filter(function(p){ return p.id; });
+  pdfs.forEach(function(p){ p.label = 'Kursplan' + (pdfs.length > 1 ? ' ' + p.code : ''); });
+  return { code:c.display, name:c.name, hp:c.hp ? sv(c.hp) + ' hp' : (c.fhs ? 'Folkhögskolekurs' : ''),
+           color:c.fhs ? '#2f575f' : a[1], tags:[f && f[0], !c.fhs && a[0]].filter(Boolean),
+           notes:[c.note, c.altNote], pdfs:pdfs, fallback:LINKS.kursplaner };
+}
+
 /* ---------- Start ---------- */
 renderYears(); render(); syncKursplaner();
 withGrad(function(){ G().get(GB, function(){ renderYears(); render(); }); });
+withKurs(function(){ ALTKurs.bind(root, '.altap-card[data-code]', kursInfo); });
 })();
 </script>

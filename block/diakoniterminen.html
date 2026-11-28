@@ -400,8 +400,31 @@ root.addEventListener('click', function(e){
   }
 });
 
+/* ---------- Kursinfo i popup (kursinfo.js) ----------
+   Klick på en kursruta öppnar en ruta med kursens uppgifter, knapp till kursplanen
+   och texten "Innehåll och arbetsformer" ur kursplanen. */
+function withKurs(fn){
+  if (window.ALTKurs) return fn();
+  var s = document.querySelector('script[data-altkurs-js]');
+  if (!s){ s = document.createElement('script'); s.src = window.ALTKURS_SRC || 'https://akademi-for-ledarskap-och-teologi.github.io/hemsida/kursinfo.js'; s.setAttribute('data-altkurs-js', '1'); document.head.appendChild(s); }
+  s.addEventListener('load', fn);
+}
+function kursInfo(el){
+  var code = el.getAttribute('data-code'); if (!code) return null;
+  var c = currentCourses().filter(function(x){ return x.code === code; })[0]; if (!c || c.valbar) return null;
+  var a = AMNEN[c.amne], f = c.t ? FORMER[c.t] : null;
+  var alts = String(c.display).split(' · ').slice(1);
+  var pdfs = [{ id:ALTKurs.idFrom(kpLink(c).href), code:c.code }].concat(alts.map(function(k){ return { id:KP.ids[k] || KP.ids[k + 'S'], code:k }; }))
+    .filter(function(p){ return p.id; });
+  pdfs.forEach(function(p){ p.label = 'Kursplan' + (pdfs.length > 1 ? ' ' + p.code : ''); });
+  return { code:c.display, name:c.name, hp:c.hp ? sv(c.hp) + ' hp' : (c.fhs ? 'Folkhögskolekurs' : ''),
+           color:c.fhs ? '#2f575f' : a[1], tags:[f && f[0], !c.fhs && a[0]].filter(Boolean),
+           notes:[c.note, c.altNote], pdfs:pdfs, fallback:LINKS.kursplaner };
+}
+
 /* ---------- Start ---------- */
 render(); syncKursplaner();
 withGrad(function(){ G().get(GB, function(){ render(); }); });
+withKurs(function(){ ALTKurs.bind(root, '.altdt-card[data-code], .altdt-lane', kursInfo); });
 })();
 </script>

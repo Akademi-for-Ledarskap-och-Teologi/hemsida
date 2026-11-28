@@ -87,6 +87,15 @@ Bilderna i rutorna (med färgtoning) styrs från Google Drive – inte här i ko
 Koden ligger i `gradientbilder.js` och används av teologiaret, pastorsprogram, teologiprogram,
 diakoniterminen, missionsterminen, ansokan, kurskatalog och bibellasningskalkylator.
 
+## Kursinfo i popup
+
+Klickar man på en kursruta i teologiaret, pastorsprogram, teologiprogram, diakoniterminen,
+missionsterminen eller kurskatalogen öppnas en ruta med kursens uppgifter, knapp till kursplanen
+och texten under **Innehåll och arbetsformer**. Texten läses direkt ur kursplanens PDF i Drive-mappen
+*KURSPLANER HEMSIDA* (samma som länkarna "Kursplan ↓"), så den uppdateras när kursplanen byts ut.
+Koden ligger i `kursinfo.js`. Texten sparas i besökarens webbläsare; byts en kursplan ut får den
+ett nytt Drive-id och läses då om automatiskt. Hittas ingen sådan rubrik i PDF:en visas bara knappen till kursplanen.
+
 ## Överlämning
 
 Repot ligger i organisationen **Akademi-for-Ledarskap-och-Teologi** på GitHub. Lägg till den som tar över som *Owner*
