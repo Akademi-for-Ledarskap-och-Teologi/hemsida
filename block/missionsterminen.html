@@ -150,7 +150,10 @@
   #altmt .altmt-yr .n{font-size:40px}
   #altmt .altmt-yr .t{font-size:15px}
   #altmt .altmt-yr .f{top:12px;right:12px;font-size:10px}
-  #altmt .altmt-hero{grid-template-columns:1fr;padding:36px 26px 30px;gap:24px}
+  #altmt .altmt-hero{grid-template-columns:minmax(0,1fr);padding:30px 20px 24px;gap:22px}
+  #altmt .altmt-hero h3{font-size:clamp(20px,8.4cqi,34px);overflow-wrap:anywhere}
+  #altmt .altmt-hero .d{font-size:18px}
+  #altmt .altmt-hero .facts span{font-size:15px}
   #altmt .altmt-arches{right:-18%;height:130%;opacity:.12}
   #altmt .altmt-ms{max-width:none}
   #altmt .altmt-tracks .altmt-pill{flex:1;justify-content:center;white-space:normal;text-align:center;padding:13px 14px}
@@ -164,15 +167,16 @@
 #altmt .altmt-plan-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 #altmt .altmt-plan-top h4{font-size:20px;text-transform:uppercase}
 #altmt .altmt-plan-top span{font-family:var(--head);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-#altmt .altmt-axis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-family:var(--head);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#altmt .altmt-axis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px;font-family:var(--head);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 #altmt .altmt-axis span{background:var(--bg);border-radius:8px;padding:8px 12px;text-align:center}
-#altmt .altmt-lanes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#altmt .altmt-lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 #altmt .altmt-lanes > .all{grid-column:1 / -1}
 #altmt .altmt-lanes > .vt2{grid-column:2}
 #altmt .altmt-lane{display:flex;flex-direction:column;gap:4px;width:100%;border:0;border-radius:var(--r-sm);padding:16px 20px;text-align:left;cursor:pointer;background:var(--c);color:var(--fc);font:inherit;transition:transform .3s var(--ease),box-shadow .3s var(--ease),opacity .3s}
 #altmt .altmt-lane:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 #altmt .altmt-lane .c{font-family:var(--head);font-size:12px;letter-spacing:.06em;opacity:.85}
-#altmt .altmt-lane .n{font-family:var(--head);font-size:clamp(15px,1.6vw,19px);line-height:1.15;text-transform:uppercase}
+#altmt .altmt-lane .n{font-family:var(--head);font-size:clamp(15px,1.6vw,19px);line-height:1.15;text-transform:uppercase;overflow-wrap:anywhere;hyphens:auto}
+#altmt .altmt-lane .p{display:none}
 #altmt .altmt-lane .m{font-size:16px;opacity:.85}
 #altmt .altmt-fl{background:#2f575f;color:#e5e3dc;border-radius:var(--r-sm);padding:10px;display:flex;flex-direction:column;gap:10px}
 #altmt .altmt-lanes.has-sel .altmt-lane[aria-pressed="false"]{opacity:.45}
@@ -183,6 +187,11 @@
 @media(max-width:640px){
   #altmt .altmt-plan{padding:20px 16px}
   #altmt .altmt-lane{padding:14px 16px}
+  /* Mobil: kurserna under varandra, perioden står i varje ruta */
+  #altmt .altmt-axis{display:none}
+  #altmt .altmt-lanes{grid-template-columns:minmax(0,1fr)}
+  #altmt .altmt-lanes > .vt2{grid-column:auto}
+  #altmt .altmt-lane .p{display:block;font-family:var(--head);font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-bottom:2px}
 }
 @media(prefers-reduced-motion:reduce){
   #altmt *,#altmt *::before,#altmt *::after{animation:none!important;transition:none!important}
@@ -325,8 +334,9 @@ function lane(r){
   var c = course(r), x = r[4] || {}, f = FORMER[c.t];
   var meta = c.fhs ? 'Folkhögskolekurs · 50 %' : sv(c.hp) + ' hp · ' + (f ? f[0] : '');
   var cls = x.span === 'all' ? 'all' : x.span === 2 ? 'vt2' : 'vt1';
+  var per = x.span === 'all' ? 'Hela terminen · v. 03–22' : x.span === 2 ? 'VT2 · v. 13–22' : 'VT1 · v. 03–12';
   return '<button type="button" class="altmt-lane ' + cls + (c.fhs ? ' fl' : '') + '" data-act="sel" data-code="' + esc(c.code) + '" aria-pressed="' + (state.sel === c.code) + '" style="--c:' + (c.fhs ? '#2f575f' : '#c07a63') + ';--fc:#fff">' +
-    '<span class="c">' + esc(c.display) + '</span><span class="n">' + esc(c.name) + '</span><span class="m">' + meta + '</span></button>';
+    '<span class="p">' + per + '</span><span class="c">' + esc(c.display) + '</span><span class="n">' + esc(c.name) + '</span><span class="m">' + meta + '</span></button>';
 }
 function renderPlan(){
   var el = $('.altmt-lanes'); if (!el) return;
