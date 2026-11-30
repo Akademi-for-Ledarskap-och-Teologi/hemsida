@@ -181,6 +181,34 @@
   #altty .altty-cta{grid-template-columns:1fr;padding:28px 24px}
   #altty .altty-btn{padding:11px 16px}
 }
+/* ---------- Studiegång (när kurserna går under läsåret) ---------- */
+#altty .altty-plan{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:28px;margin:24px 0 8px;animation:altty-up .6s var(--ease) both}
+#altty .altty-plan-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+#altty .altty-plan-top h4{font-size:20px;text-transform:uppercase}
+#altty .altty-plan-top span{font-family:var(--head);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#altty .altty-blocks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#altty .altty-blk{display:flex;flex-direction:column;gap:8px;min-width:0}
+#altty .altty-blk > b{display:block;font-family:var(--head);font-weight:400;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--bg);border-radius:8px;padding:8px 10px;text-align:center}
+#altty .altty-blk > b small{font-family:var(--text);font-size:14px;letter-spacing:0;text-transform:none;margin-left:4px}
+#altty .altty-blk.ht > b{box-shadow:inset 0 -3px 0 var(--accent)}
+#altty .altty-blk.vt > b{box-shadow:inset 0 -3px 0 var(--teal)}
+#altty .altty-lane{flex:1;display:flex;flex-direction:column;gap:4px;width:100%;border:0;border-radius:var(--r-sm);padding:14px 16px;text-align:left;cursor:pointer;background:var(--c);color:var(--fc);font:inherit;transition:transform .3s var(--ease),box-shadow .3s var(--ease),opacity .3s}
+#altty .altty-lane:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+#altty .altty-lane .c{font-family:var(--head);font-size:11px;letter-spacing:.06em;opacity:.85}
+#altty .altty-lane .n{font-family:var(--head);font-size:clamp(13px,1.3vw,16px);line-height:1.15;text-transform:uppercase}
+#altty .altty-lane .m{font-size:15px;opacity:.85}
+#altty .altty-blocks.has-sel .altty-lane[aria-pressed="false"]{opacity:.45}
+#altty .altty-lane[aria-pressed="true"]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--c)}
+#altty .altty-plan-note{margin-top:16px;font-size:16px;color:var(--muted)}
+#altty .altty-card.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent),var(--shadow-lg)}
+@media(max-width:900px){ #altty .altty-blocks{grid-template-columns:repeat(2,1fr)} }
+@media(max-width:640px){
+  #altty .altty-plan{padding:20px 16px}
+  #altty .altty-blocks{grid-template-columns:1fr}
+  #altty .altty-blk{flex-direction:row;flex-wrap:wrap}
+  #altty .altty-blk > b{flex-basis:100%}
+  #altty .altty-lane{flex:1 1 0;min-width:0;padding:12px 14px}
+}
 @media(prefers-reduced-motion:reduce){
   #altty *,#altty *::before,#altty *::after{animation:none!important;transition:none!important}
 }
@@ -256,6 +284,21 @@ var YEARS = [
   }
 ];
 
+/* ---------- Studiegång: när kurserna går under läsåret ----------
+   kurskod: [block, dag]   block 0 = HT1 (v. 35–44), 1 = HT2 (v. 45–02), 2 = VT1 (v. 03–12), 3 = VT2 (v. 13–22)
+                           dag: 'O' = onsdagar, 'T' = torsdagar
+   Källa: "Högskolekurser läsåret 2026/2027" (KURSÖVERSIKT HEMSIDA i Drive).
+   Studiegången visas för ett år så fort minst en av årets kurser finns här –
+   lägg till år 2–4 här när blocken är bestämda. */
+var STUDIEGANG = {
+  AA101P:[0,'O'], PT101P:[0,'T'],
+  BI101P:[1,'O'], HS101P:[1,'T'],
+  RI101P:[2,'O'], BI102P:[2,'T'],
+  HS102P:[3,'O'], BI103P:[3,'T']
+};
+var SG_BLOCK = [['HT1','v. 35–44','ht'], ['HT2','v. 45–02','ht'], ['VT1','v. 03–12','vt'], ['VT2','v. 13–22','vt']];
+var SG_DAG = { O:'Onsdagar', T:'Torsdagar', F:'Fredagar' };
+
 /* ---------- Hjälpfunktioner ---------- */
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function sv(n){ return String(n).replace('.', ','); }
@@ -329,10 +372,40 @@ function gOn(y){ return G() && G().entry(GB, y.label || y.name) ? ' altg-on' : '
 function gLay(y, where){ return G() ? G().layers(GB, y.label || y.name, where, y.c) : ''; }
 
 /* ---------- Tillstånd ---------- */
-var state = { y:0, kind:'' };
+var state = { sel:'', y:0, kind:'' };
 var h = location.hash.match(/val=(\d)/); if (h && +h[1] >= 1 && +h[1] <= YEARS.length) state.y = +h[1] - 1;
 
 function currentCourses(){ return (YEARS[state.y].courses || []).map(course); }
+
+/* ---------- Studiegång ---------- */
+function fgFor(hex){
+  var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1c1c1c' : '#fff';
+}
+function planHtml(){
+  var list = currentCourses().filter(function(c){ return STUDIEGANG[c.code]; });
+  if (!list.length) return '';
+  var cols = SG_BLOCK.map(function(){ return []; });
+  list.forEach(function(c){ cols[STUDIEGANG[c.code][0]].push(c); });
+  cols.forEach(function(col){ col.sort(function(a, b){ return STUDIEGANG[a.code][1] < STUDIEGANG[b.code][1] ? -1 : 1; }); });
+  return '<div class="altty-plan"><div class="altty-plan-top"><h4>Studiegång</h4><span>Klicka på en kurs</span></div>' +
+    '<div class="altty-blocks' + (state.sel ? ' has-sel' : '') + '">' + cols.map(function(col, i){
+      var b = SG_BLOCK[i];
+      return '<div class="altty-blk ' + b[2] + '"><b>' + b[0] + '<small>' + b[1] + '</small></b>' + col.map(function(c){
+        var col_ = AMNEN[c.amne][1];
+        return '<button type="button" class="altty-lane" data-act="sel" data-code="' + esc(c.code) + '" aria-pressed="' + (state.sel === c.code) + '" style="--c:' + col_ + ';--fc:' + fgFor(col_) + '">' +
+          '<span class="c">' + esc(c.display) + '</span><span class="n">' + esc(c.name) + '</span><span class="m">' + (c.hp ? sv(c.hp) + ' hp · ' : '') + SG_DAG[STUDIEGANG[c.code][1]] + '</span></button>';
+      }).join('') + '</div>';
+    }).join('') + '</div>' +
+    '<p class="altty-plan-note">Läsåret har fyra block på ungefär tio veckor. I varje block läser du två kurser parallellt – en på onsdagar och en på torsdagar.</p>' +
+  '</div>';
+}
+function selectCourse(code){
+  state.sel = state.sel === code ? '' : code;
+  var bl = $('.altty-blocks'); if (bl) bl.classList.toggle('has-sel', !!state.sel);
+  root.querySelectorAll('.altty-lane').forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.code === state.sel); });
+  root.querySelectorAll('.altty-card').forEach(function(x){ x.classList.toggle('sel', !!state.sel && x.dataset.code === state.sel); });
+}
 
 /* ---------- Rendering ---------- */
 function renderYears(){
@@ -387,6 +460,7 @@ function renderStage(){
       '<div class="altty-ms"><p class="lbl">' + y.ms.lbl + '</p><b>' + y.ms.big + '</b><p>' + esc(y.ms.text) + '</p></div>' +
     '</div>' +
     (y.next ? renderNext(y) :
+      planHtml() +
       '<div class="altty-listhead"><p class="altty-count"></p><div class="altty-chips" role="group" aria-label="Markera ämnesområde">' +
         KINDS.map(function(k){ return '<button type="button" class="altty-chip" data-act="kind" data-k="' + k[0] + '" aria-pressed="' + (state.kind === k[0]) + '">' + k[1] + '</button>'; }).join('') +
       '</div></div>' +
@@ -403,7 +477,7 @@ function render(){ syncYears(); renderStage(); }
 
 /* ---------- Händelser ---------- */
 function go(i, focus){
-  state.y = Math.max(0, Math.min(YEARS.length - 1, i)); state.kind = '';
+  state.y = Math.max(0, Math.min(YEARS.length - 1, i)); state.kind = ''; state.sel = '';
   try { history.replaceState(null, '', '#val=' + (state.y + 1)); } catch (e) {}
   render();
   if (focus) root.querySelectorAll('.altty-yr')[state.y].focus();
@@ -411,6 +485,7 @@ function go(i, focus){
 root.addEventListener('click', function(e){
   var b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
   var act = b.dataset.act;
+  if (act === 'sel') { selectCourse(b.dataset.code); return; }
   if (act === 'year') go(+b.dataset.i);
   else if (act === 'go') { go(state.y + +b.dataset.d); try { $('.altty-years').scrollIntoView({ behavior:'smooth', block:'start' }); } catch (err) {} }
   else if (act === 'kind') {
@@ -449,6 +524,6 @@ function kursInfo(el){
 /* ---------- Start ---------- */
 renderYears(); render(); syncKursplaner();
 withGrad(function(){ G().get(GB, function(){ renderYears(); render(); }); });
-withKurs(function(){ ALTKurs.bind(root, '.altty-card[data-code]', kursInfo); });
+withKurs(function(){ ALTKurs.bind(root, '.altty-card[data-code], .altty-lane', kursInfo); });
 })();
 </script>
