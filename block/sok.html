@@ -56,8 +56,15 @@
 @media(max-width:640px){
   #alt-sok .box{padding:20px 18px}
   #alt-sok .search input{font-size:19px;padding:13px 0}
-  #alt-sok .hit{padding:16px 16px}
-  #alt-sok .hit h3{font-size:17px}
+  #alt-sok .status{margin:16px 4px 8px}
+  #alt-sok .list{gap:8px}
+  #alt-sok .hit{padding:14px 16px}
+  /* Mobil: bara sidnamnet – sökvägen döljs */
+  #alt-sok .hit .pg{font-size:10px;min-width:0}
+  #alt-sok .hit .pg span{display:none}
+  #alt-sok .hit h3{font-size:17px;margin:4px 0}
+  /* Utdraget kortas till två rader */
+  #alt-sok .hit p{font-size:15px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
 </style>
 
