@@ -201,6 +201,8 @@
 #altty .altty-other{margin-top:18px}
 #altty .altty-other > b{display:block;font-family:var(--head);font-weight:400;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
 #altty .altty-other > div{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#altty .altty-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:16px;color:var(--muted)}
+#altty .altty-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px;background:var(--c)}
 #altty .altty-plan-note{margin-top:16px;font-size:16px;color:var(--muted)}
 @media(max-width:900px){
   #altty .altty-lane{padding:12px 12px}
@@ -390,6 +392,12 @@ function fgFor(hex){
   var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
   return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1c1c1c' : '#fff';
 }
+/* Färgförklaring: ämnesområdena som finns bland kurserna */
+function legendHtml(list){
+  var seen = [];
+  list.forEach(function(c){ if (!c.valbar && seen.indexOf(c.amne) < 0) seen.push(c.amne); });
+  return '<div class="altty-legend">' + seen.map(function(a){ return '<span style="--c:' + AMNEN[a][1] + '"><i></i>' + AMNEN[a][0] + '</span>'; }).join('') + '</div>';
+}
 /* Läs arket: block "HT1", "HT1–HT2", "HT2–VT1" ... och veckodag */
 var SG = {};
 function applyOverview(rows){
@@ -473,6 +481,7 @@ function planHtml(){
   return '<div class="altty-plan' + (state.sel ? ' has-sel' : '') + '"><div class="altty-plan-top"><h4>Studiegång</h4><span>Klicka på en kurs</span></div>' +
     '<div class="altty-blocks">' + html + '</div>' +
     (other.length ? '<div class="altty-other"><b>Övriga kurser under året</b><div>' + other.map(function(c){ return laneHtml(c, null); }).join('') + '</div></div>' : '') +
+    legendHtml(list) +
     '<p class="altty-plan-note">Läsåret har fyra block på ungefär tio veckor. Kurser i samma block läses parallellt.</p>' +
   '</div>';
 }

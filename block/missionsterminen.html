@@ -178,11 +178,12 @@
 #altmt .altmt-lane .n{font-family:var(--head);font-size:clamp(15px,1.6vw,19px);line-height:1.15;text-transform:uppercase;overflow-wrap:anywhere;hyphens:auto}
 #altmt .altmt-lane .p{display:none}
 #altmt .altmt-lane .m{font-size:16px;opacity:.85}
-#altmt .altmt-fl{background:#2f575f;color:#e5e3dc;border-radius:var(--r-sm);padding:10px;display:flex;flex-direction:column;gap:10px}
+#altmt .altmt-fl{background:#c5c2a0;color:#1c1c1c;border-radius:var(--r-sm);padding:10px;display:flex;flex-direction:column;gap:10px}
 #altmt .altmt-lanes.has-sel .altmt-lane[aria-pressed="false"]{opacity:.45}
 #altmt .altmt-lane[aria-pressed="true"]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--c)}
 #altmt .altmt-legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:16px;color:var(--muted)}
 #altmt .altmt-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px;background:var(--c)}
+#altmt .altmt-legend{gap:8px 18px}
 #altmt .altmt-card.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent),var(--shadow-lg)}
 @media(max-width:640px){
   #altmt .altmt-plan{padding:20px 16px}
@@ -329,13 +330,24 @@ function gLay(y, where){ return G() ? G().layers(GB, y.title, where, y.c) : ''; 
 var state = { kind:'', sel:'' };
 function currentCourses(){ return ALL.map(course); }
 
+function fgFor(hex){
+  var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1c1c1c' : '#fff';
+}
+/* Färgförklaring: ämnesområdena som finns bland kurserna */
+function legendHtml(list){
+  var seen = [];
+  list.forEach(function(c){ if (!c.valbar && seen.indexOf(c.amne) < 0) seen.push(c.amne); });
+  return '<div class="altmt-legend">' + seen.map(function(a){ return '<span style="--c:' + AMNEN[a][1] + '"><i></i>' + AMNEN[a][0] + '</span>'; }).join('') + '</div>';
+}
+
 /* ---------- Rendering ---------- */
 function lane(r){
-  var c = course(r), x = r[4] || {}, f = FORMER[c.t];
+  var c = course(r), x = r[4] || {}, f = FORMER[c.t], a = AMNEN[c.amne];
   var meta = c.fhs ? 'Folkhögskolekurs · 50 %' : sv(c.hp) + ' hp · ' + (f ? f[0] : '');
   var cls = x.span === 'all' ? 'all' : x.span === 2 ? 'vt2' : 'vt1';
   var per = x.span === 'all' ? 'Hela terminen · v. 03–22' : x.span === 2 ? 'VT2 · v. 13–22' : 'VT1 · v. 03–12';
-  return '<button type="button" class="altmt-lane ' + cls + (c.fhs ? ' fl' : '') + '" data-act="sel" data-code="' + esc(c.code) + '" aria-pressed="' + (state.sel === c.code) + '" style="--c:' + (c.fhs ? '#2f575f' : '#c07a63') + ';--fc:#fff">' +
+  return '<button type="button" class="altmt-lane ' + cls + (c.fhs ? ' fl' : '') + '" data-act="sel" data-code="' + esc(c.code) + '" aria-pressed="' + (state.sel === c.code) + '" style="--c:' + a[1] + ';--fc:' + fgFor(a[1]) + '">' +
     '<span class="p">' + per + '</span><span class="c">' + esc(c.display) + '</span><span class="n">' + esc(c.name) + '</span><span class="m">' + meta + '</span></button>';
 }
 function renderPlan(){
@@ -378,7 +390,7 @@ function renderStage(){
     '<div class="altmt-plan"><div class="altmt-plan-top"><h4>Studiegång</h4><span>Klicka på en kurs</span></div>' +
       '<div class="altmt-axis"><span>VT1 · v. 03–12</span><span>VT2 · v. 13–22</span></div>' +
       '<div class="altmt-lanes"></div>' +
-      '<div class="altmt-legend"><span style="--c:#2f575f"><i></i>Folkhögskolekurs</span><span style="--c:#c07a63"><i></i>Högskolekurs, 7,5 hp</span></div>' +
+      legendHtml(ALL.map(course)) +
     '</div>' +
     '<div class="altmt-cta"><div><h4>Redo att söka?</h4><p>Ansökan till hösten är öppen 15 mars–15 april. Osäker på om terminen passar dig? Prata med studievägledningen.</p></div>' +
       '<div class="b"><a class="altmt-pill accent" href="' + LINKS.ansokan + '">Till ansökan <span class="arr">→</span></a><a class="altmt-pill line" href="' + LINKS.vagledning + '">Studievägledning</a></div></div>';
