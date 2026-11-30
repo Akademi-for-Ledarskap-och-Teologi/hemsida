@@ -426,7 +426,7 @@ function kursInfo(el){
     .filter(function(p){ return p.id; });
   pdfs.forEach(function(p){ p.label = 'Kursplan' + (pdfs.length > 1 ? ' ' + p.code : ''); });
   return { code:c.display, name:c.name, hp:c.hp ? sv(c.hp) + ' hp' : (c.fhs ? 'Folkhögskolekurs' : ''),
-           color:c.fhs ? '#2f575f' : a[1], tags:[f && f[0], !c.fhs && a[0]].filter(Boolean),
+           color:a[1], tags:[f && f[0], !c.fhs && a[0]].filter(Boolean),
            notes:[c.note, c.altNote], pdfs:pdfs, fallback:LINKS.kursplaner };
 }
 
