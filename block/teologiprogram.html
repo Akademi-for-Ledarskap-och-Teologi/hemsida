@@ -501,6 +501,17 @@ function kursInfo(el){
            notes:[c.note, c.altNote], pdfs:pdfs, fallback:LINKS.kursplaner };
 }
 
+/* ---------- Ta bort markeringen i studiegången ----------
+   Klick var som helst utanför kursrutorna (även när kursinfo-rutan stängs) eller Esc
+   tar bort markeringen så att allt syns som vanligt igen. */
+document.addEventListener('click', function(e){
+  if (!state.sel || !e.target.closest) return;
+  if (e.target.closest('[data-act="sel"]')) return;                        // klick på en annan kurs i studiegången
+  if (e.target.closest('.altkm-box') && !e.target.closest('[data-x]')) return; // klick inne i kursinfo-rutan (utom Stäng)
+  selectCourse('');
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && state.sel) { selectCourse(''); } });
+
 /* ---------- Start ---------- */
 renderYears(); render(); syncKursplaner();
 withGrad(function(){ G().get(GB, function(){ renderYears(); render(); }); });
