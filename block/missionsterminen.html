@@ -380,10 +380,6 @@ function renderStage(){
       '<div class="altmt-lanes"></div>' +
       '<div class="altmt-legend"><span style="--c:#2f575f"><i></i>Folkhögskolekurs</span><span style="--c:#c07a63"><i></i>Högskolekurs, 7,5 hp</span></div>' +
     '</div>' +
-    '<div class="altmt-listhead"><p class="altmt-count"></p><div class="altmt-chips" role="group" aria-label="Markera kurstyp">' +
-      KINDS.map(function(k){ return '<button type="button" class="altmt-chip" data-act="kind" data-k="' + k[0] + '" aria-pressed="' + (state.kind === k[0]) + '">' + k[1] + '</button>'; }).join('') +
-    '</div></div>' +
-    '<div class="altmt-list"></div>' +
     '<div class="altmt-cta"><div><h4>Redo att söka?</h4><p>Ansökan till hösten är öppen 15 mars–15 april. Osäker på om terminen passar dig? Prata med studievägledningen.</p></div>' +
       '<div class="b"><a class="altmt-pill accent" href="' + LINKS.ansokan + '">Till ansökan <span class="arr">→</span></a><a class="altmt-pill line" href="' + LINKS.vagledning + '">Studievägledning</a></div></div>';
   renderPlan(); renderList();
