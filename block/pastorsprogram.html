@@ -23,7 +23,7 @@
   <header class="altap-head">
     <p class="altap-eyebrow">Pastorsprogrammet</p>
     <h2 class="altap-title">År för år</h2>
-    <p class="altap-lead">Klicka dig igenom programmets fyra år. Se vilka kurser du läser, var du kan ta ut diplom eller examen – och öppna kursplanerna direkt.</p>
+    <p class="altap-lead">Klicka dig igenom programmets fyra år. Se vilka kurser du läser varje år – och öppna kursplanerna direkt.</p>
   </header>
 
   <ol class="altap-years" role="tablist" aria-label="Välj år"></ol>
@@ -246,28 +246,25 @@ var YEARS = [
     ],
     ms:{ lbl:'Efter år 1', big:'60 hp', text:'Ett helt år teologi – grunden för resten av programmet.' }
   },
-  { n:2, name:'Ledarskap & praktik', title:'Ledarskap och praktik', c:'#c07a63', fg:'#e5e3dc', flag:'Diplom',
+  { n:2, name:'Ledarskap & praktik', title:'Ledarskap och praktik', c:'#c07a63', fg:'#e5e3dc', flag:'',
     lead:'Större fokus på praktik. Två ledarkurser på folkhögskola löper parallellt med de teologiska kurserna.',
     facts:['Praktik ca 6 h/vecka','Två ledarkurser'],
     courses:[
       ['HS201P','Kyrkohistoria'], ['HS202P','Evangelisk, baptistisk och pentekostal teologi'],
       ['BI201P','Bibelns budskap'], ['RI201P','Mötet med den andre'],
       ['L01','Modigt ledarskap',null,'Ges på 50 % studietakt.'], ['L02','Tjänande ledarskap',null,'Ges på 50 % studietakt.']
-    ],
-    ms:{ lbl:'Efter två år', big:'Diplom', text:'Tvåårigt diplom.' }
+    ]
   },
-  { n:3, name:'Välj inriktning', title:'Välj inriktning', c:'#303636', fg:'#e5e3dc', flag:'120 hp',
-    lead:'Under tredje året väljer du mellan förkunnande och pastoralt ledarskap.',
-    facts:['Praktik ca 6 h/vecka'],
-    tracks:[
-      { id:'fork', label:'Förkunnande ledarskap', lead:'Fokus på predikan och bibeltexterna: homiletik, profeterna och Paulus.',
-        courses:[ ['L03','Förkunnande ledarskap'], ['PT201L','Homiletik'],
-                  ['BI202P','Profeterna',null,'Kan bytas mot bibliska språk.'], ['BI203P','Paulus',null,'Kan bytas mot bibliska språk.'] ] },
-      { id:'past', label:'Pastoralt ledarskap', lead:'Fokus på gudstjänst och kyrka: liturgik, ecklesiologi och en valbar kurs.',
-        courses:[ ['L04','Pastoralt ledarskap'], ['PT202L','Liturgik'], ['HS203P','Kristus och kyrkan'],
-                  ['','Valbar kurs',null,'Välj en kurs bland ALT:s utbud.'] ] }
-    ],
-    ms:{ lbl:'Efter tre år', big:'120 hp', text:'Treårigt diplom och högskoleexamen i teologi.' }
+  { n:3, name:'Förkunnelse & pastoralt ledarskap', title:'Förkunnelse och pastoralt ledarskap', c:'#303636', fg:'#e5e3dc', flag:'120 hp',
+    lead:'Under tredje året läser alla både Förkunnande ledarskap och Pastoralt ledarskap. I sista blocket på våren väljer du en valbar kurs.',
+    facts:['Praktik ca 6 h/vecka','Två ledarkurser','En valbar kurs'],
+    courses:[
+      ['L03','Förkunnande ledarskap'], ['L04','Pastoralt ledarskap'],
+      ['PT201L','Homiletik'], ['PT202L','Liturgik'],
+      ['BI202P','Profeterna',null,'Kan bytas mot bibliska språk.'], ['BI203P','Paulus',null,'Kan bytas mot bibliska språk.'],
+      ['HS203P','Kristus och kyrkan'],
+      ['','Valbar kurs',null,'Läses i sista blocket på våren. Välj en kurs bland ALT:s utbud.']
+    ]
   },
   { n:4, name:'Kandidatåret', title:'Kandidatåret', c:'#c8a24a', fg:'#1c1c1c', flag:'180 hp',
     lead:'Det sista året knyter ihop teologi och ledarskap – och du skriver din kandidatuppsats.',
@@ -495,7 +492,7 @@ function selectCourse(code){
 function renderYears(){
   $('.altap-years').innerHTML = YEARS.map(function(y, i){
     return '<li><button type="button" class="altap-yr' + gOn(y) + '" role="tab" data-act="year" data-i="' + i + '" style="--tc:' + y.c + ';--tf:' + y.fg + '">' + gLay(y, 'tab') +
-      '<span class="f">' + y.flag + '</span><span class="n">År ' + y.n + '</span><span class="t">' + esc(y.name) + '</span></button></li>';
+      (y.flag ? '<span class="f">' + y.flag + '</span>' : '') + '<span class="n">År ' + y.n + '</span><span class="t">' + esc(y.name) + '</span></button></li>';
   }).join('');
 }
 function syncYears(){
@@ -537,7 +534,7 @@ function renderStage(){
         }).join('') + '</div>' : '') +
         (y.facts && y.facts.length ? '<div class="facts">' + y.facts.map(function(f){ return '<span>' + esc(f) + '</span>'; }).join('') + '</div>' : '') +
       '</div>' +
-      '<div class="altap-ms"><p class="lbl">' + y.ms.lbl + '</p><b>' + y.ms.big + '</b><p>' + esc(y.ms.text) + '</p></div>' +
+      (y.ms ? '<div class="altap-ms"><p class="lbl">' + y.ms.lbl + '</p><b>' + y.ms.big + '</b><p>' + esc(y.ms.text) + '</p></div>' : '') +
     '</div>' +
     (hasPlan() ? planHtml() :
       '<div class="altap-listhead"><p class="altap-count"></p><div class="altap-chips" role="group" aria-label="Markera kurstyp">' +
