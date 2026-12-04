@@ -376,7 +376,10 @@ function renderResult(animateShelf){
   fun.push(r > 0.85 && r < 1.15 ? 'Det är ungefär lika länge som ' + c[1] + ref :
     r > 1 ? 'Det är <b>' + fmt(r, 1) + ' gånger</b> så lång tid som ' + c[1] + ref :
             'Det är bara <b>' + fmt(r * 100) + ' %</b> av tiden för ' + c[1] + ref);
-  fun.push('Med en kopp kaffe per lästillfälle blir det <b>' + fmt(R.sessions) + ' koppar</b>.');
+  // Kaffe: en kopp (1,5 dl) per påbörjad halvtimme läsning
+  var cupsPer = Math.max(1, Math.ceil(hours * 60 / R.sessions / 30));
+  var liters = R.sessions * cupsPer * 0.15;
+  fun.push('Med en kopp kaffe per påbörjad halvtimme läsning går det åt <b>' + fmt(liters, liters < 10 ? 1 : 0) + ' liter kaffe</b>.');
   $('.ab-fun').innerHTML = fun.map(function(f){ return '<li>' + f + '</li>'; }).join('');
 
   // Bokhyllan
