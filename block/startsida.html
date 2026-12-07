@@ -162,8 +162,9 @@
 #alt-start .empty a{color:var(--ink);text-decoration:underline}
 @keyframes as-shim{to{background-position:-150% 0}}
 
-/* ================= 4. Dagens ord + vägen vidare ================= */
-#alt-start .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+/* ================= 4. Dagens grekiska ord + 5. vägen vidare ================= */
+#alt-start .duo{display:flex}
+#alt-start .duo > .flip{flex:1}
 #alt-start .flip{perspective:1600px;display:flex}
 #alt-start .flip__in{flex:1;display:grid;min-height:340px;transition:transform .8s var(--ease);transform-style:preserve-3d}
 #alt-start .flip.is-flipped .flip__in{transform:rotateY(180deg)}
@@ -201,20 +202,22 @@
 #alt-start .o-btn.teal{background:var(--teal)}
 #alt-start .o-streak{margin-top:10px;font-family:var(--head);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-height:1em}
 #alt-start .o-streak b{font-weight:400;color:var(--accent)}
-#alt-start .dark{background:var(--ink);color:#fff;border-radius:var(--r);padding:34px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);position:relative;overflow:hidden;isolation:isolate}
+#alt-start .dark{margin-top:96px;background:var(--ink);color:#fff;border-radius:var(--r);padding:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 40px;align-items:center;box-shadow:var(--shadow);position:relative;overflow:hidden;isolation:isolate}
 #alt-start .dark .lines{position:absolute;right:-30px;bottom:-90px;width:220px;height:auto;color:#fff;opacity:.1;z-index:-1}
 #alt-start .dark .lines path{fill:none;stroke:currentColor;stroke-width:55}
-#alt-start .dark h3{font-size:clamp(24px,2.4vw,30px);text-transform:uppercase}
+#alt-start .dark h3{font-size:clamp(24px,2.6vw,34px);text-transform:uppercase}
+#alt-start .dark__txt{display:flex;flex-direction:column;gap:14px;max-width:62ch}
 #alt-start .dark p{opacity:.82}
 #alt-start .dark .state{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.35}
 #alt-start .dark .state .live{margin-top:7px}
 #alt-start .dark .state.is-closed .live{background:var(--accent)}
 #alt-start .dark .state.is-closed .live::after{display:none}
-#alt-start .dark .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+#alt-start .dark .btns{display:flex;flex-direction:column;gap:10px}
 
 /* ================= Mindre skärmar ================= */
 @media (max-width:900px){
-  #alt-start .top,#alt-start .cols,#alt-start .duo{grid-template-columns:minmax(0,1fr)}
+  #alt-start .top,#alt-start .cols,#alt-start .dark{grid-template-columns:minmax(0,1fr)}
+  #alt-start .dark .btns{flex-direction:row;flex-wrap:wrap}
   #alt-start .way__d{display:none}
 }
 @media (max-width:640px){
@@ -238,8 +241,9 @@
   #alt-start .ev__date b{font-size:24px}
   #alt-start .ev__date{padding-right:8px}
   #alt-start .face{padding:24px 22px 20px}
-  #alt-start .dark{padding:26px 22px}
-  #alt-start .dark .btns .pill{flex:1}
+  #alt-start .dark{padding:28px 22px;margin-top:72px}
+  #alt-start .dark .btns{flex-direction:column}
+  #alt-start .dark .btns .pill{width:100%;white-space:normal;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){
   #alt-start *,#alt-start *::before,#alt-start *::after{animation:none!important;transition:none!important}
@@ -295,25 +299,29 @@
     </div>
   </section>
 
-  <!-- ===== 4. Dagens ord + vägen vidare ===== -->
+  <!-- ===== 4. Dagens grekiska ord ===== -->
   <section class="sec" aria-labelledby="as-ord-h">
     <div class="sec-head">
-      <div><div class="eyebrow" data-as="ord-date">Idag</div><h2 id="as-ord-h">Dagens ord</h2></div>
+      <div><div class="eyebrow" data-as="ord-date">Idag</div><h2 id="as-ord-h">Dagens grekiska ord</h2></div>
     </div>
     <div class="duo">
       <div class="flip" data-as="flip"></div>
-      <div class="dark">
-        <h3>Funderar du på att plugga hos oss?</h3>
-        <p>Studievägledningen hjälper dig att hitta rätt utbildning, eller hör av dig med det du undrar över.</p>
-        <div class="state" data-as="state"><span class="live"></span><span data-as="state-t"></span></div>
-        <div class="btns">
-          <a class="pill pill--accent" href="/studievagledning">Boka studievägledning <span class="arr">→</span></a>
-          <a class="pill pill--light" href="/kontakt">Kontakta oss</a>
-        </div>
-      </div>
     </div>
     <p class="o-streak" data-as="streak" aria-live="polite"></p>
   </section>
+
+  <!-- ===== 5. Vägen vidare ===== -->
+  <div class="dark">
+    <div class="dark__txt">
+    <h3>Funderar du på att plugga hos oss?</h3>
+    <p>Studievägledningen hjälper dig att hitta rätt utbildning, eller hör av dig med det du undrar över.</p>
+    <div class="state" data-as="state"><span class="live"></span><span data-as="state-t"></span></div>
+    </div>
+    <div class="btns">
+      <a class="pill pill--accent" href="/studievagledning">Boka studievägledning <span class="arr">→</span></a>
+      <a class="pill pill--light" href="/kontakt">Kontakta oss</a>
+    </div>
+  </div>
 
 <script>
 (function(){
