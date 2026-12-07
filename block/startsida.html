@@ -90,10 +90,10 @@
 #alt-start .more{margin-top:12px}
 
 /* ================= 2. Vägar in (bågarna) ================= */
-#alt-start .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:40px}
+#alt-start .ways{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:space-between;gap:clamp(10px,3vw,40px);margin-top:40px}
 #alt-start .ways > li{display:flex}
 #alt-start .way{flex:1;display:flex;flex-direction:column;gap:16px;text-align:center}
-#alt-start .arch{--tc:var(--slate);position:relative;display:block;aspect-ratio:4/5;border-radius:999px 999px var(--r) var(--r);overflow:hidden;background:var(--tc);isolation:isolate;box-shadow:var(--shadow);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+#alt-start .arch{--tc:var(--slate);position:relative;display:block;aspect-ratio:2/3;border-radius:999px 999px var(--r) var(--r);overflow:hidden;background:var(--tc);isolation:isolate;box-shadow:var(--shadow);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 #alt-start .arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .7s var(--ease)}
 #alt-start .arch::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,color-mix(in srgb,var(--tc) 92%,transparent) 0%,color-mix(in srgb,var(--tc) 40%,transparent) 34%,transparent 62%)}
 #alt-start .arch .lines{position:absolute;left:-14%;bottom:-6%;width:62%;height:auto;color:#fff;opacity:.28;pointer-events:none;z-index:-1}
@@ -111,29 +111,28 @@
 #alt-start .badge.is-closed .live::after{display:none}
 
 /* ================= 3. Aktuellt ================= */
-#alt-start .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-#alt-start .big{--nc:var(--teal);border-radius:var(--r);background:var(--nc);color:var(--fg);padding:34px 36px 32px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);isolation:isolate}
+#alt-start .akt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+#alt-start .big{--nc:var(--teal);border-radius:var(--r);background:var(--nc);color:var(--fg);padding:26px 30px 26px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);isolation:isolate}
 #alt-start .big--news{--nc:#c07a63;color:#fff}
-#alt-start .big__img{display:block;margin:-34px -36px 8px;aspect-ratio:16/9;overflow:hidden;background:rgba(255,255,255,.08);position:relative}
+#alt-start .big__img{display:block;margin:-26px -30px 6px;aspect-ratio:21/9;overflow:hidden;background:rgba(255,255,255,.08);position:relative}
 #alt-start .big__img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s var(--ease)}
 #alt-start .big__img:hover img{transform:scale(1.03)}
 #alt-start .big__img::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(to top,var(--nc),transparent)}
 #alt-start .big .eyebrow{color:inherit;opacity:.85;display:flex;align-items:center;gap:8px}
 #alt-start .big--news .live{background:#fff}
-#alt-start .big h3{font-size:clamp(26px,3vw,40px);line-height:1.02;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#alt-start .big h3{font-size:clamp(22px,2.2vw,30px);line-height:1.04;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #alt-start .big h3 a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-#alt-start .big p{font-size:19px;opacity:.9;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#alt-start .big p{font-size:17px;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #alt-start .big__date{display:flex;align-items:flex-end;gap:14px;margin:4px 0 2px}
-#alt-start .big__day{font-family:var(--head);font-size:clamp(64px,7vw,88px);line-height:.8;letter-spacing:-.05em}
+#alt-start .big__day{font-family:var(--head);font-size:clamp(48px,5vw,64px);line-height:.8;letter-spacing:-.05em}
 #alt-start .big__mon{font-family:var(--head);font-size:14px;letter-spacing:.12em;text-transform:uppercase;line-height:1.3;opacity:.85;padding-bottom:4px}
 #alt-start .facts{display:flex;flex-wrap:wrap;gap:8px}
 #alt-start .fact{font-size:16px;background:rgba(255,255,255,.14);border-radius:8px;padding:6px 12px}
-#alt-start .big__actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:auto;padding-top:12px;align-items:center}
+#alt-start .big__actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:auto;padding-top:6px;align-items:center}
 #alt-start .big .textlink{color:inherit}
-#alt-start .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
 #alt-start .col h3{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px 4px}
-#alt-start .top > div,#alt-start .col{display:flex;flex-direction:column}
-#alt-start .top .big,#alt-start .top .empty{flex:1}
+#alt-start .bigwrap,#alt-start .col{display:flex;flex-direction:column}
+#alt-start .bigwrap .big,#alt-start .bigwrap .empty{flex:1}
 #alt-start .rows{flex:1;display:flex;flex-direction:column;gap:10px}
 #alt-start .rows > *{flex:1}
 #alt-start .rows > li{display:flex}
@@ -157,7 +156,7 @@
 #alt-start .ev h4{font-size:clamp(16px,1.4vw,19px);line-height:1.12;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #alt-start .ev__sub{font-size:16px;color:var(--muted);margin-top:3px}
 #alt-start .skel{border-radius:var(--r-sm);background:linear-gradient(100deg,#f3eeea 30%,#fbf9f7 50%,#f3eeea 70%);background-size:300% 100%;animation:as-shim 1.4s infinite;min-height:96px}
-#alt-start .skel--big{min-height:460px;border-radius:var(--r)}
+#alt-start .skel--big{min-height:360px;border-radius:var(--r)}
 #alt-start .empty{background:var(--card);border-radius:var(--r);padding:32px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
 #alt-start .empty a{color:var(--ink);text-decoration:underline}
 @keyframes as-shim{to{background-position:-150% 0}}
@@ -216,7 +215,8 @@
 
 /* ================= Mindre skärmar ================= */
 @media (max-width:900px){
-  #alt-start .top,#alt-start .cols,#alt-start .dark{grid-template-columns:minmax(0,1fr)}
+  #alt-start .akt,#alt-start .dark{grid-template-columns:minmax(0,1fr)}
+  #alt-start .a-news{order:1}#alt-start .a-newslist{order:2}#alt-start .a-cal{order:3;margin-top:28px}#alt-start .a-callist{order:4}
   #alt-start .dark .btns{flex-direction:row;flex-wrap:wrap}
   #alt-start .way__d{display:none}
 }
@@ -230,11 +230,19 @@
   #alt-start .hit p{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   /* Bågarna: tre små bågar bredvid varandra */
   #alt-start .ways{gap:10px;margin-top:28px}
-  #alt-start .arch{aspect-ratio:3/4;border-radius:999px 999px 14px 14px}
+  #alt-start .arch{border-radius:999px 999px 14px 14px}
   #alt-start .arch .lines{width:90%;left:-30%;opacity:.22}
   #alt-start .arch__t{bottom:12px;font-size:clamp(11px,3.4vw,15px);letter-spacing:0}
-  #alt-start .big{padding:28px 22px 24px}
-  #alt-start .big__img{margin:-28px -22px 6px}
+  #alt-start .akt{gap:12px}
+  #alt-start .big{padding:18px 18px 18px;gap:6px}
+  #alt-start .big__img{margin:-18px -18px 4px;aspect-ratio:2/1}
+  #alt-start .big h3{font-size:20px}
+  #alt-start .big p{display:none}
+  #alt-start .big__day{font-size:44px}
+  #alt-start .big__mon{font-size:12px}
+  #alt-start .fact{font-size:14px;padding:4px 10px}
+  #alt-start .big .pill{min-height:44px;padding:10px 18px}
+  #alt-start .skel--big{min-height:260px}
   #alt-start .row{grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:12px;padding:8px 12px 8px 8px}
   #alt-start .row .ex{display:none}
   #alt-start .ev{grid-template-columns:48px minmax(0,30%) minmax(0,1fr);gap:10px;padding:8px 12px 8px 8px}
@@ -289,13 +297,11 @@
         <a class="textlink" href="/kalender">Hela kalendern <span class="arr">→</span></a>
       </div>
     </div>
-    <div class="top" aria-live="polite">
-      <div data-as="news-big"><div class="skel skel--big"></div></div>
-      <div data-as="cal-big"><div class="skel skel--big"></div></div>
-    </div>
-    <div class="cols">
-      <div class="col"><h3>Senaste nytt</h3><div class="rows" data-as="news-list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
-      <div class="col"><h3>Kommande</h3><ul class="rows" data-as="cal-list"><li class="skel"></li><li class="skel"></li><li class="skel"></li></ul></div>
+    <div class="akt" aria-live="polite">
+      <div class="bigwrap a-news" data-as="news-big"><div class="skel skel--big"></div></div>
+      <div class="bigwrap a-cal" data-as="cal-big"><div class="skel skel--big"></div></div>
+      <div class="col a-newslist"><h3>Senaste nytt</h3><div class="rows" data-as="news-list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+      <div class="col a-callist"><h3>Kommande</h3><ul class="rows" data-as="cal-list"><li class="skel"></li><li class="skel"></li><li class="skel"></li></ul></div>
     </div>
   </section>
 
