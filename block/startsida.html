@@ -733,9 +733,12 @@ function withGrad(fn){
   s.addEventListener("load",fn);
 }
 withGrad(function(){ ALTGrad.get(CONFIG.gradBlock,function(){
-  ALTGrad.img($("img-om"),CONFIG.gradBlock,"Om oss","tab");
-  ALTGrad.img($("img-utb"),CONFIG.gradBlock,"Utbildning","tab");
-  ALTGrad.img($("img-ans"),CONFIG.gradBlock,"Ansökan","tab");
+  /* Bild, läge, zoom och (valfritt) färg på linjer och toning styrs från arket */
+  [["img-om","Om oss"],["img-utb","Utbildning"],["img-ans","Ansökan"]].forEach(function(r){
+    var im=$(r[0]); ALTGrad.img(im,CONFIG.gradBlock,r[1],"tab");
+    var e=ALTGrad.entry(CONFIG.gradBlock,r[1]), a=im&&im.closest(".arch");
+    if(a&&e&&e.c){ a.style.setProperty("--c",e.c); a.style.setProperty("--d",e.c); }
+  });
 }); });
 
 /* Hela ord bryts aldrig: är ett ord för långt för rutan krymps rubriken lite i taget (minst 60 %) */
