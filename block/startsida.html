@@ -6,7 +6,7 @@
      Delarna pratar med varandra:
        • Sökningen letar även i nyheterna och kalendern som redan laddats.
        • Ansökningsperioderna (CONFIG.periods) styr både Ansökan-bågen och slutrutan.
-       • Dagens ord kan starta en sökning ("grekiska") i sökrutan högst upp.
+       • "Läs grekiska hos oss" på dagens ord leder till Teologiåret (CONFIG.learnUrl).
        • Det som händer idag/nyss får en markering i kalendern och nyheterna.
      Bilderna i bågarna kan bytas i Drive-arket "Gradientbilder – koppling till block":
        Block = startsida, Ruta = Om oss / Utbildning / Ansökan.
@@ -359,7 +359,7 @@ var CONFIG = {
     { term: "hösttermin", open: [3,15],  close: [4,15],  startOffset: 0 },
     { term: "vårtermin",  open: [10,15], close: [11,15], startOffset: 1 }
   ],
-  learnQuery: "grekiska",                 // vad "Läs grekiska hos oss" söker på
+  learnUrl: "/teologiaret",               // vart "Läs grekiska hos oss" leder
   indexUrl: "https://akademi-for-ledarskap-och-teologi.github.io/hemsida/sokindex.json",
   gradBlock: "startsida",
   wordRuta: "Dagens grekiska ord",       // raden i Gradientbilder-arket för ordkortet
@@ -704,7 +704,7 @@ function renderWord(){
       '<div class="o-meta">'+(u?'<a class="o-tag" href="'+u+'" target="_blank" rel="noopener" tabindex="-1">Läs '+esc(word[5])+' ↗</a>':'<span class="o-tag">'+esc(word[5])+'</span>')+'<span class="o-tag">Strong '+esc(word[4])+'</span></div>'+
       '<div class="o-acts">'+(canSpeak?'<button type="button" class="o-btn" data-act="say" tabindex="-1">Lyssna ♪</button>':'')+
         '<button type="button" class="o-btn ghost" data-act="flip" tabindex="-1">↻ Vänd tillbaka</button>'+
-        '<button type="button" class="o-btn teal" data-act="learn" tabindex="-1">Läs grekiska hos oss <span class="arr">→</span></button></div>'+
+        '<a class="o-btn teal" href="'+CONFIG.learnUrl+'" tabindex="-1">Läs grekiska hos oss <span class="arr">→</span></a></div>'+
     '</div></div>';
 }
 function setFlip(on){
@@ -717,7 +717,6 @@ $("flip").addEventListener("click",function(e){
   var b=e.target.closest("[data-act]"); if(!b) return;
   var a=b.dataset.act;
   if(a==="flip") setFlip(!$("flip").classList.contains("is-flipped"));
-  else if(a==="learn") ask(CONFIG.learnQuery,true);
   else if(a==="say"&&canSpeak){ var u=new SpeechSynthesisUtterance(word[0]); u.lang="el-GR"; u.rate=.75; speechSynthesis.cancel(); speechSynthesis.speak(u); }
 });
 (function streak(){
