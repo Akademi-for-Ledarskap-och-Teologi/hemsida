@@ -90,21 +90,25 @@
 #alt-start .more{margin-top:12px}
 
 /* ================= 2. Vägar in (bågarna) ================= */
-#alt-start .ways{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:space-between;gap:clamp(10px,3vw,40px);margin-top:40px}
+#alt-start .ways{display:grid;grid-template-columns:repeat(3,minmax(0,250px));justify-content:center;column-gap:clamp(48px,8vw,120px);margin-top:72px}
 #alt-start .ways > li{display:flex}
-#alt-start .way{flex:1;display:flex;flex-direction:column;gap:16px;text-align:center}
-#alt-start .arch{--tc:var(--slate);position:relative;display:block;aspect-ratio:2/3;border-radius:999px 999px var(--r) var(--r);overflow:hidden;background:var(--tc);isolation:isolate;box-shadow:var(--shadow);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
-#alt-start .arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .7s var(--ease)}
-#alt-start .arch::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,color-mix(in srgb,var(--tc) 92%,transparent) 0%,color-mix(in srgb,var(--tc) 40%,transparent) 34%,transparent 62%)}
-#alt-start .arch .lines{position:absolute;left:-14%;bottom:-6%;width:62%;height:auto;color:#fff;opacity:.28;pointer-events:none;z-index:-1}
-#alt-start .arch .lines path{fill:none;stroke:currentColor;stroke-width:55}
-#alt-start .arch__t{position:absolute;left:0;right:0;bottom:26px;color:#fff;font-family:var(--head);font-size:clamp(20px,2.4vw,30px);line-height:1;text-transform:uppercase;letter-spacing:-.01em}
-#alt-start .way:hover .arch{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
-#alt-start .way:hover .arch img{transform:scale(1.03)}
-#alt-start .way--om .arch{--tc:#2f575f}
-#alt-start .way--utb .arch{--tc:#303636}
-#alt-start .way--ans .arch{--tc:#9a5a46}
-#alt-start .way__d{font-size:18px;line-height:1.4;color:var(--muted);max-width:30ch;margin:0 auto}
+#alt-start .way{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:22px;text-align:center}
+/* Bågfönster: foto i en ren båge, tre tunna linjebågar runt om (som i logotypen) */
+#alt-start .arch{--c:#2f575f;position:relative;display:block;aspect-ratio:2/3;width:100%}
+#alt-start .way--om .arch{--c:#2f575f}
+#alt-start .way--utb .arch{--c:#303636}
+#alt-start .way--ans .arch{--c:#c07a63}
+#alt-start .ph{position:absolute;inset:0;border-radius:999px 999px 6px 6px;overflow:hidden;background:var(--c);box-shadow:0 1px 2px rgba(28,28,28,.05),0 14px 30px rgba(28,28,28,.12)}
+#alt-start .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+#alt-start .ring{position:absolute;bottom:0;border:2.5px solid var(--c);border-bottom:0;border-radius:999px 999px 0 0;pointer-events:none;transition:inset .5s var(--ease),opacity .5s}
+#alt-start .ring.r1{inset:-12px -12px 0 -12px}
+#alt-start .ring.r2{inset:-24px -24px 0 -24px;opacity:.6}
+#alt-start .ring.r3{inset:-36px -36px 0 -36px;opacity:.3}
+#alt-start .way:hover .ring.r1{inset:-15px -15px 0 -15px}
+#alt-start .way:hover .ring.r2{inset:-30px -30px 0 -30px;opacity:.75}
+#alt-start .way:hover .ring.r3{inset:-45px -45px 0 -45px;opacity:.45}
+#alt-start .way:hover .ph img{transform:scale(1.03)}
+#alt-start .arch__t{display:block;color:var(--ink);font-family:var(--head);font-size:clamp(18px,1.8vw,24px);line-height:1;text-transform:uppercase;letter-spacing:-.01em;transition:color .2s}
 #alt-start .badge{display:inline-flex;align-items:center;gap:8px;align-self:center;font-family:var(--head);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:var(--card);border-radius:999px;padding:8px 14px;box-shadow:var(--shadow)}
 #alt-start .badge .live{width:8px;height:8px;flex-basis:8px}
 #alt-start .badge.is-closed .live{background:var(--accent)}
@@ -218,8 +222,7 @@
   #alt-start .akt,#alt-start .dark{grid-template-columns:minmax(0,1fr)}
   #alt-start .a-news{order:1}#alt-start .a-newslist{order:2}#alt-start .a-cal{order:3;margin-top:28px}#alt-start .a-callist{order:4}
   #alt-start .dark .btns{flex-direction:row;flex-wrap:wrap}
-  #alt-start .way__d{display:none}
-}
+  }
 @media (max-width:640px){
   #alt-start{font-size:18px}
   #alt-start .sec{margin-top:72px}
@@ -228,11 +231,14 @@
   #alt-start .hit .pg span{display:none}
   #alt-start .hit h3{font-size:17px}
   #alt-start .hit p{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  /* Bågarna: tre små bågar bredvid varandra */
-  #alt-start .ways{gap:10px;margin-top:28px}
-  #alt-start .arch{border-radius:999px 999px 14px 14px}
-  #alt-start .arch .lines{width:90%;left:-30%;opacity:.22}
-  #alt-start .arch__t{bottom:12px;font-size:clamp(11px,3.4vw,15px);letter-spacing:0}
+  /* Bågarna: tre små bågfönster bredvid varandra */
+  #alt-start .ways{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:30px;margin-top:40px;padding:0 10px}
+  #alt-start .way{gap:14px}
+  #alt-start .ring{border-width:1.5px}
+  #alt-start .ring.r1{inset:-5px -5px 0 -5px}
+  #alt-start .ring.r2{inset:-10px -10px 0 -10px}
+  #alt-start .ring.r3{display:none}
+  #alt-start .arch__t{font-size:clamp(11px,3.4vw,15px);letter-spacing:0}
   #alt-start .akt{gap:12px}
   #alt-start .big{padding:18px 18px 18px;gap:6px}
   #alt-start .big__img{margin:-18px -18px 4px;aspect-ratio:5/2}
@@ -282,13 +288,16 @@
   <!-- ===== 2. Vägar in ===== -->
   <ul class="ways" aria-label="Hitta rätt">
     <li><a class="way way--om" href="/om-oss">
-      <span class="arch"><img data-as="img-om" alt="" loading="lazy" src="https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/bbc6e113-7616-424e-9019-886f24b6da2e/Arches+-+2.jpg?format=750w"><span class="arch__t">Om oss</span></span>
+      <span class="arch"><span class="ring r3"></span><span class="ring r2"></span><span class="ring r1"></span><span class="ph"><img data-as="img-om" alt="" loading="lazy" src="https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/bbc6e113-7616-424e-9019-886f24b6da2e/Arches+-+2.jpg?format=750w"></span></span>
+      <span class="arch__t">Om oss</span>
     </a></li>
     <li><a class="way way--utb" href="/utbildning">
-      <span class="arch"><img data-as="img-utb" alt="" loading="lazy" src="https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/acd91f40-fa2f-404e-8299-a738fe0c6950/DSC04094.jpg?format=750w"><span class="arch__t">Utbildning</span></span>
+      <span class="arch"><span class="ring r3"></span><span class="ring r2"></span><span class="ring r1"></span><span class="ph"><img data-as="img-utb" alt="" loading="lazy" src="https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/acd91f40-fa2f-404e-8299-a738fe0c6950/DSC04094.jpg?format=750w"></span></span>
+      <span class="arch__t">Utbildning</span>
     </a></li>
     <li><a class="way way--ans" href="/ansokan">
-      <span class="arch"><img data-as="img-ans" alt="" loading="lazy" src="https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/fd9cf3d1-1b1e-40f8-b341-d20f4d0dbf89/ALT+Dagarna+HT2639+-+stor.jpeg?format=750w"><span class="arch__t">Ansökan</span></span>
+      <span class="arch"><span class="ring r3"></span><span class="ring r2"></span><span class="ring r1"></span><span class="ph"><img data-as="img-ans" alt="" loading="lazy" src="https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/fd9cf3d1-1b1e-40f8-b341-d20f4d0dbf89/ALT+Dagarna+HT2639+-+stor.jpeg?format=750w"></span></span>
+      <span class="arch__t">Ansökan</span>
     </a></li>
   </ul>
 
@@ -368,7 +377,7 @@ function daysUntil(ts){ return Math.round((new Date(dayKey(ts))-new Date(dayKey(
 function rel(ts){ var d=daysUntil(ts); if(d<=0) return "Idag"; if(d===1) return "Imorgon"; if(d<14) return "Om "+d+" dagar"; if(d<60) return "Om "+Math.round(d/7)+" veckor"; return "Om "+Math.round(d/30)+" månader"; }
 function getJSON(url){ return fetch(url+"?format=json&_="+Date.now(),{credentials:"same-origin"}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }); }
 var ARCHES='<svg class="lines" viewBox="325 29 1282 1871" aria-hidden="true" preserveAspectRatio="xMaxYMin meet"><path d="M351 1900V670A614 614 0 0 1 1579 670V1900"/><path d="M442 1900V670A523 523 0 0 1 1488 670V1900"/><path d="M533 1900V670A432 432 0 0 1 1397 670V1900"/><path d="M624 1900V670A341 341 0 0 1 1306 670V1900"/><path d="M715 1900V670A250 250 0 0 1 1215 670V1900"/><path d="M806 1900V670A159 159 0 0 1 1124 670V1900"/><path d="M897 1900V670A68 68 0 0 1 1033 670V1900"/></svg>';
-[].forEach.call(root.querySelectorAll(".arch,.dark"),function(a){ a.insertAdjacentHTML("afterbegin",ARCHES); });
+[].forEach.call(root.querySelectorAll(".dark"),function(a){ a.insertAdjacentHTML("afterbegin",ARCHES); });
 
 /* Delat läge – det som de olika delarna använder tillsammans */
 var STATE = { news:[], events:[], apply:null };
