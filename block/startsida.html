@@ -168,21 +168,21 @@
 @keyframes as-shim{to{background-position:-150% 0}}
 
 /* ================= 4. Dagens grekiska ord + 5. vägen vidare ================= */
-#alt-start .duo{display:flex}
+#alt-start .duo{display:flex;--oc:#24422c}
 #alt-start .duo > .flip{flex:1}
 #alt-start .flip{perspective:1600px;display:flex}
 #alt-start .flip__in{flex:1;display:grid;min-height:340px;transition:transform .8s var(--ease);transform-style:preserve-3d}
 #alt-start .flip.is-flipped .flip__in{transform:rotateY(180deg)}
 #alt-start .face{grid-area:1/1;position:relative;overflow:hidden;border-radius:var(--r);-webkit-backface-visibility:hidden;backface-visibility:hidden;container-type:inline-size;display:flex;flex-direction:column;padding:28px 32px 24px;isolation:isolate}
-#alt-start .front{background:var(--teal);color:#fff;box-shadow:var(--shadow);cursor:pointer;border:0;text-align:left;width:100%;transition:box-shadow .3s var(--ease)}
+#alt-start .front{background:var(--oc);color:#fff;box-shadow:var(--shadow);cursor:pointer;border:0;text-align:left;width:100%;transition:box-shadow .3s var(--ease)}
 #alt-start .front:hover{box-shadow:var(--shadow-lg)}
 #alt-start .back{background:var(--card);color:var(--ink);box-shadow:var(--shadow-lg);transform:rotateY(180deg);gap:10px}
-#alt-start .back::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:var(--teal)}
+#alt-start .back::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:var(--oc)}
 #alt-start .face .lines{position:absolute;right:-6%;top:22px;height:135%;width:auto;opacity:.14;pointer-events:none;z-index:-1}
 #alt-start .face .lines path{fill:none;stroke:currentColor;stroke-width:55}
 #alt-start .o-lang{font-family:var(--head);font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px}
 #alt-start .front .o-lang{opacity:.85}
-#alt-start .back .o-lang{color:var(--teal);margin-top:6px}
+#alt-start .back .o-lang{color:var(--oc);margin-top:6px}
 #alt-start .o-word{font-size:clamp(40px,calc(130cqi / var(--n)),80px);line-height:1.15;margin:auto 0 2px;padding-top:8px;font-weight:400;white-space:nowrap}
 #alt-start .o-word .ch{display:inline-block;animation:as-ch .7s var(--ease) both}
 @keyframes as-ch{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
@@ -198,13 +198,14 @@
 #alt-start .o-text{font-size:17px;line-height:1.5;color:#2d2b29}
 #alt-start .o-meta{display:flex;flex-wrap:wrap;gap:6px}
 #alt-start .o-tag{font-size:15px;line-height:1.3;border-radius:6px;padding:4px 10px;background:var(--bg)}
-#alt-start a.o-tag{background:var(--teal);color:#fff;font-weight:600}
+#alt-start a.o-tag{background:var(--oc);color:#fff;font-weight:600}
 #alt-start .o-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 #alt-start .o-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:0;border-radius:10px;padding:10px 16px;font-family:var(--head);font-size:12px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;background:var(--ink);color:#fff;transition:transform .2s var(--ease)}
 #alt-start .o-btn:hover{transform:translateY(-2px)}
 #alt-start .o-btn:active{transform:scale(.98)}
 #alt-start .o-btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-#alt-start .o-btn.teal{background:var(--teal)}
+#alt-start .o-btn.teal{background:var(--oc)}
+#alt-start .front .altg-bg,#alt-start .front .altg-ov{z-index:-2}
 #alt-start .o-streak{margin-top:10px;font-family:var(--head);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-height:1em}
 #alt-start .o-streak b{font-weight:400;color:var(--accent)}
 #alt-start .dark{margin-top:96px;background:var(--ink);color:#fff;border-radius:var(--r);padding:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 40px;align-items:center;box-shadow:var(--shadow);position:relative;overflow:hidden;isolation:isolate}
@@ -360,7 +361,9 @@ var CONFIG = {
   ],
   learnQuery: "grekiska",                 // vad "Läs grekiska hos oss" söker på
   indexUrl: "https://akademi-for-ledarskap-och-teologi.github.io/hemsida/sokindex.json",
-  gradBlock: "startsida"                  // namnet i Drive-arket Gradientbilder
+  gradBlock: "startsida",
+  wordRuta: "Dagens grekiska ord",       // raden i Gradientbilder-arket för ordkortet
+  wordColor: "#24422c"                    // färg om arket inte anger någon                  // namnet i Drive-arket Gradientbilder
 };
 var TZ = "Europe/Stockholm";
 
@@ -732,7 +735,16 @@ function withGrad(fn){
   if(!s){ s=document.createElement("script"); s.src="https://akademi-for-ledarskap-och-teologi.github.io/hemsida/gradientbilder.js"; s.setAttribute("data-altg","1"); document.head.appendChild(s); }
   s.addEventListener("load",fn);
 }
+/* Ordkortets framsida: bild + toning från arket (Ruta = "Dagens grekiska ord") */
+function gradWord(){
+  var flip=$("flip"), fr=flip&&flip.querySelector(".front"); if(!fr) return;
+  var e=window.ALTGrad?ALTGrad.entry(CONFIG.gradBlock,CONFIG.wordRuta):null, c=(e&&e.c)||CONFIG.wordColor;
+  flip.parentNode.style.setProperty("--oc",c);
+  [].forEach.call(fr.querySelectorAll(".altg-bg,.altg-ov"),function(x){ x.remove(); });
+  if(e) fr.insertAdjacentHTML("afterbegin",ALTGrad.layers(CONFIG.gradBlock,CONFIG.wordRuta,"hero",c));
+}
 withGrad(function(){ ALTGrad.get(CONFIG.gradBlock,function(){
+  gradWord();
   /* Bild, läge, zoom och (valfritt) färg på linjer och toning styrs från arket */
   [["img-om","Om oss"],["img-utb","Utbildning"],["img-ans","Ansökan"]].forEach(function(r){
     var im=$(r[0]); ALTGrad.img(im,CONFIG.gradBlock,r[1],"tab");
@@ -768,7 +780,7 @@ function load(){
     fit(root); if(input.value) render();
   }).catch(function(){ fail("cal-big","cal-list",CONFIG.calUrl,"Kalendern"); });
 }
-renderWord();
+renderWord(); gradWord();
 load();
 setInterval(load,CONFIG.refreshMin*60*1000);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ fit(root); });
