@@ -20,8 +20,8 @@ En ändring som sparas (committas) här syns på hemsidan efter 1–2 minuter.
 | Fil i `block/` | Sida | Vad det är |
 |---|---|---|
 | `sidfot` | alla sidor (sidfot) | Sidfoten (ligger i sidfoten på alla sidor) |
-| `startsida` | / (startsidan) | Startsidan, allt under videon |
-| `dagens-ord` | / (startsidan) | Dagens ord (grekiska) på startsidan |
+| `startsida` | / (startsidan) | Startsidan, allt under videon: sök, Om oss/Utbildning/Ansökan, nyheter, kalender och dagens ord i ett block |
+| `dagens-ord` | (används inte längre) | Fristående Dagens ord – ingår nu i `startsida` |
 | `kontakt` | /kontakt | Översta delen av /kontakt |
 | `personalregister` | /kontakt | Personalregistret på /kontakt |
 | `pastorsprogram` | /pastorsprogram | Klickbar årsplan på /pastorsprogram |
@@ -35,7 +35,7 @@ En ändring som sparas (committas) här syns på hemsidan efter 1–2 minuter.
 | `uppsatser` | /uppsatser | Uppsatsarkivet på /uppsatser |
 | `kurskatalog` | /kurskatalog (opublicerad) | Kurskatalogen med studieplan |
 | `ansokan` | /testansokan (opublicerad) | Ny ansökningsguide, ska ersätta /ansokan |
-| `sok` | / (startsidan) | Sök i hela altutbildning.se, även kodblockens innehåll |
+| `sok` | (används inte längre) | Fristående sökblock – sökningen ingår nu i `startsida` |
 
 ## Ändra något
 
