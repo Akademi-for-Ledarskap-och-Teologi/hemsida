@@ -285,7 +285,6 @@
     </a></li>
     <li><a class="way way--ans" href="/ansokan">
       <span class="arch"><img data-as="img-ans" alt="" loading="lazy" src="https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/fd9cf3d1-1b1e-40f8-b341-d20f4d0dbf89/ALT+Dagarna+HT2639+-+stor.jpeg?format=750w"><span class="arch__t">Ansökan</span></span>
-      <span class="badge" data-as="badge"><span class="live"></span><span data-as="badge-t">Ansökningsperioder</span></span>
     </a></li>
   </ul>
 
@@ -387,13 +386,11 @@ function applyState(){
   return {open:false,p:nxt,days:dt(nxt.open)};
 }
 function renderApply(){
-  var s=STATE.apply=applyState(), b=$("badge"), st=$("state");
-  b.classList.toggle("is-closed",!s.open); st.classList.toggle("is-closed",!s.open);
+  var s=STATE.apply=applyState(), st=$("state");
+  st.classList.toggle("is-closed",!s.open);
   if(s.open){
-    $("badge-t").textContent = s.days===0 ? "Öppen · sista dagen idag" : "Öppen · "+s.days+(s.days===1?" dag kvar":" dagar kvar");
     $("state-t").innerHTML = "<b>Ansökan är öppen</b> för start "+esc(s.p.term)+" "+s.p.startYear+". Sök senast "+esc(fd(s.p.close))+".";
   } else {
-    $("badge-t").textContent = "Öppnar "+fd(s.p.open);
     $("state-t").innerHTML = "Nästa ansökan öppnar <b>"+esc(fd(s.p.open))+"</b> för start "+esc(s.p.term)+" "+s.p.startYear+". Hör gärna av dig redan nu.";
   }
 }
