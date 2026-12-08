@@ -27,7 +27,7 @@ var IG_API = 'https://graph.instagram.com';
    Skriptet klarar båda: rätt adress väljs efter nyckelns typ. */
 function arIg_(token) { return /^IG/.test(token); }
 function mediaUrl_(token) {
-  var f = 'fields=id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp&limit=' + ANTAL;
+  var f = 'fields=id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,is_shared_to_feed&limit=' + (ANTAL * 3);
   return (arIg_(token) ? IG_API + '/me/media?' : FB_API + '/' + IG_ID + '/media?') + f + '&access_token=' + encodeURIComponent(token);
 }
 var CACHE_SEK = 30 * 60;                         // svaret sparas en halvtimme
@@ -49,7 +49,10 @@ function doGet() {
     return json_(senast || JSON.stringify({ fel: 'Instagram svarade ' + res.getResponseCode() }));
   }
 
-  var data = JSON.parse(res.getContentText()).data || [];
+  /* Bara huvudflödet: reels som bara ligger under Reels-fliken (inte delade till flödet) hoppas över */
+  var data = (JSON.parse(res.getContentText()).data || []).filter(function (p) {
+    return !(p.media_product_type === 'REELS' && p.is_shared_to_feed === false);
+  });
   var inlagg = data.map(function (p) {
     var video = p.media_type === 'VIDEO';
     return {
@@ -59,7 +62,7 @@ function doGet() {
       text: (p.caption || '').slice(0, 200),
       tid: p.timestamp
     };
-  }).filter(function (p) { return p.bild && p.url; });
+  }).filter(function (p) { return p.bild && p.url; }).slice(0, ANTAL);
 
   var ut = JSON.stringify({ konto: 'altutbildning', uppdaterad: new Date().toISOString(), inlagg: inlagg });
   cache.put('ig', ut, CACHE_SEK);
