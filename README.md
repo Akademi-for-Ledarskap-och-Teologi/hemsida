@@ -100,3 +100,10 @@ ett nytt Drive-id och läses då om automatiskt. Hittas ingen sådan rubrik i PD
 
 Repot ligger i organisationen **Akademi-for-Ledarskap-och-Teologi** på GitHub. Lägg till den som tar över som *Owner*
 under organisationens *People*, så har den full åtkomst.
+
+## Apps Script
+
+| Fil | Används av | Vad den gör |
+|---|---|---|
+| `apps-script/instagram.gs` | `startsida` (`CONFIG.instagramUrl`) | Hämtar de senaste inläggen från @altutbildning och förnyar Instagram-token varje vecka. Token ligger i skriptegenskapen `IG_TOKEN`, aldrig i koden. |
+
