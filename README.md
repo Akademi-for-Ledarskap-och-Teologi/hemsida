@@ -33,7 +33,7 @@ En ändring som sparas (committas) här syns på hemsidan efter 1–2 minuter.
 | `bibellasningskalkylator` | /vanliga-fragor | Bibelläsningskalkylatorn på /vanliga-fragor |
 | `ips-publikationer` | /ips-publikationer | Publikationslistan på /ips-publikationer |
 | `uppsatser` | /uppsatser | Uppsatsarkivet på /uppsatser |
-| `forskning` | /forskning | Hela forskningssidan – texten från kalkylarket *Forskning – texter på hemsidan*, PDF:erna från Drive |
+| `forskning` | /forskning | Forskningssidan under Squarespace-toppen – texten från kalkylarket *Forskning – texter på hemsidan*, PDF:erna från Drive |
 | `kurskatalog` | /kurskatalog (opublicerad) | Kurskatalogen med studieplan |
 | `ansokan` | /testansokan (opublicerad) | Ny ansökningsguide, ska ersätta /ansokan |
 | `sok` | (används inte längre) | Fristående sökblock – sökningen ingår nu i `startsida` |
