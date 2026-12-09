@@ -18,11 +18,12 @@
    PICTURE: färgkodade ämnesmonogram (BI, HS, PT, RI) i ämnespanelen.
    COLOUR and TYPE: ALT-paletten – sten #e5e3dc, petrol #2f575f, skogsgrön #24422c, terrakotta #c07a63; Archivo Black + EB Garamond.
    LAYOUT: inledning, innehållsrad, sektioner i en 1120px-kolumn. Allt scopat under .altf. */
-.altf{--bg:light-dark(#e5e3dc,#1c1c1c);--card:light-dark(#efede8,#262a2a);--ink:light-dark(#1c1c1c,#e5e3dc);--mute:light-dark(#4b524f,#a9b0ac);--line:light-dark(rgba(28,28,28,.13),rgba(229,227,220,.12));--soft:light-dark(#d9d6c3,#303636);--acc:#c07a63;--acc-ink:light-dark(#8f4a35,#d4967d);--field:#2f575f;--green:#24422c;--bi:#a6b6a1;--hs:#a7b9c8;--pt:#c8a24a;--ri:#d4967d;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light;background:var(--bg);color:var(--ink);font:18px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;text-align:left;-webkit-font-smoothing:antialiased}
-:root[data-theme=dark] .altf{color-scheme:dark}
+.altf{--bg:#e5e3dc;--card:#efede8;--ink:#1c1c1c;--mute:#4b524f;--line:rgba(28,28,28,.13);--soft:#d9d6c3;--acc:#c07a63;--acc-ink:#8f4a35;--field:#2f575f;--green:#24422c;--bi:#a6b6a1;--hs:#a7b9c8;--pt:#c8a24a;--ri:#d4967d;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light;background:var(--bg);color:var(--ink);font:18px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;text-align:left;-webkit-font-smoothing:antialiased}
+:root[data-theme=dark] .altf{color-scheme:dark;--bg:#1c1c1c;--card:#262a2a;--ink:#e5e3dc;--mute:#a9b0ac;--line:rgba(229,227,220,.12);--soft:#303636;--acc-ink:#d4967d}
 .altf *{box-sizing:border-box;min-width:0}
 .altf h1,.altf h2,.altf h3{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;line-height:1.08;letter-spacing:0;text-wrap:balance;margin:0;color:inherit}
-.altf h2{font-size:clamp(26px,3.4vw,38px);text-transform:uppercase}.altf h3{font-size:19px;line-height:1.2}
+.altf h2{font-size:clamp(21px,3.4vw,38px);text-transform:uppercase;overflow-wrap:break-word}
+@media(max-width:600px){.altf h2{font-size:min(6.2vw,30px)}.altf .wm{display:none}}.altf h3{font-size:19px;line-height:1.2}
 .altf p{margin:.7em 0;max-width:66ch;font-size:inherit;line-height:1.55}.altf a{color:var(--acc-ink);text-underline-offset:3px;text-decoration-thickness:1px}
 .altf .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
 .altf .sec{padding:clamp(48px,6vw,88px) 0;border-top:1px solid var(--line)}
@@ -52,10 +53,6 @@
 .altf.anim .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
 .altf.anim .rv.in{opacity:1;transform:none}
 @keyframes altf-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.altf .tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease),background-color .15s var(--ease),border-color .15s var(--ease);will-change:transform}
-.altf .tilt.live{transition:transform .08s linear,background-color .15s var(--ease),border-color .15s var(--ease)}
-.altf .sheen{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .4s var(--ease);background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.22),transparent 60%)}
-.altf .tilt:hover .sheen{opacity:1}
 /* Bläcklänkar: en terrakottafärgad linje dras ut under länken */
 .altf p a:not(.btn),.altf .leader a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat,linear-gradient(var(--acc),var(--acc)) 0 100%/0% 2px no-repeat;padding-bottom:1px;transition:background-size .5s var(--ease),color .2s var(--ease)}
 .altf p a:not(.btn):hover,.altf .leader a:hover,.altf p a:not(.btn):focus-visible{background-size:100% 1px,100% 2px;color:var(--ink)}
@@ -150,6 +147,7 @@
 .altf .tab .cnt{font-size:14px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
 .altf .sbox{position:relative;flex:1 1 220px;display:flex}
 .altf .sbox .search{flex:1;padding-right:44px}
+.altf .search::placeholder{color:var(--mute);opacity:1}
 .altf .kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;font:600 13px/1 "EB Garamond",Georgia,serif;color:var(--mute);background:var(--bg);pointer-events:none;transition:opacity .2s}
 .altf .sbox:focus-within .kbd{opacity:0}
 @media (hover:none){.altf .kbd{display:none}}
@@ -159,7 +157,8 @@
 .altf .empty .sug button:hover{border-color:var(--ink)}
 .altf .search{flex:1 1 220px;width:100%;min-height:44px;font-size:17px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .altf .docs{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
-.altf .docs li a{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 12px;margin-inline:-12px;border-radius:8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);transition:background-color .15s var(--ease)}
+.altf .docs li{border-bottom:1px solid var(--line)}
+.altf .docs li a{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 12px;margin:2px -12px;border-radius:8px;text-decoration:none;color:var(--ink);transition:background-color .15s var(--ease)}
 .altf .docs li a:hover{background:var(--soft)}
 .altf .docs .y{font-family:"Archivo Black","Arial Black",sans-serif;font-size:18px;color:var(--acc-ink);white-space:nowrap}
 .altf .docs .t{font-weight:500}.altf .docs .c{font-size:15px;color:var(--mute);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
@@ -336,21 +335,8 @@
   }
   function t(k, fb){ return texts[k] || fb; }
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   if(!still && 'IntersectionObserver' in window) root.classList.add('anim');
 
-  /* ---------- Kort som lutar mot muspekaren ---------- */
-  if(fine && !still) $$('.tilt').forEach(function(el){
-    var max = +(el.getAttribute('data-tilt') || 7);
-    el.addEventListener('pointermove', function(e){
-      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      el.classList.add('live');
-      el.style.setProperty('--ry', ((x - .5) * max * 2).toFixed(2) + 'deg');
-      el.style.setProperty('--rx', ((.5 - y) * max * 2).toFixed(2) + 'deg');
-      el.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-    });
-    el.addEventListener('pointerleave', function(){ el.classList.remove('live'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
-  });
 
   /* ---------- Saker glider in när man scrollar ---------- */
   function revealSetup(){
@@ -463,6 +449,14 @@
   q.addEventListener('input', renderDocs);
 
   /* ---------- Innehållsraden markerar var man är ---------- */
+  /* Innehållsraden ska stanna under Squarespace-menyn om den ligger fast i överkant */
+  function headerOffset(){
+    var h = document.querySelector('#header, header.header, .header');
+    var cs = h && getComputedStyle(h), off = 0;
+    if(h && (cs.position === 'fixed' || cs.position === 'sticky')){ var r = h.getBoundingClientRect(); if(r.top <= 0 && r.bottom > 0) off = Math.round(r.bottom); }
+    root.style.setProperty('--altf-top', off + 'px');
+  }
+  headerOffset(); window.addEventListener('resize', headerOffset); window.addEventListener('scroll', function(){ if(!headerOffset.t) headerOffset.t = setTimeout(function(){ headerOffset.t = 0; headerOffset(); }, 200); }, {passive:true});
   var links = $$('.toc a'), ind = $('.toc .ind');
   function moveInd(){
     var a = $('.toc a.on'); if(!a || !ind){ if(ind) ind.style.opacity = 0; return; }
