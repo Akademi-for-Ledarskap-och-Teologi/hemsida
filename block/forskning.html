@@ -163,6 +163,7 @@
 .altf .f-sage,.altf .f-blue,.altf .f-ochre,.altf .f-salmon,.altf .f-khaki{--ink:#1c1c1c;--mute:#2c2a24;--acc-ink:#5a2416;--line:rgba(28,28,28,.15)}
 .altf .f-terra{--fc:#c07a63;--ink:#1c1c1c;--mute:#1c1c1c;--acc-ink:#3d1a10;--line:rgba(28,28,28,.18)}
 .altf .f h2,.altf .f h3{color:var(--ink)}
+.altf .f :focus-visible{outline-color:var(--ink)}
 .altf .f .btn:not(.fill){border-color:color-mix(in srgb,var(--ink) 45%,transparent)}.altf .f .btn:not(.fill):hover{background:rgba(255,255,255,.12);border-color:var(--ink)}
 .altf .f-teal .btn.fill,.altf .f-slate .btn.fill,.altf .f-forest .btn.fill{background:#e5e3dc;border-color:#e5e3dc;color:#1c1c1c}
 .altf .f-teal .btn.fill:hover,.altf .f-slate .btn.fill:hover,.altf .f-forest .btn.fill:hover{background:#fff}
@@ -470,6 +471,7 @@
       if(e.isIntersecting){ links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); }); moveInd(); }
     }); }, {rootMargin:'-40% 0px -55% 0px'});
     links.forEach(function(a){ var s = $(a.getAttribute('href')); if(s) spy.observe(s); });
+    spy.observe($('#altf-intro'));
   }
 
   /* ---------- Hämta text (kalkylark) och PDF:er (Drive) ---------- */
