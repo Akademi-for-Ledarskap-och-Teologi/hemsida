@@ -131,10 +131,11 @@
 .altf .jr p{flex:1;margin-bottom:0}
 @media(max-width:860px){.altf .grid3{grid-template-columns:1fr}}
 
-.altf .ips{position:relative;color:#e5e3dc;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.altf .ips{position:relative;color:#e5e3dc;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.75fr);gap:clamp(24px,4vw,56px);align-items:center}
 .altf .ips h2{color:#e5e3dc}.altf .ips p{color:#d3dcd4}.altf .ips a{color:#e8b9a6}
-.altf .stat{border-left:1px solid rgba(229,227,220,.2);padding-left:clamp(16px,3vw,40px)}
-.altf .stat b{display:block;font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:clamp(40px,4.6vw,64px);line-height:1;color:var(--pt);white-space:nowrap}
+.altf .stat{border-left:1px solid rgba(229,227,220,.2);padding-left:clamp(16px,3vw,40px);container-type:inline-size;min-width:0}
+/* Storleken följer kolumnens bredd (cqi), så talet aldrig går utanför rutan. Äldre webbläsare: radbryts i stället */
+.altf .stat b{display:block;font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:40px;font-size:clamp(32px,19cqi,64px);line-height:1;color:var(--pt);overflow-wrap:break-word}
 .altf .stat span{display:block;margin-top:8px;color:#d3dcd4;font-size:18px}
 @media(max-width:760px){.altf .ips{grid-template-columns:1fr;gap:28px}.altf .stat{border-left:0;border-top:1px solid rgba(229,227,220,.2);padding:24px 0 0}}
 
