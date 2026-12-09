@@ -18,7 +18,7 @@
    PICTURE: färgkodade ämnesmonogram (BI, HS, PT, RI) i ämnespanelen.
    COLOUR and TYPE: ALT-paletten – sten #e5e3dc, petrol #2f575f, skogsgrön #24422c, terrakotta #c07a63; Archivo Black + EB Garamond.
    LAYOUT: inledning, innehållsrad, sektioner i en 1120px-kolumn. Allt scopat under .altf. */
-.altf{--bg:#e5e3dc;--card:#efede8;--ink:#1c1c1c;--mute:#4b524f;--line:rgba(28,28,28,.13);--soft:#d9d6c3;--acc:#c07a63;--acc-ink:#8f4a35;--field:#2f575f;--green:#24422c;--bi:#a6b6a1;--hs:#a7b9c8;--pt:#c8a24a;--ri:#d4967d;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light;background:var(--bg);color:var(--ink);font:18px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;text-align:left;-webkit-font-smoothing:antialiased}
+.altf{--bg:#ede5e0;--card:#fbf9f7;--ink:#1c1c1c;--mute:#5a5652;--line:rgba(28,28,28,.1);--soft:#ede5e0;--r:24px;--shadow:0 1px 2px rgba(28,28,28,.04),0 8px 24px rgba(28,28,28,.06);--shadow-lg:0 2px 6px rgba(28,28,28,.06),0 18px 40px rgba(28,28,28,.12);--acc:#c07a63;--acc-ink:#8f4a35;--field:#2f575f;--green:#24422c;--bi:#a6b6a1;--hs:#a7b9c8;--pt:#c8a24a;--ri:#d4967d;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light;color:var(--ink);font:18px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;text-align:left;-webkit-font-smoothing:antialiased}
 :root[data-theme=dark] .altf{color-scheme:dark;--bg:#1c1c1c;--card:#262a2a;--ink:#e5e3dc;--mute:#a9b0ac;--line:rgba(229,227,220,.12);--soft:#303636;--acc-ink:#d4967d}
 .altf *{box-sizing:border-box;min-width:0}
 .altf h1,.altf h2,.altf h3{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;line-height:1.08;letter-spacing:0;text-wrap:balance;margin:0;color:inherit}
@@ -27,17 +27,7 @@
 @media(max-width:600px){.altf h2{font-size:min(6.2vw,30px)}.altf h2.long{font-size:min(5.4vw,26px)}.altf .wm{display:none}}.altf h3{font-size:19px;line-height:1.2}
 .altf p{margin:.7em 0;max-width:66ch;font-size:inherit;line-height:1.55}.altf a{color:var(--acc-ink);text-underline-offset:3px;text-decoration-thickness:1px}
 .altf .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
-.altf .sec{padding:clamp(56px,7vw,104px) 0;background:var(--sbg,transparent);color:var(--ink)}
-/* Färg per sektion – kontrast mot bakgrunden: text ≥ 6:1, länkar ≥ 4,7:1 */
-.altf .s-teal{--sbg:#2f575f;--ink:#e5e3dc;--mute:#c9d5d2;--acc-ink:#f0c3b0;--line:rgba(229,227,220,.18)}
-.altf .s-sage{--sbg:#a6b6a1;--mute:#2c3330;--acc-ink:#6b2f1f;--line:rgba(28,28,28,.14)}
-.altf .s-charcoal{--sbg:#303636;--ink:#e5e3dc;--mute:#b9c1be;--acc-ink:#e8b9a6;--line:rgba(229,227,220,.14);--card:#3b4242;--soft:#454d4d}
-.altf .s-blue{--sbg:#a7b9c8;--mute:#2c3338;--acc-ink:#6b2f1f;--line:rgba(28,28,28,.14)}
-.altf .s-khaki{--sbg:#c5c2a0;--mute:#3a3d38;--acc-ink:#7a3a28;--line:rgba(28,28,28,.14)}
-.altf .s-forest{--sbg:#24422c;--ink:#e5e3dc;--mute:#c9d3cb;--acc-ink:#e8b9a6;--line:rgba(229,227,220,.16)}
-.altf .s-teal h2,.altf .s-charcoal h2,.altf .s-forest h2{color:#e5e3dc}
-.altf .s-charcoal .btn:not(.fill){border-color:rgba(229,227,220,.4)}
-.altf .s-charcoal .btn:not(.fill):hover{border-color:#e5e3dc}
+.altf .sec{padding:clamp(40px,5vw,72px) 0;color:var(--ink)}
 .altf .lede{color:var(--mute)}
 .altf button,.altf input{font:inherit;letter-spacing:0;text-transform:none}
 .altf :focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
@@ -50,9 +40,7 @@
 @media (prefers-reduced-motion:reduce){.altf *,.altf *::before,.altf *::after{animation:none!important;transition:none!important}}
 
 /* Textur: fint brus som läggs över bilder och färgfält */
-.altf{--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
-  background-image:var(--paper);background-size:260px}
+.altf{--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
 .altf .tex{position:relative;isolation:isolate}
 .altf .tex::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--noise);background-size:180px;opacity:.5;mix-blend-mode:soft-light}
 
@@ -67,7 +55,7 @@
 .altf .btn .ico{transition:transform .25s var(--ease)}.altf .btn:hover .ico{transform:translateY(2px)}
 
 
-.altf .toc{position:sticky;top:var(--altf-top,0px);z-index:5;background:rgba(229,227,220,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.altf .toc{position:sticky;top:var(--altf-top,0px);z-index:5;background:rgba(237,229,224,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .altf .toc .wrap{position:relative;display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
 .altf .toc .ind{position:absolute;left:0;bottom:4px;height:3px;width:1px;border-radius:2px;background:var(--acc);transform-origin:0 0;transition:transform .45s var(--ease),opacity .3s;opacity:0;pointer-events:none}
 .altf .toc a{flex:none;display:flex;align-items:center;text-decoration:none;color:var(--mute);font-weight:600;font-size:17px;padding:0 14px;border-radius:10px;min-height:44px;transition:color .15s var(--ease),background-color .15s var(--ease)}
@@ -85,7 +73,7 @@
 .altf .wm{position:absolute;right:-8px;bottom:-34px;z-index:0;pointer-events:none;font-family:"Archivo Black","Arial Black",sans-serif;font-size:clamp(120px,16vw,220px);line-height:1;color:transparent;-webkit-text-stroke:2px var(--wc);opacity:.7;}
 .altf .panel > .pside{padding-right:0}
 .altf .pside .chip{width:88px;height:88px;font-size:34px;border-radius:16px}
-.altf .intro p{font-size:clamp(19px,1.6vw,22px);line-height:1.5;max-width:60ch;color:#e5e3dc}
+.altf .intro p{font-size:clamp(19px,1.6vw,22px);line-height:1.5;max-width:62ch}
 @keyframes altf-slide{from{opacity:0;transform:translateX(calc(var(--dir,1)*28px))}to{opacity:1;transform:none}}
 .altf .panel h3{font-size:22px}
 .altf .clamp{position:relative;overflow:hidden;max-height:var(--full,none);transition:max-height .5s var(--ease)}
@@ -140,9 +128,7 @@
 .altf .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
 .altf .jr{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;overflow:hidden;transition:border-color .2s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease)}
 .altf .jr:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent);transform:translateY(-4px);box-shadow:0 16px 36px rgba(28,28,28,.1)}
-.altf .jr .bar{transition:width .5s var(--ease)}.altf .jr:hover .bar{width:88px}
 .altf .jr p{flex:1;margin-bottom:0}
-.altf .jr .bar{width:40px;height:6px;border-radius:3px;margin-bottom:16px}
 @media(max-width:860px){.altf .grid3{grid-template-columns:1fr}}
 
 .altf .ips{position:relative;color:#e5e3dc;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:clamp(24px,4vw,56px);align-items:center}
@@ -165,12 +151,37 @@
 .altf .docs .c .ico{transition:transform .25s var(--ease)}.altf .docs li a:hover .c .ico{transform:translateY(3px)}
 .altf .docs li a:hover .t{color:var(--acc-ink)}
 @media(max-width:560px){.altf .docs li a{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.altf .docs .y{grid-column:1/-1;font-size:16px}}
+/* Fält som på startsidan: sektionerna saknar bakgrund, färgen sitter i fälten.
+   Kontrast: ljus text på mörka fält ≥ 5:1, mörk text på ljusa fält ≥ 5:1, länkar ≥ 4,6:1 */
+.altf .f{position:relative;isolation:isolate;border:0;border-radius:var(--r);box-shadow:var(--shadow);color:var(--ink);background:var(--fc)}
+.altf .f.pad{padding:clamp(28px,4vw,48px)}
+.altf details.proj.f{background:var(--fc);border:0}
+.altf .f-teal{--fc:#2f575f;--ink:#e5e3dc;--mute:#c9d5d2;--acc-ink:#f0c3b0;--line:rgba(229,227,220,.2)}
+.altf .f-slate{--fc:#303636;--ink:#e5e3dc;--mute:#c9d5d2;--acc-ink:#f0c3b0;--line:rgba(229,227,220,.18)}
+.altf .f-forest{--fc:#24422c;--ink:#e5e3dc;--mute:#c9d3cb;--acc-ink:#f0c3b0;--line:rgba(229,227,220,.18)}
+.altf .f-sage{--fc:#a6b6a1}.altf .f-blue{--fc:#a7b9c8}.altf .f-ochre{--fc:#c8a24a}.altf .f-salmon{--fc:#d4967d}.altf .f-khaki{--fc:#c5c2a0}
+.altf .f-sage,.altf .f-blue,.altf .f-ochre,.altf .f-salmon,.altf .f-khaki{--ink:#1c1c1c;--mute:#2c2a24;--acc-ink:#5a2416;--line:rgba(28,28,28,.15)}
+.altf .f-terra{--fc:#c07a63;--ink:#1c1c1c;--mute:#1c1c1c;--acc-ink:#3d1a10;--line:rgba(28,28,28,.18)}
+.altf .f h2,.altf .f h3{color:var(--ink)}
+.altf .f .btn:not(.fill){border-color:color-mix(in srgb,var(--ink) 45%,transparent)}.altf .f .btn:not(.fill):hover{background:rgba(255,255,255,.12);border-color:var(--ink)}
+.altf .f-teal .btn.fill,.altf .f-slate .btn.fill,.altf .f-forest .btn.fill{background:#e5e3dc;border-color:#e5e3dc;color:#1c1c1c}
+.altf .f-teal .btn.fill:hover,.altf .f-slate .btn.fill:hover,.altf .f-forest .btn.fill:hover{background:#fff}
+.altf .f-blue .btn.fill,.altf .f-sage .btn.fill{background:#1c1c1c;border-color:#1c1c1c;color:#fff}
+.altf .f-blue .btn.fill:hover,.altf .f-sage .btn.fill:hover{background:#000}
+.altf .panel.f .chip{background:rgba(251,249,247,.7)!important}
+.altf .panel.f .wm{-webkit-text-stroke-color:rgba(28,28,28,.16)}
+.altf .panel.f .moreb{color:var(--acc-ink)}
+.altf details.proj.f:hover,.altf .jr.f:hover{box-shadow:var(--shadow-lg)}
+.altf .leader{border:0;box-shadow:var(--shadow);background:var(--card)}
+.altf .issue.f{overflow:hidden}.altf .issue.f .bk{background:rgba(255,255,255,.22)}
+.altf .tab{border-color:transparent;box-shadow:var(--shadow)}
+.altf .stat{border-left-color:rgba(229,227,220,.2)}
 </style>
 
-<section class="sec intro s-teal tex" id="altf-intro"><div class="wrap">
+<section class="sec intro" id="altf-intro"><div class="wrap"><div class="f f-teal tex pad">
   <h2 data-k="intro-rubrik">Att forska i teologi</h2>
   <p data-k="intro">ALT:s forskningsmiljö rymmer både grundforskning och tillämpad forskning med tydlig avnämarrelevans. Med utgångspunkt i högskolans huvudämnen – Bibelvetenskap, Historisk-systematisk teologi och Praktisk teologi – kombineras ämnesfördjupning med tvärvetenskapliga forskningstematiker. Forskningen präglas av vetenskaplig kvalitet, metodisk medvetenhet och internationell förankring, samtidigt som den vill bidra till reflektion och utveckling i kyrka och samhälle. Genom samverkan, populärvetenskaplig publicering och dialog vill ALT fungera som en mötesplats mellan akademi, folkbildning och praktiskt verksamma.</p>
-</div></section>
+</div></div></section>
 
 <nav class="toc" aria-label="Innehåll på sidan"><div class="wrap">
   <i class="ind" aria-hidden="true"></i><a href="#altf-amnen" data-k="meny-amnen">Ämnen</a><a href="#altf-projekt" data-k="meny-projekt">Forskningsprojekt</a><a href="#altf-seminarier" data-k="meny-seminarier">Högre seminarier</a><a href="#altf-rapport" data-k="meny-rapport">ALT Rapport</a><a href="#altf-tidskrifter" data-k="meny-tidskrifter">Tidskrifter</a><a href="#altf-ips" data-k="meny-ips">IPS</a><a href="#altf-dokument" data-k="meny-dokument">Strategi &amp; rapporter</a>
@@ -183,28 +194,28 @@
     <button class="tab" role="tab" id="altf-t-pt" data-sub="pt" aria-selected="false" aria-controls="altf-p-pt" tabindex="-1"><i class="c-pt"></i><span data-k="pt-namn">Praktisk teologi</span></button>
     <button class="tab" role="tab" id="altf-t-ri" data-sub="ri" aria-selected="false" aria-controls="altf-p-ri" tabindex="-1"><i class="c-ri"></i><span data-k="ri-namn">Religion och interkulturell teologi</span></button>
   </div>
-  <div class="panel sub" id="altf-p-bi" role="tabpanel" aria-labelledby="altf-t-bi"><div class="pside"><b class="chip c-bi">BI</b></div><div><h3 data-k="bi-rubrik">Bibelvetenskap (BI)</h3><div class="clamp" id="altf-c-bi"><p data-k="bi-text">Bibelvetenskapen studerar de bibliska texternas betydelse och tolkning i både historia och nutid. Ämnet omfattar två delområden, Gamla och Nya testamentets exegetik, där texterna studeras på sina ursprungliga språk – hebreiska och grekiska – för att förstå både den värld i vilken de växte fram och deras fortsatta betydelse. Bibelvetenskapen är därför inte enbart en historisk disciplin, utan också en teologisk. Här betonas därför vikten av att inte bara tolka enskilda texters budskap, utan att också söka större teologiska linjer i Bibeln som helhet. Särskild uppmärksamhet ägnas också den tolkningstradition och det bibelbruk som präglar de väckelsekristna traditionerna, med rötter i baptistisk och pentekostal förnyelse, och en mångfald av teorier och metoder används för att belysa olika aspekter av de bibliska texterna: deras kulturella och historiska bakgrund, deras språkliga och litterära struktur samt deras tolkning och relevans över tid. Vill du veta mer? Hör av dig till ämnesföreträdare <a href="mailto:mikael.tellbe@altutbildning.se?subject=Fr%C3%A5ga%20om%20bibelvetenskap%20vid%20ALT">Mikael Tellbe</a>.</p></div><button type="button" class="moreb" aria-expanded="false" aria-controls="altf-c-bi"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></button></div></div>
-  <div class="panel sub" id="altf-p-hs" role="tabpanel" aria-labelledby="altf-t-hs" hidden><div class="pside"><b class="chip c-hs">HS</b></div><div><h3 data-k="hs-rubrik">Historisk-systematisk teologi (HS)</h3><div class="clamp" id="altf-c-hs"><p data-k="hs-text">Historisk-systematisk teologi studerar kyrkans tro och liv i både historia och nutid. Ämnesområdet omfattar ett brett fält som utforskar hur historiska skeenden påverkat nutida kyrkor, hur trosövertygelser tar form i praxis, samt hur kristen tro förhåller sig till olika filosofiska och religiösa strömningar. Inom ämnet ryms kyrkohistoria, systematisk teologi – där kristna trosövertygelser och teologiska system analyseras och tolkas – samt etik och religionsfilosofi, som belyser religiös tro i relation till filosofiska perspektiv och samtida samhällsfrågor. Särskild uppmärksamhet ägnas de väckelsekristna traditionerna, med rötter i baptistisk och pentekostal förnyelse, och deras bidrag till teologins utveckling i historia och nutid. Metodiskt är Historisk-systematisk teologi ett i hög grad interdisciplinärt ämne där en mångfald metoder används för att studera teologin och dess uttryck. Vill du veta mer? Hör av dig till ämnesföreträdare <a href="mailto:roland.spjuth@altutbildning.se?subject=Fr%C3%A5ga%20om%20Historisk-systematisk%20teologi%20vid%20ALT">Roland Spjuth</a>.</p></div><button type="button" class="moreb" aria-expanded="false" aria-controls="altf-c-hs"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></button></div></div>
-  <div class="panel sub" id="altf-p-pt" role="tabpanel" aria-labelledby="altf-t-pt" hidden><div class="pside"><b class="chip c-pt">PT</b></div><div><h3 data-k="pt-rubrik">Praktisk teologi (PT)</h3><div class="clamp" id="altf-c-pt"><p data-k="pt-text">Praktisk teologi är det teologiska studiet av kyrkans liv, praktik och ledarskap i historia och nutid. Ämnesområdet fokuserar de människor, gemenskaper och rörelser som formar och gestaltar kristen tro i olika tider och sammanhang, både lokalt och globalt. Centrala studieområden är kyrkans praktiker såsom gudstjänst, bön, förkunnelse, bibelbruk, diakoni och själavård. Inom ämnet studeras också kyrkligt ledarskap – dess uppdrag, teologiska grund och organisatoriska former. Särskild uppmärksamhet ägnas åt de väckelsekristna traditionerna, med rötter i baptistisk och pentekostal förnyelse, och deras bidrag till teologisk reflektion och kyrklig praxis. Metodiskt kombinerar ämnet klassiska teologiska studier med empirisk forskning, och syftar både till analys och konstruktiv teologisk förnyelse i mötet mellan teori och praktik. Vill du veta mer? Hör av dig till ämnesföreträdare <a href="mailto:ulrik.josefsson@altutbildning.se?subject=Fr%C3%A5ga%20om%20Praktisk%20teologi%20vid%20ALT">Ulrik Josefsson</a>.</p></div><button type="button" class="moreb" aria-expanded="false" aria-controls="altf-c-pt"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></button></div></div>
-  <div class="panel sub" id="altf-p-ri" role="tabpanel" aria-labelledby="altf-t-ri" hidden><div class="pside"><b class="chip c-ri">RI</b></div><div><h3 data-k="ri-rubrik">Religion och interkulturell teologi (RI)</h3><div class="clamp" id="altf-c-ri"><p data-k="ri-text">Religion och interkulturell teologi studerar religionens plats i samhälle och kultur – lokalt, nationellt och globalt, samt i historia och nutid. Ämnesområdet kombinerar studier i religionsvetenskap, religionsbeteendevetenskap, global kristendom samt kyrkan som civilsamhällsaktör. Religionsvetenskapen behandlas främst i relation till levd religion, men uppmärksammar också religionsmöten, inte minst i relation till islam. Den interkulturella teologin omfattar perspektiv från såväl missionsvetenskap som beteendevetenskapliga discipliner. Inom ämnesområdet studeras även kyrkans roll i samhället, särskilt med fokus på idéburna organisationer och civilsamhällets utveckling. Särskild uppmärksamhet ägnas åt de väckelsekristna traditionerna som både civilsamhällesaktörer och internationella aktörer. I frågor om metod och teori anknyter ämnesområdet till de socialvetenskapliga disciplinerna, med ett tydligt fokus på empiriska studier och tillämpad forskning i samtida kontexter. Vill du veta mer? Hör av dig till ämnesföreträdare för HS, <a href="mailto:roland.spjuth@altutbildning.se?subject=Fr%C3%A5ga%20om%20Religion%20och%20interkulturell%20teologi%20p%C3%A5%20ALT">Roland Spjuth</a>.</p></div><button type="button" class="moreb" aria-expanded="false" aria-controls="altf-c-ri"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></button></div></div>
+  <div class="panel sub f f-sage tex" id="altf-p-bi" role="tabpanel" aria-labelledby="altf-t-bi"><div class="pside"><b class="chip c-bi">BI</b></div><div><h3 data-k="bi-rubrik">Bibelvetenskap (BI)</h3><div class="clamp" id="altf-c-bi"><p data-k="bi-text">Bibelvetenskapen studerar de bibliska texternas betydelse och tolkning i både historia och nutid. Ämnet omfattar två delområden, Gamla och Nya testamentets exegetik, där texterna studeras på sina ursprungliga språk – hebreiska och grekiska – för att förstå både den värld i vilken de växte fram och deras fortsatta betydelse. Bibelvetenskapen är därför inte enbart en historisk disciplin, utan också en teologisk. Här betonas därför vikten av att inte bara tolka enskilda texters budskap, utan att också söka större teologiska linjer i Bibeln som helhet. Särskild uppmärksamhet ägnas också den tolkningstradition och det bibelbruk som präglar de väckelsekristna traditionerna, med rötter i baptistisk och pentekostal förnyelse, och en mångfald av teorier och metoder används för att belysa olika aspekter av de bibliska texterna: deras kulturella och historiska bakgrund, deras språkliga och litterära struktur samt deras tolkning och relevans över tid. Vill du veta mer? Hör av dig till ämnesföreträdare <a href="mailto:mikael.tellbe@altutbildning.se?subject=Fr%C3%A5ga%20om%20bibelvetenskap%20vid%20ALT">Mikael Tellbe</a>.</p></div><button type="button" class="moreb" aria-expanded="false" aria-controls="altf-c-bi"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></button></div></div>
+  <div class="panel sub f f-blue tex" id="altf-p-hs" role="tabpanel" aria-labelledby="altf-t-hs" hidden><div class="pside"><b class="chip c-hs">HS</b></div><div><h3 data-k="hs-rubrik">Historisk-systematisk teologi (HS)</h3><div class="clamp" id="altf-c-hs"><p data-k="hs-text">Historisk-systematisk teologi studerar kyrkans tro och liv i både historia och nutid. Ämnesområdet omfattar ett brett fält som utforskar hur historiska skeenden påverkat nutida kyrkor, hur trosövertygelser tar form i praxis, samt hur kristen tro förhåller sig till olika filosofiska och religiösa strömningar. Inom ämnet ryms kyrkohistoria, systematisk teologi – där kristna trosövertygelser och teologiska system analyseras och tolkas – samt etik och religionsfilosofi, som belyser religiös tro i relation till filosofiska perspektiv och samtida samhällsfrågor. Särskild uppmärksamhet ägnas de väckelsekristna traditionerna, med rötter i baptistisk och pentekostal förnyelse, och deras bidrag till teologins utveckling i historia och nutid. Metodiskt är Historisk-systematisk teologi ett i hög grad interdisciplinärt ämne där en mångfald metoder används för att studera teologin och dess uttryck. Vill du veta mer? Hör av dig till ämnesföreträdare <a href="mailto:roland.spjuth@altutbildning.se?subject=Fr%C3%A5ga%20om%20Historisk-systematisk%20teologi%20vid%20ALT">Roland Spjuth</a>.</p></div><button type="button" class="moreb" aria-expanded="false" aria-controls="altf-c-hs"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></button></div></div>
+  <div class="panel sub f f-ochre tex" id="altf-p-pt" role="tabpanel" aria-labelledby="altf-t-pt" hidden><div class="pside"><b class="chip c-pt">PT</b></div><div><h3 data-k="pt-rubrik">Praktisk teologi (PT)</h3><div class="clamp" id="altf-c-pt"><p data-k="pt-text">Praktisk teologi är det teologiska studiet av kyrkans liv, praktik och ledarskap i historia och nutid. Ämnesområdet fokuserar de människor, gemenskaper och rörelser som formar och gestaltar kristen tro i olika tider och sammanhang, både lokalt och globalt. Centrala studieområden är kyrkans praktiker såsom gudstjänst, bön, förkunnelse, bibelbruk, diakoni och själavård. Inom ämnet studeras också kyrkligt ledarskap – dess uppdrag, teologiska grund och organisatoriska former. Särskild uppmärksamhet ägnas åt de väckelsekristna traditionerna, med rötter i baptistisk och pentekostal förnyelse, och deras bidrag till teologisk reflektion och kyrklig praxis. Metodiskt kombinerar ämnet klassiska teologiska studier med empirisk forskning, och syftar både till analys och konstruktiv teologisk förnyelse i mötet mellan teori och praktik. Vill du veta mer? Hör av dig till ämnesföreträdare <a href="mailto:ulrik.josefsson@altutbildning.se?subject=Fr%C3%A5ga%20om%20Praktisk%20teologi%20vid%20ALT">Ulrik Josefsson</a>.</p></div><button type="button" class="moreb" aria-expanded="false" aria-controls="altf-c-pt"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></button></div></div>
+  <div class="panel sub f f-salmon tex" id="altf-p-ri" role="tabpanel" aria-labelledby="altf-t-ri" hidden><div class="pside"><b class="chip c-ri">RI</b></div><div><h3 data-k="ri-rubrik">Religion och interkulturell teologi (RI)</h3><div class="clamp" id="altf-c-ri"><p data-k="ri-text">Religion och interkulturell teologi studerar religionens plats i samhälle och kultur – lokalt, nationellt och globalt, samt i historia och nutid. Ämnesområdet kombinerar studier i religionsvetenskap, religionsbeteendevetenskap, global kristendom samt kyrkan som civilsamhällsaktör. Religionsvetenskapen behandlas främst i relation till levd religion, men uppmärksammar också religionsmöten, inte minst i relation till islam. Den interkulturella teologin omfattar perspektiv från såväl missionsvetenskap som beteendevetenskapliga discipliner. Inom ämnesområdet studeras även kyrkans roll i samhället, särskilt med fokus på idéburna organisationer och civilsamhällets utveckling. Särskild uppmärksamhet ägnas åt de väckelsekristna traditionerna som både civilsamhällesaktörer och internationella aktörer. I frågor om metod och teori anknyter ämnesområdet till de socialvetenskapliga disciplinerna, med ett tydligt fokus på empiriska studier och tillämpad forskning i samtida kontexter. Vill du veta mer? Hör av dig till ämnesföreträdare för HS, <a href="mailto:roland.spjuth@altutbildning.se?subject=Fr%C3%A5ga%20om%20Religion%20och%20interkulturell%20teologi%20p%C3%A5%20ALT">Roland Spjuth</a>.</p></div><button type="button" class="moreb" aria-expanded="false" aria-controls="altf-c-ri"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></button></div></div>
 </div></section>
 
-<section class="sec s-sage tex" id="altf-projekt"><div class="wrap">
+<section class="sec" id="altf-projekt"><div class="wrap">
   <h2 data-k="projekt-rubrik">Forskningsprojekt</h2>
   <div class="grid2">
-    <details class="proj">
+    <details class="proj f f-teal tex">
       <summary><h3 data-k="proj1-rubrik">Bibelsyn och bibelbruk</h3><p data-k="proj1-ingress">Svenska väckelserörelser har präglats av en stark betoning av Bibeln som Guds ord.</p><span class="more"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></span></summary>
       <div class="body"><p data-k="proj1-text">I detta projekt vill vi särskilt undersöka det spänningsfält som uppkommer när dessa rörelsers bibelbruk ställs i dialog med det akademiska studiet av Bibeln. Utifrån den av George Eldon Ladd formulerade synen på Bibeln som ”Guds ord genom människors ord i historien” utforskar projektet hur bibelsyn formas och uttrycks inom evangelikala och pentekostala sammanhang. Med historiska och samtida perspektiv analyseras tolkningstraditioner, praktiskt bibelbruk och teologiska antaganden, med fokus på bibeltolkningens metoder. Vill du veta mer? Hör av dig till projektledare David Davage.</p></div>
     </details>
-    <details class="proj">
+    <details class="proj f f-terra tex">
       <summary><h3 data-k="proj2-rubrik">Ungas tro</h3><p data-k="proj2-ingress">Unga i Sverige intresserar sig för Jesus på ett nytt sätt.</p><span class="more"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></span></summary>
       <div class="body"><p data-k="proj2-text">Men unga troende i frikyrkliga miljöer måste hela tiden förhandla mellan sin övertygelse, sina erfarenheter och sin samtid. Församlingar kämpar för att behålla sina unga och fortsätta vara relevanta nya generationer. Vi på ALT vill förstå hur allt detta hänger samman och hur vi kan hjälpa både församlingar och de unga. Hur tänker unga kristna om tro, moral och politik? Hur påverkas deras värderingar av samhället – och hur kan de påverka samhället? I detta projekt kommer att ge nya insikter om en grupp unga vuxna som ofta förbises i svensk forskning: evangelikala och karismatiska kristna. De står i ett spänningsfält mellan församlingens värderingar och den sekulära omvärlden. Tidigare forskning visar att de håller fast vid en konservativ tro och samtidigt utvecklar samtidigt mer öppna och inkluderande attityder i samhällsfrågor. Men vad betyder det i praktiken – och hur ser utvecklingen ut? Vi tar reda på det genom en kombination av enkäter, djupintervjuer och samtal med både unga vuxna och deras ledare. Vill du veta mer? Läs <a href="https://altutbildning.se/s/forskningsplan-unga-vuxna-2025.pdf" data-pdf="forskningsplan-unga-vuxna-2025.pdf">forskningsplanen</a> eller hör av dig till projektledare Fredrik Wenell.</p></div>
     </details>
   </div>
 </div></section>
 
-<section class="sec s-charcoal tex" id="altf-seminarier"><div class="wrap split">
-  <div>
+<section class="sec" id="altf-seminarier"><div class="wrap split">
+  <div class="f f-slate tex pad">
     <h2 data-k="seminarier-rubrik">Högre seminarier</h2>
     <p data-k="seminarier-text">ALT:s högre seminarier bedrivs inom Bibelvetenskap (BI), Historisk-systematisk teologi (HS) och Praktisk teologi (PT). Du är varmt välkommen att vara med på dessa, antingen genom att komma till något av ALT:s studiecenter samt Campus Örebro (CÖ), eller genom att koppla upp dig via Teams. Teamsinbjudan skickas normalt en vecka innan seminariet, i samband med utskick av texter. Vill du stå med på en sändlista, hör av dig till respektive seminarieledare.</p>
     <p><a class="btn fill" data-k="seminarier-schema" data-btn href="https://altutbildning.se/s/Hogre-seminarier-ht-2026.pdf" data-pdf="Hogre-seminarier-ht-2026.pdf"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="lbl">Här finns schema för seminarier HT26</span></a></p>
@@ -216,10 +227,10 @@
   </div>
 </div></section>
 
-<section class="sec s-blue tex" id="altf-rapport"><div class="wrap">
+<section class="sec" id="altf-rapport"><div class="wrap">
   <h2 data-k="rapport-rubrik">ALT Rapport</h2>
   <p class="lede" data-k="rapport-text">ALT Rapport publicerar kommentarer till aktuella ämnen, trender och händelser skrivna av lärare och forskare vid ALT. Rapporterna publiceras Open Access online, här på ALT:s hemsida.</p>
-  <article class="issue">
+  <article class="issue f f-blue tex">
     <div class="bk" aria-hidden="true"><div class="booklet"><div class="cover tex"><div class="n" data-k="rapport-omslag-nummer">1</div><div><div class="t" data-k="rapport-omslag-titel">Svenskarna och tron</div><div class="by" data-k="rapport-omslag-forfattare">Fredrik Wenell</div></div></div></div></div>
     <div class="info">
       <p data-k="rapport-nummer-text">Första numret är Svenskarna och tron, skrivet av Fredrik Wenell: <a href="https://altutbildning.se/s/alt-rapport-1-svenskarna-och-tron.pdf" data-pdf="alt-rapport-1-svenskarna-och-tron.pdf">Ladda ner</a>. Responser har skrivits av <a href="https://altutbildning.se/s/ahlstro-m-respons.pdf" data-pdf="ahlstrom-respons.pdf">Anna Ahlström (PDF)</a>, <a href="https://altutbildning.se/s/igefjord-respons.pdf" data-pdf="igefjord-respons.pdf">Frida Igefjord (PDF)</a>, <a href="https://altutbildning.se/s/kenne-respons.pdf" data-pdf="kenne-respons.pdf">Håkan Kenne (PDF)</a> och <a href="https://altutbildning.se/s/tholvsen-respons.pdf" data-pdf="tholvsen-respons.pdf">Øyvind Tholvsen (PDF)</a>. Du kan även <a href="https://www.youtube.com/watch?v=KGNcHksRz-c">se ett samtal kring rapporten här</a>.</p>
@@ -228,17 +239,17 @@
   </article>
 </div></section>
 
-<section class="sec s-khaki tex" id="altf-tidskrifter"><div class="wrap">
+<section class="sec" id="altf-tidskrifter"><div class="wrap">
   <h2 data-k="tidskrifter-rubrik">Tidskrifter och skriftserier</h2>
   <div class="grid3">
-    <div class="jr"><i class="bar c-hs"></i><h3 data-k="hybrid-rubrik">HYBRID</h3><p data-k="hybrid-text">publicerar högklassig forskning i form av vetenskapliga artiklar och bokrecensioner på svenska. Tidskriften, som ges ut av ALT och utkommer en gång per år, upprätthåller ett särskilt intresse för församlingsnära teologi och varje nummer utgår från ett på förhand givet tema som relaterar till studier av framväxande, och redan existerande, eller historiska, (fri)kyrkliga gemenskaper och praktiker. Läs mer på <a href="https://publicera.kb.se/hyb/index">tidskriftens hemsida på Publicera</a>.</p></div>
-    <div class="jr"><i class="bar c-pt"></i><h3 data-k="ipsrapporter-rubrik">Forskningsrapporter från IPS</h3><p data-k="ipsrapporter-text">publicerar sakkunniggranskad forskning Open Access som initierats av IPS och som särskilt uppehåller sig vid pentekostalismens teologi, uttryck och praktiker. <a href="https://altutbildning.se/ips-publikationer">Samtliga tidigare nummer hittar du här</a>.</p></div>
-    <div class="jr"><i class="bar c-bi"></i><h3 data-k="sjlt-rubrik">SJLT</h3><p data-k="sjlt-text">publicerar artiklar inom området ledarskap och teologi. Tidskriften, som ges ut av ALT, <a href="http://hlt.no/">Høyskolen for Ledelse og Teologi</a> (HLT) och <a href="http://ansgarhogskole.no/">Ansgar Høyskole</a>, publicerar såväl akademiska och icke akademiska artiklar, samt artiklar som inte blivit föremål för peer review men granskats av redaktionen. Läs mer på <a href="http://sjlt-journal.com/">tidskriftens hemsida</a>.</p></div>
+    <div class="jr f f-blue tex"><h3 data-k="hybrid-rubrik">HYBRID</h3><p data-k="hybrid-text">publicerar högklassig forskning i form av vetenskapliga artiklar och bokrecensioner på svenska. Tidskriften, som ges ut av ALT och utkommer en gång per år, upprätthåller ett särskilt intresse för församlingsnära teologi och varje nummer utgår från ett på förhand givet tema som relaterar till studier av framväxande, och redan existerande, eller historiska, (fri)kyrkliga gemenskaper och praktiker. Läs mer på <a href="https://publicera.kb.se/hyb/index">tidskriftens hemsida på Publicera</a>.</p></div>
+    <div class="jr f f-ochre tex"><h3 data-k="ipsrapporter-rubrik">Forskningsrapporter från IPS</h3><p data-k="ipsrapporter-text">publicerar sakkunniggranskad forskning Open Access som initierats av IPS och som särskilt uppehåller sig vid pentekostalismens teologi, uttryck och praktiker. <a href="https://altutbildning.se/ips-publikationer">Samtliga tidigare nummer hittar du här</a>.</p></div>
+    <div class="jr f f-sage tex"><h3 data-k="sjlt-rubrik">SJLT</h3><p data-k="sjlt-text">publicerar artiklar inom området ledarskap och teologi. Tidskriften, som ges ut av ALT, <a href="http://hlt.no/">Høyskolen for Ledelse og Teologi</a> (HLT) och <a href="http://ansgarhogskole.no/">Ansgar Høyskole</a>, publicerar såväl akademiska och icke akademiska artiklar, samt artiklar som inte blivit föremål för peer review men granskats av redaktionen. Läs mer på <a href="http://sjlt-journal.com/">tidskriftens hemsida</a>.</p></div>
   </div>
 </div></section>
 
-<section class="sec s-forest tex" id="altf-ips"><div class="wrap">
-  <div class="ips">
+<section class="sec" id="altf-ips"><div class="wrap">
+  <div class="ips f f-forest tex pad">
     <div>
       <h2 class="long" data-k="ips-rubrik">Institutet för Pentekostala Studier (IPS)</h2>
       <p data-k="ips-text-1">Institutet för Pentekostala Studier (IPS) är ett samarbete mellan ALT och Teologiska fakulteten vid Uppsala universitet främst genom Centrum för forskning om Religion och Samhälle (CRS). Syftet är att främja forskning om pentekostalismen i Sverige och i världen. Genom detta sker samverkan med olika forskarsammanhang i världen, bland annat det europeiska forskarnätverket <a href="http://2ww.glopent.net/welcome-to-the-european-research-network-on-global-pentecostalism">Glopent</a> (European Research Network on Global Pentecostalism). Institutet för Pentekostala Studier driver gemensamma forskningsprojekt, seminarier och konferenser och erbjuder därigenom resurser och miljö för alla som forskar med ämnen som har anknytning till pentekostal kristendom.</p>
