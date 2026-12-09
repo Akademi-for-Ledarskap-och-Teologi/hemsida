@@ -56,6 +56,10 @@
 .altf .tilt.live{transition:transform .08s linear,background-color .15s var(--ease),border-color .15s var(--ease)}
 .altf .sheen{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .4s var(--ease);background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.22),transparent 60%)}
 .altf .tilt:hover .sheen{opacity:1}
+/* Bläcklänkar: en terrakottafärgad linje dras ut under länken */
+.altf p a:not(.btn),.altf .leader a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat,linear-gradient(var(--acc),var(--acc)) 0 100%/0% 2px no-repeat;padding-bottom:1px;transition:background-size .5s var(--ease),color .2s var(--ease)}
+.altf p a:not(.btn):hover,.altf .leader a:hover,.altf p a:not(.btn):focus-visible{background-size:100% 1px,100% 2px;color:var(--ink)}
+.altf .ips p a:hover{color:#fff}
 .altf .btn .ico{transition:transform .25s var(--ease)}.altf .btn:hover .ico{transform:translateY(2px)}
 
 
@@ -72,7 +76,10 @@
 .altf .tab[aria-selected=true],.altf .tab[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
 .altf .tab i{width:10px;height:10px;border-radius:50%;flex:none}
 .altf .panel{margin-top:16px;display:grid;grid-template-columns:136px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;animation:altf-slide .55s var(--ease)}
-.altf .panel > div{padding:clamp(24px,3vw,40px)}
+.altf .panel{position:relative}
+.altf .panel > div{position:relative;z-index:1;padding:clamp(24px,3vw,40px)}
+.altf .wm{position:absolute;right:-8px;bottom:-34px;z-index:0;pointer-events:none;font-family:"Archivo Black","Arial Black",sans-serif;font-size:clamp(120px,16vw,220px);line-height:1;color:transparent;-webkit-text-stroke:2px var(--wc);opacity:.7;animation:altf-wm .9s var(--ease) both}
+@keyframes altf-wm{from{opacity:0;transform:translateX(calc(var(--dir,1)*60px))}to{opacity:.7;transform:none}}
 .altf .panel > .pside{padding-right:0}
 .altf .pside .chip{width:88px;height:88px;font-size:34px;border-radius:16px;animation:altf-pop .6s var(--ease) both}
 @keyframes altf-pop{from{opacity:0;transform:scale(.7) rotate(-10deg)}to{opacity:1;transform:none}}
@@ -104,16 +111,24 @@
 @media(max-width:760px){.altf .split{grid-template-columns:1fr}}
 
 .altf .issue{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin-top:28px}
-.altf .cover{position:relative;background:var(--acc);color:#1c1c1c;padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:320px}
+.altf .bk{display:grid;place-items:center;padding:clamp(28px,4vw,48px);background:var(--soft);perspective:1400px}
+.altf .booklet{position:relative;width:min(100%,250px);aspect-ratio:3/4}
+.altf .booklet::before,.altf .booklet::after{content:"";position:absolute;inset:0;border-radius:4px 10px 10px 4px;background:#f6f3ec;border:1px solid rgba(28,28,28,.12)}
+.altf .booklet::before{transform:translate(8px,6px);background:#ece7dc}
+.altf .booklet::after{transform:translate(4px,3px);background:repeating-linear-gradient(#f6f3ec 0 13px,rgba(28,28,28,.07) 13px 14px) 24px 40px/calc(100% - 48px) calc(100% - 80px) no-repeat,#f6f3ec}
+.altf .cover{position:absolute;inset:0;z-index:1;border-radius:4px 10px 10px 4px;background:var(--acc);color:#1c1c1c;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;transform-origin:0 50%;transition:transform .8s var(--ease),box-shadow .8s var(--ease);box-shadow:inset 6px 0 0 rgba(0,0,0,.12),0 12px 28px rgba(28,28,28,.18)}
+.altf .issue:hover .cover,.altf .issue:focus-within .cover{transform:rotateY(-24deg);box-shadow:inset 6px 0 0 rgba(0,0,0,.12),18px 16px 34px rgba(28,28,28,.22)}
+.altf.anim .issue.in .cover{animation:altf-peek 1.6s var(--ease) .5s}
+@keyframes altf-peek{0%,100%{transform:none}40%{transform:rotateY(-18deg)}}
 .altf .cover > div{position:relative;z-index:1}
 .altf .cover .n{transition:transform .6s var(--ease)}.altf .issue:hover .cover .n{transform:translateY(-6px) scale(1.04)}
-.altf .cover .n{font-family:"Archivo Black","Arial Black",sans-serif;font-size:104px;line-height:.85}
-.altf .cover .t{font-family:"Archivo Black","Arial Black",sans-serif;font-size:26px;line-height:1.1}
+.altf .cover .n{font-family:"Archivo Black","Arial Black",sans-serif;font-size:88px;line-height:.85}
+.altf .cover .t{font-family:"Archivo Black","Arial Black",sans-serif;font-size:22px;line-height:1.1}
 .altf .cover .by{font-size:18px;margin-top:6px}
 .altf .issue .info{padding:clamp(24px,3vw,36px);align-self:center}
 .altf .issue .info p:first-child{margin-top:0}
 .altf .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0}
-@media(max-width:760px){.altf .issue{grid-template-columns:1fr}.altf .cover{min-height:220px}.altf .cover .n{font-size:80px}}
+@media(max-width:760px){.altf .issue{grid-template-columns:1fr}.altf .booklet{width:min(70%,220px)}.altf .cover .n{font-size:72px}}
 
 .altf .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
 .altf .jr{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;overflow:hidden;transition:border-color .2s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease)}
@@ -132,7 +147,17 @@
 @media(max-width:760px){.altf .ips{grid-template-columns:1fr}.altf .stat{border-left:0;border-top:1px solid rgba(229,227,220,.2);padding:24px 0 0}}
 
 .altf .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-.altf .search{flex:1 1 220px;min-height:44px;font-size:17px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.altf .tab .cnt{font-size:14px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.altf .sbox{position:relative;flex:1 1 220px;display:flex}
+.altf .sbox .search{flex:1;padding-right:44px}
+.altf .kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;font:600 13px/1 "EB Garamond",Georgia,serif;color:var(--mute);background:var(--bg);pointer-events:none;transition:opacity .2s}
+.altf .sbox:focus-within .kbd{opacity:0}
+@media (hover:none){.altf .kbd{display:none}}
+.altf .docs mark{background:color-mix(in srgb,var(--pt) 45%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.altf .empty .sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.altf .empty .sug button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1 "EB Garamond",Georgia,serif;cursor:pointer}
+.altf .empty .sug button:hover{border-color:var(--ink)}
+.altf .search{flex:1 1 220px;width:100%;min-height:44px;font-size:17px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .altf .docs{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
 .altf .docs li a{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 12px;margin-inline:-12px;border-radius:8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);transition:background-color .15s var(--ease)}
 .altf .docs li a:hover{background:var(--soft)}
@@ -197,8 +222,8 @@
 <section class="sec" id="altf-rapport"><div class="wrap">
   <h2 data-k="rapport-rubrik">ALT Rapport</h2>
   <p class="lede" data-k="rapport-text">ALT Rapport publicerar kommentarer till aktuella ämnen, trender och händelser skrivna av lärare och forskare vid ALT. Rapporterna publiceras Open Access online, här på ALT:s hemsida.</p>
-  <article class="issue tilt" data-tilt="3"><i class="sheen" aria-hidden="true"></i>
-    <div class="cover tex" aria-hidden="true"><div class="n" data-k="rapport-omslag-nummer">1</div><div><div class="t" data-k="rapport-omslag-titel">Svenskarna och tron</div><div class="by" data-k="rapport-omslag-forfattare">Fredrik Wenell</div></div></div>
+  <article class="issue">
+    <div class="bk" aria-hidden="true"><div class="booklet"><div class="cover tex"><div class="n" data-k="rapport-omslag-nummer">1</div><div><div class="t" data-k="rapport-omslag-titel">Svenskarna och tron</div><div class="by" data-k="rapport-omslag-forfattare">Fredrik Wenell</div></div></div></div></div>
     <div class="info">
       <p data-k="rapport-nummer-text">Första numret är Svenskarna och tron, skrivet av Fredrik Wenell: <a href="https://altutbildning.se/s/alt-rapport-1-svenskarna-och-tron.pdf" data-pdf="alt-rapport-1-svenskarna-och-tron.pdf">Ladda ner</a>. Responser har skrivits av Anna Ahlström (<a href="https://altutbildning.se/s/ahlstro-m-respons.pdf" data-pdf="ahlstrom-respons.pdf">PDF</a>), Frida Igefjord (<a href="https://altutbildning.se/s/igefjord-respons.pdf" data-pdf="igefjord-respons.pdf">PDF</a>), Håkan Kenne (<a href="https://altutbildning.se/s/kenne-respons.pdf" data-pdf="kenne-respons.pdf">PDF</a>) och Øyvind Tholvsen (<a href="https://altutbildning.se/s/tholvsen-respons.pdf" data-pdf="tholvsen-respons.pdf">PDF</a>). Du kan även se ett samtal kring rapporten <a href="https://www.youtube.com/watch?v=KGNcHksRz-c">här</a>.</p>
       <p class="row"><a class="btn fill" data-k="rapport-knapp-ladda-ner" data-btn href="https://altutbildning.se/s/alt-rapport-1-svenskarna-och-tron.pdf" data-pdf="alt-rapport-1-svenskarna-och-tron.pdf"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg><span class="lbl">Ladda ner</span></a><a class="btn" data-k="rapport-knapp-samtal" data-btn href="https://www.youtube.com/watch?v=KGNcHksRz-c"><svg class="ico" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span class="lbl">Se samtalet</span></a></p>
@@ -230,10 +255,10 @@
 <section class="sec" id="altf-dokument"><div class="wrap">
   <h2 data-k="dokument-rubrik">Forskningsstrategi och forskningsrapporter</h2>
   <div class="filters" id="altf-filters">
-    <button class="tab" data-f="alla" aria-pressed="true" data-k="filter-alla">Alla</button>
-    <button class="tab" data-f="strategi" aria-pressed="false" data-k="filter-strategi">Forskningsstrategi</button>
-    <button class="tab" data-f="rapport" aria-pressed="false" data-k="filter-rapporter">Forskningsrapporter</button>
-    <input class="search" id="altf-q" type="search" placeholder="Sök" aria-label="Sök bland strategier och rapporter" data-k="sok-platshallare" data-attr="placeholder">
+    <button class="tab" data-f="alla" aria-pressed="true"><span data-k="filter-alla">Alla</span> <span class="cnt" data-cnt="alla"></span></button>
+    <button class="tab" data-f="strategi" aria-pressed="false"><span data-k="filter-strategi">Forskningsstrategi</span> <span class="cnt" data-cnt="strategi"></span></button>
+    <button class="tab" data-f="rapport" aria-pressed="false"><span data-k="filter-rapporter">Forskningsrapporter</span> <span class="cnt" data-cnt="rapport"></span></button>
+    <div class="sbox"><input class="search" id="altf-q" type="search" placeholder="Sök" aria-label="Sök bland strategier och rapporter" aria-keyshortcuts="/" data-k="sok-platshallare" data-attr="placeholder"><kbd class="kbd" aria-hidden="true">/</kbd></div>
   </div>
   <ul class="docs" id="altf-docs"></ul>
 </div></section>
@@ -354,9 +379,13 @@
 
   /* ---------- Ämnen: flikar + monogram ---------- */
   var ORDER = ['bi', 'hs', 'pt', 'ri'], curSub = 'bi';
+  $$('.sub').forEach(function(p){
+    var code = p.id.slice(-2);
+    p.insertAdjacentHTML('beforeend', '<span class="wm" aria-hidden="true" style="--wc:var(--' + code + ')">' + code.toUpperCase() + '</span>');
+  });
   function showSub(id, scroll){
     var dir = ORDER.indexOf(id) >= ORDER.indexOf(curSub) ? 1 : -1; curSub = id;
-    $$('.sub').forEach(function(p){ p.hidden = p.id !== 'altf-p-' + id; if(!p.hidden){ p.style.setProperty('--dir', dir); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; var ch = p.querySelector('.chip'); if(ch){ ch.style.animation = 'none'; void ch.offsetWidth; ch.style.animation = ''; } } });
+    $$('.sub').forEach(function(p){ p.hidden = p.id !== 'altf-p-' + id; if(!p.hidden){ p.style.setProperty('--dir', dir); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; [].forEach.call(p.querySelectorAll('.chip,.wm'), function(x){ x.style.animation = 'none'; void x.offsetWidth; x.style.animation = ''; }); } });
     $$('.tab[role=tab]').forEach(function(b){ var on = b.getAttribute('data-sub') === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   }
   $$('.tab[role=tab]').forEach(function(b){ b.addEventListener('click', function(){ showSub(b.getAttribute('data-sub')); }); });
@@ -389,13 +418,43 @@
   var filter = 'alla', q = $('#altf-q'), list = $('#altf-docs');
   var dl = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>';
   function period(n){ var m = n.match(/(\d{4})\s*[-–]\s*(\d{4})/); return m ? m[1] + '–' + m[2] : (n.match(/\d{4}/) || [''])[0]; }
+  /* Markera sökordet i titeln */
+  function hl(txt, s){
+    if(!s) return esc(txt);
+    var i = txt.toLowerCase().indexOf(s); if(i < 0) return esc(txt);
+    return esc(txt.slice(0, i)) + '<mark>' + esc(txt.slice(i, i + s.length)) + '</mark>' + esc(txt.slice(i + s.length));
+  }
   function renderDocs(){
     var s = q.value.trim().toLowerCase();
+    $$('[data-cnt]').forEach(function(c){ var k = c.getAttribute('data-cnt'); c.textContent = docs.filter(function(d){ return k === 'alla' || d.kind === k; }).length; });
     var rows = docs.filter(function(d){ return (filter === 'alla' || d.kind === filter) && (!s || d.name.toLowerCase().indexOf(s) >= 0); });
-    list.innerHTML = rows.length ? rows.map(function(d){
-      return '<li style="--d:' + rows.indexOf(d) + '"><a href="' + esc(d.url) + '" target="_blank" rel="noopener"><span class="y">' + esc(period(d.name)) + '</span><span class="t">' + esc(d.name) + '</span><span class="c">PDF' + dl + '</span></a></li>';
-    }).join('') : '<li class="empty">' + esc(t('sok-ingen-traff', 'Inget dokument matchar sökningen')) + '</li>';
+    if(rows.length){
+      list.innerHTML = rows.map(function(d, i){
+        return '<li style="--d:' + i + '"><a href="' + esc(d.url) + '" target="_blank" rel="noopener"><span class="y">' + hl(period(d.name), s) + '</span><span class="t">' + hl(d.name, s) + '</span><span class="c">PDF' + dl + '</span></a></li>';
+      }).join('');
+      return;
+    }
+    /* Inga träffar: föreslå årtal som faktiskt finns i arkivet */
+    var years = [];
+    docs.forEach(function(d){ (d.name.match(/\d{4}/g) || []).forEach(function(y){ if(years.indexOf(y) < 0) years.push(y); }); });
+    years.sort().reverse();
+    list.innerHTML = '<li class="empty">' + esc(t('sok-ingen-traff', 'Inget dokument matchar sökningen')) +
+      (years.length ? '<div class="sug"><span>' + esc(t('sok-forslag', 'Prova ett årtal:')) + '</span>' + years.slice(0, 5).map(function(y){ return '<button type="button" data-y="' + y + '">' + y + '</button>'; }).join('') + '</div>' : '') + '</li>';
   }
+  list.addEventListener('click', function(e){
+    var b = e.target.closest('[data-y]'); if(!b) return;
+    q.value = b.getAttribute('data-y'); filter = 'alla';
+    $$('#altf-filters .tab').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-f') === 'alla'); });
+    renderDocs(); q.focus();
+  });
+  /* "/" hoppar till sökrutan, Esc tömmer den */
+  document.addEventListener('keydown', function(e){
+    if(e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var a = document.activeElement; if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+    var r = root.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight) return;
+    e.preventDefault(); q.focus({preventScroll:true}); q.scrollIntoView({behavior: still ? 'auto' : 'smooth', block:'center'});
+  });
+  q.addEventListener('keydown', function(e){ if(e.key === 'Escape' && q.value){ q.value = ''; renderDocs(); } });
   $$('#altf-filters .tab').forEach(function(b){ b.addEventListener('click', function(){
     filter = b.getAttribute('data-f');
     $$('#altf-filters .tab').forEach(function(x){ x.setAttribute('aria-pressed', x === b); });
