@@ -33,6 +33,7 @@ En ändring som sparas (committas) här syns på hemsidan efter 1–2 minuter.
 | `bibellasningskalkylator` | /vanliga-fragor | Bibelläsningskalkylatorn på /vanliga-fragor |
 | `ips-publikationer` | /ips-publikationer | Publikationslistan på /ips-publikationer |
 | `uppsatser` | /uppsatser | Uppsatsarkivet på /uppsatser |
+| `forskning` | /forskning | Hela forskningssidan – texten från kalkylarket *Forskning – texter på hemsidan*, PDF:erna från Drive |
 | `kurskatalog` | /kurskatalog (opublicerad) | Kurskatalogen med studieplan |
 | `ansokan` | /testansokan (opublicerad) | Ny ansökningsguide, ska ersätta /ansokan |
 | `sok` | (används inte längre) | Fristående sökblock – sökningen ingår nu i `startsida` |
@@ -60,6 +61,14 @@ Flera block hämtar innehåll från Google Drive (t.ex. personalregistret från 
 och bilder från mappen *Personalbilder - Hemsida*). Innehållet ändras där – inte här.
 Google-API-nyckeln som används är bara för läsning av offentligt delade filer. Lås den till
 `altutbildning.se/*` under *API-nycklar → Begränsningar för webbplatser* i Google Cloud Console.
+
+## Forskningssidan
+
+All text på /forskning ändras i kalkylarket **Forskning – texter på hemsidan** (ALT / *Forskning – hemsida*), flik *Texter*.
+Länkar skrivs `[text](https://…)`, och PDF:er i Drive `[text](pdf:filnamn.pdf)`. Fliken *Så här ändrar du* förklarar mer.
+PDF:erna ligger i undermapparna *Forskningsstrategi*, *Forskningsrapporter* och *Övriga PDF:er*. En ny PDF i de två
+första dyker upp i listan längst ner på sidan, med filnamnet som titel. Tills PDF:erna finns i Drive används de gamla
+länkarna på Squarespace.
 
 ## Sökningen
 

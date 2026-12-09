@@ -1,0 +1,404 @@
+<!-- =====================================================================
+     ALT · Forskning  (Squarespace-kodblock för /forskning)
+     All text hämtas från kalkylarket "Forskning – texter på hemsidan"
+     (ALT / Forskning – hemsida), flik "Texter". Ändra texten där – inte här.
+       Länk i texten:   [länktext](https://…)  eller  [länktext](mailto:…)
+       Länk till PDF:   [länktext](pdf:filnamn.pdf)  – filen ska ligga i någon av
+                        mapparna i ALT / Forskning – hemsida.
+     Listan med strategier och rapporter byggs av PDF:erna i undermapparna
+     "Forskningsstrategi" och "Forskningsrapporter" – släpp en ny PDF där, klart.
+     Filnamnet blir titeln, t.ex. "Forskningsrapport 2026-2027.pdf".
+     Texten i HTML:en nedan visas om arket inte går att nå.
+     ===================================================================== -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=EB+Garamond:wght@400;500;600&amp;display=swap">
+<div id="alt-forskning" class="altf">
+<style>
+/* VOICE: lugn, akademisk, varm – en fakultet som bjuder in.
+   IDEA: en tidskrifts innehållsförteckning – ämnen, projekt, nummer och arkiv att bläddra i.
+   PICTURE: fyra färgkodade ämnesmonogram (BI, HS, PT, RI) i toppbilden som öppnar respektive ämne.
+   COLOUR and TYPE: ALT-paletten – sten #e5e3dc, petrol #2f575f, skogsgrön #24422c, terrakotta #c07a63; Archivo Black + EB Garamond.
+   LAYOUT: toppband, innehållsrad, sektioner i en 1120px-kolumn. Allt scopat under .altf. */
+.altf{--bg:light-dark(#e5e3dc,#1c1c1c);--card:light-dark(#efede8,#262a2a);--ink:light-dark(#1c1c1c,#e5e3dc);--mute:light-dark(#4b524f,#a9b0ac);--line:light-dark(rgba(28,28,28,.13),rgba(229,227,220,.12));--soft:light-dark(#d9d6c3,#303636);--acc:#c07a63;--acc-ink:light-dark(#8f4a35,#d4967d);--field:#2f575f;--green:#24422c;--bi:#a6b6a1;--hs:#a7b9c8;--pt:#c8a24a;--ri:#d4967d;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light;background:var(--bg);color:var(--ink);font:18px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;text-align:left;-webkit-font-smoothing:antialiased}
+:root[data-theme=dark] .altf{color-scheme:dark}
+.altf *{box-sizing:border-box;min-width:0}
+.altf h1,.altf h2,.altf h3{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;line-height:1.08;letter-spacing:0;text-wrap:balance;margin:0;color:inherit}
+.altf h2{font-size:clamp(26px,3.4vw,38px);text-transform:uppercase}.altf h3{font-size:19px;line-height:1.2}
+.altf p{margin:.7em 0;max-width:66ch;font-size:inherit;line-height:1.55}.altf a{color:var(--acc-ink);text-underline-offset:3px;text-decoration-thickness:1px}
+.altf .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+.altf .sec{padding:clamp(48px,6vw,88px) 0;border-top:1px solid var(--line)}
+.altf .lede{color:var(--mute)}
+.altf button,.altf input{font:inherit;letter-spacing:0;text-transform:none}
+.altf :focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.altf ::selection{background:color-mix(in srgb,var(--acc) 35%,transparent)}.altf input{caret-color:var(--acc)}
+.altf .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);color:var(--ink);background:transparent;text-decoration:none;font-weight:600;font-size:17px;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.altf .btn:hover{background:var(--soft);border-color:var(--ink)}.altf .btn:active{transform:scale(.98)}.altf .btn.fill{background:var(--acc);color:#1c1c1c;border-color:var(--acc)}.altf .btn.fill:hover{background:#cb8a74}
+.altf .ico{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.altf .chip{display:grid;place-items:center;flex:none;border-radius:12px;color:#1c1c1c;font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400}
+.altf .c-bi{background:var(--bi)}.altf .c-hs{background:var(--hs)}.altf .c-pt{background:var(--pt)}.altf .c-ri{background:var(--ri)}
+@media (prefers-reduced-motion:reduce){.altf *,.altf *::before,.altf *::after{animation:none!important;transition:none!important}}
+
+.altf .hero{background:var(--field);color:#e5e3dc;padding:clamp(52px,7vw,96px) 0 clamp(44px,5vw,72px)}
+.altf .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.altf .hero h1{font-size:clamp(44px,6vw,72px);line-height:.95;margin:0 0 24px;text-transform:uppercase;color:#e5e3dc}
+.altf .hero h2{font-size:20px;margin:0 0 4px;color:#e5e3dc}
+.altf .hero p{color:#d6dcd9;font-size:18px}
+.altf .mono{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.altf .tile{text-align:left;border:1px solid rgba(229,227,220,.16);border-radius:16px;padding:16px;min-height:156px;color:#e5e3dc;background:rgba(229,227,220,.05);display:flex;flex-direction:column;justify-content:space-between;gap:12px;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.altf .tile .chip{width:64px;height:64px;font-size:26px}
+.altf .tile span{font-size:17px;font-weight:600;line-height:1.25}
+.altf .tile:hover{background:rgba(229,227,220,.1)}.altf .tile[aria-pressed=true]{border-color:#e5e3dc;background:rgba(229,227,220,.12)}
+@media(max-width:760px){.altf .hero .wrap{grid-template-columns:1fr}.altf .tile{min-height:132px}.altf .tile .chip{width:52px;height:52px;font-size:21px}}
+
+.altf .toc{position:sticky;top:var(--altf-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.altf .toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.altf .toc a{flex:none;display:flex;align-items:center;text-decoration:none;color:var(--mute);font-weight:600;font-size:17px;padding:0 14px;border-radius:10px;min-height:44px;transition:color .15s var(--ease),background-color .15s var(--ease)}
+.altf .toc a:hover{color:var(--ink)}.altf .toc a.on{background:var(--soft);color:var(--ink)}
+@media(max-width:900px){.altf .toc{position:static}}
+
+.altf .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.altf .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;font-size:17px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.altf .tab:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.altf .tab[aria-selected=true],.altf .tab[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.altf .tab i{width:10px;height:10px;border-radius:50%;flex:none}
+.altf .panel{margin-top:16px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:28px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,3vw,40px);animation:altf-fade .4s var(--ease)}
+.altf .panel .chip{width:96px;height:96px;font-size:36px;border-radius:16px}
+.altf .panel h3{font-size:22px}
+.altf .sub[hidden]{display:none}
+@keyframes altf-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.altf .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(5vw,18px));padding-inline:max(5vw,18px)}.altf .tabs .tab{flex:none}.altf .panel{grid-template-columns:1fr;gap:16px}.altf .panel .chip{width:64px;height:64px;font-size:24px;border-radius:12px}}
+
+.altf .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px;align-items:start}
+.altf details.proj{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.altf details.proj summary{list-style:none;cursor:pointer;padding:24px;display:grid;gap:8px}
+.altf details.proj summary::-webkit-details-marker{display:none}
+.altf details.proj summary p{margin:0;color:var(--mute)}
+.altf .more{font-size:17px;font-weight:600;color:var(--acc-ink);display:flex;align-items:center;gap:8px;margin-top:4px}
+.altf .more .ico{transition:transform .25s var(--ease)}.altf details[open] .more .ico{transform:rotate(45deg)}
+.altf details.proj .body{padding:0 24px 24px}.altf details.proj .body p:first-child{margin-top:0}
+@media(max-width:760px){.altf .grid2{grid-template-columns:1fr}}
+
+.altf .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.altf .leaders{display:grid;gap:12px}
+.altf .leader{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.altf .leader .chip{width:48px;height:48px;font-size:17px;border-radius:10px}
+.altf .leader p{margin:0}
+@media(max-width:760px){.altf .split{grid-template-columns:1fr}}
+
+.altf .issue{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin-top:28px}
+.altf .cover{background:var(--acc);color:#1c1c1c;padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:300px}
+.altf .cover .n{font-family:"Archivo Black","Arial Black",sans-serif;font-size:104px;line-height:.85}
+.altf .cover .t{font-family:"Archivo Black","Arial Black",sans-serif;font-size:26px;line-height:1.1}
+.altf .cover .by{font-size:18px;margin-top:6px}
+.altf .issue .info{padding:clamp(24px,3vw,36px);align-self:center}
+.altf .issue .info p:first-child{margin-top:0}
+.altf .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0}
+@media(max-width:760px){.altf .issue{grid-template-columns:1fr}.altf .cover{min-height:220px}.altf .cover .n{font-size:80px}}
+
+.altf .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.altf .jr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;transition:border-color .15s var(--ease)}
+.altf .jr:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.altf .jr p{flex:1;margin-bottom:0}
+.altf .jr .bar{width:40px;height:6px;border-radius:3px;margin-bottom:16px}
+@media(max-width:860px){.altf .grid3{grid-template-columns:1fr}}
+
+.altf .ips{background:var(--green);color:#e5e3dc;border-radius:20px;padding:clamp(24px,4vw,56px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.altf .ips h2{color:#e5e3dc}.altf .ips p{color:#d3dcd4}.altf .ips a{color:#e8b9a6}
+.altf .stat{border-left:1px solid rgba(229,227,220,.2);padding-left:clamp(16px,3vw,40px)}
+.altf .stat b{display:block;font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:clamp(56px,8vw,92px);line-height:1;color:var(--pt);white-space:nowrap}
+.altf .stat span{display:block;margin-top:8px;color:#d3dcd4;font-size:18px}
+@media(max-width:760px){.altf .ips{grid-template-columns:1fr}.altf .stat{border-left:0;border-top:1px solid rgba(229,227,220,.2);padding:24px 0 0}}
+
+.altf .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.altf .search{flex:1 1 220px;min-height:44px;font-size:17px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.altf .docs{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.altf .docs li a{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 12px;margin-inline:-12px;border-radius:8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);transition:background-color .15s var(--ease)}
+.altf .docs li a:hover{background:var(--soft)}
+.altf .docs .y{font-family:"Archivo Black","Arial Black",sans-serif;font-size:18px;color:var(--acc-ink);white-space:nowrap}
+.altf .docs .t{font-weight:500}.altf .docs .c{font-size:15px;color:var(--mute);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.altf .empty{padding:24px 0;color:var(--mute)}
+@media(max-width:560px){.altf .docs li a{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.altf .docs .y{grid-column:1/-1;font-size:16px}}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1 data-k="sidrubrik">Forskning</h1>
+      <h2 data-k="intro-rubrik">Att forska i teologi</h2>
+      <p data-k="intro">ALT:s forskningsmiljö rymmer både grundforskning och tillämpad forskning med tydlig avnämarrelevans. Med utgångspunkt i högskolans huvudämnen – Bibelvetenskap, Historisk-systematisk teologi och Praktisk teologi – kombineras ämnesfördjupning med tvärvetenskapliga forskningstematiker. Forskningen präglas av vetenskaplig kvalitet, metodisk medvetenhet och internationell förankring, samtidigt som den vill bidra till reflektion och utveckling i kyrka och samhälle. Genom samverkan, populärvetenskaplig publicering och dialog vill ALT fungera som en mötesplats mellan akademi, folkbildning och praktiskt verksamma.</p>
+    </div>
+    <div class="mono" role="group" aria-label="Forskningsämnen">
+      <button class="tile" data-sub="bi" aria-pressed="false"><b class="chip c-bi">BI</b><span data-k="bi-namn">Bibelvetenskap</span></button>
+      <button class="tile" data-sub="hs" aria-pressed="false"><b class="chip c-hs">HS</b><span data-k="hs-namn">Historisk-systematisk teologi</span></button>
+      <button class="tile" data-sub="pt" aria-pressed="false"><b class="chip c-pt">PT</b><span data-k="pt-namn">Praktisk teologi</span></button>
+      <button class="tile" data-sub="ri" aria-pressed="false"><b class="chip c-ri">RI</b><span data-k="ri-namn">Religion och interkulturell teologi</span></button>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Innehåll på sidan"><div class="wrap">
+  <a href="#altf-amnen" data-k="meny-amnen">Ämnen</a><a href="#altf-projekt" data-k="meny-projekt">Forskningsprojekt</a><a href="#altf-seminarier" data-k="meny-seminarier">Högre seminarier</a><a href="#altf-rapport" data-k="meny-rapport">ALT Rapport</a><a href="#altf-tidskrifter" data-k="meny-tidskrifter">Tidskrifter</a><a href="#altf-ips" data-k="meny-ips">IPS</a><a href="#altf-dokument" data-k="meny-dokument">Strategi &amp; rapporter</a>
+</div></nav>
+
+<section class="sec" id="altf-amnen" style="border-top:0"><div class="wrap">
+  <div class="tabs" role="tablist" aria-label="Ämnen">
+    <button class="tab" role="tab" id="altf-t-bi" data-sub="bi" aria-selected="true" aria-controls="altf-p-bi"><i class="c-bi"></i><span data-k="bi-namn">Bibelvetenskap</span></button>
+    <button class="tab" role="tab" id="altf-t-hs" data-sub="hs" aria-selected="false" aria-controls="altf-p-hs" tabindex="-1"><i class="c-hs"></i><span data-k="hs-namn">Historisk-systematisk teologi</span></button>
+    <button class="tab" role="tab" id="altf-t-pt" data-sub="pt" aria-selected="false" aria-controls="altf-p-pt" tabindex="-1"><i class="c-pt"></i><span data-k="pt-namn">Praktisk teologi</span></button>
+    <button class="tab" role="tab" id="altf-t-ri" data-sub="ri" aria-selected="false" aria-controls="altf-p-ri" tabindex="-1"><i class="c-ri"></i><span data-k="ri-namn">Religion och interkulturell teologi</span></button>
+  </div>
+  <div class="panel sub" id="altf-p-bi" role="tabpanel" aria-labelledby="altf-t-bi"><b class="chip c-bi">BI</b><div><h3 data-k="bi-rubrik">Bibelvetenskap (BI)</h3><p data-k="bi-text">Bibelvetenskapen studerar de bibliska texternas betydelse och tolkning i både historia och nutid. Ämnet omfattar två delområden, Gamla och Nya testamentets exegetik, där texterna studeras på sina ursprungliga språk – hebreiska och grekiska – för att förstå både den värld i vilken de växte fram och deras fortsatta betydelse. Bibelvetenskapen är därför inte enbart en historisk disciplin, utan också en teologisk. Här betonas därför vikten av att inte bara tolka enskilda texters budskap, utan att också söka större teologiska linjer i Bibeln som helhet. Särskild uppmärksamhet ägnas också den tolkningstradition och det bibelbruk som präglar de väckelsekristna traditionerna, med rötter i baptistisk och pentekostal förnyelse, och en mångfald av teorier och metoder används för att belysa olika aspekter av de bibliska texterna: deras kulturella och historiska bakgrund, deras språkliga och litterära struktur samt deras tolkning och relevans över tid. Vill du veta mer? Hör av dig till ämnesföreträdare <a href="mailto:mikael.tellbe@altutbildning.se?subject=Fr%C3%A5ga%20om%20bibelvetenskap%20vid%20ALT">Mikael Tellbe</a>.</p></div></div>
+  <div class="panel sub" id="altf-p-hs" role="tabpanel" aria-labelledby="altf-t-hs" hidden><b class="chip c-hs">HS</b><div><h3 data-k="hs-rubrik">Historisk-systematisk teologi (HS)</h3><p data-k="hs-text">Historisk-systematisk teologi studerar kyrkans tro och liv i både historia och nutid. Ämnesområdet omfattar ett brett fält som utforskar hur historiska skeenden påverkat nutida kyrkor, hur trosövertygelser tar form i praxis, samt hur kristen tro förhåller sig till olika filosofiska och religiösa strömningar. Inom ämnet ryms kyrkohistoria, systematisk teologi – där kristna trosövertygelser och teologiska system analyseras och tolkas – samt etik och religionsfilosofi, som belyser religiös tro i relation till filosofiska perspektiv och samtida samhällsfrågor. Särskild uppmärksamhet ägnas de väckelsekristna traditionerna, med rötter i baptistisk och pentekostal förnyelse, och deras bidrag till teologins utveckling i historia och nutid. Metodiskt är Historisk-systematisk teologi ett i hög grad interdisciplinärt ämne där en mångfald metoder används för att studera teologin och dess uttryck. Vill du veta mer? Hör av dig till ämnesföreträdare <a href="mailto:roland.spjuth@altutbildning.se?subject=Fr%C3%A5ga%20om%20Historisk-systematisk%20teologi%20vid%20ALT">Roland Spjuth</a>.</p></div></div>
+  <div class="panel sub" id="altf-p-pt" role="tabpanel" aria-labelledby="altf-t-pt" hidden><b class="chip c-pt">PT</b><div><h3 data-k="pt-rubrik">Praktisk teologi (PT)</h3><p data-k="pt-text">Praktisk teologi är det teologiska studiet av kyrkans liv, praktik och ledarskap i historia och nutid. Ämnesområdet fokuserar de människor, gemenskaper och rörelser som formar och gestaltar kristen tro i olika tider och sammanhang, både lokalt och globalt. Centrala studieområden är kyrkans praktiker såsom gudstjänst, bön, förkunnelse, bibelbruk, diakoni och själavård. Inom ämnet studeras också kyrkligt ledarskap – dess uppdrag, teologiska grund och organisatoriska former. Särskild uppmärksamhet ägnas åt de väckelsekristna traditionerna, med rötter i baptistisk och pentekostal förnyelse, och deras bidrag till teologisk reflektion och kyrklig praxis. Metodiskt kombinerar ämnet klassiska teologiska studier med empirisk forskning, och syftar både till analys och konstruktiv teologisk förnyelse i mötet mellan teori och praktik. Vill du veta mer? Hör av dig till ämnesföreträdare <a href="mailto:ulrik.josefsson@altutbildning.se?subject=Fr%C3%A5ga%20om%20Praktisk%20teologi%20vid%20ALT">Ulrik Josefsson</a>.</p></div></div>
+  <div class="panel sub" id="altf-p-ri" role="tabpanel" aria-labelledby="altf-t-ri" hidden><b class="chip c-ri">RI</b><div><h3 data-k="ri-rubrik">Religion och interkulturell teologi (RI)</h3><p data-k="ri-text">Religion och interkulturell teologi studerar religionens plats i samhälle och kultur – lokalt, nationellt och globalt, samt i historia och nutid. Ämnesområdet kombinerar studier i religionsvetenskap, religionsbeteendevetenskap, global kristendom samt kyrkan som civilsamhällsaktör. Religionsvetenskapen behandlas främst i relation till levd religion, men uppmärksammar också religionsmöten, inte minst i relation till islam. Den interkulturella teologin omfattar perspektiv från såväl missionsvetenskap som beteendevetenskapliga discipliner. Inom ämnesområdet studeras även kyrkans roll i samhället, särskilt med fokus på idéburna organisationer och civilsamhällets utveckling. Särskild uppmärksamhet ägnas åt de väckelsekristna traditionerna som både civilsamhällesaktörer och internationella aktörer. I frågor om metod och teori anknyter ämnesområdet till de socialvetenskapliga disciplinerna, med ett tydligt fokus på empiriska studier och tillämpad forskning i samtida kontexter. Vill du veta mer? Hör av dig till ämnesföreträdare för HS, <a href="mailto:roland.spjuth@altutbildning.se?subject=Fr%C3%A5ga%20om%20Religion%20och%20interkulturell%20teologi%20p%C3%A5%20ALT">Roland Spjuth</a>.</p></div></div>
+</div></section>
+
+<section class="sec" id="altf-projekt"><div class="wrap">
+  <h2 data-k="projekt-rubrik">Forskningsprojekt</h2>
+  <div class="grid2">
+    <details class="proj">
+      <summary><h3 data-k="proj1-rubrik">Bibelsyn och bibelbruk</h3><p data-k="proj1-ingress">Svenska väckelserörelser har präglats av en stark betoning av Bibeln som Guds ord.</p><span class="more"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></span></summary>
+      <div class="body"><p data-k="proj1-text">I detta projekt vill vi särskilt undersöka det spänningsfält som uppkommer när dessa rörelsers bibelbruk ställs i dialog med det akademiska studiet av Bibeln. Utifrån den av George Eldon Ladd formulerade synen på Bibeln som ”Guds ord genom människors ord i historien” utforskar projektet hur bibelsyn formas och uttrycks inom evangelikala och pentekostala sammanhang. Med historiska och samtida perspektiv analyseras tolkningstraditioner, praktiskt bibelbruk och teologiska antaganden, med fokus på bibeltolkningens metoder. Vill du veta mer? Hör av dig till projektledare David Davage.</p></div>
+    </details>
+    <details class="proj">
+      <summary><h3 data-k="proj2-rubrik">Ungas tro</h3><p data-k="proj2-ingress">Unga i Sverige intresserar sig för Jesus på ett nytt sätt.</p><span class="more"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl" data-k="las-mer">Läs mer</span></span></summary>
+      <div class="body"><p data-k="proj2-text">Men unga troende i frikyrkliga miljöer måste hela tiden förhandla mellan sin övertygelse, sina erfarenheter och sin samtid. Församlingar kämpar för att behålla sina unga och fortsätta vara relevanta nya generationer. Vi på ALT vill förstå hur allt detta hänger samman och hur vi kan hjälpa både församlingar och de unga. Hur tänker unga kristna om tro, moral och politik? Hur påverkas deras värderingar av samhället – och hur kan de påverka samhället? I detta projekt kommer att ge nya insikter om en grupp unga vuxna som ofta förbises i svensk forskning: evangelikala och karismatiska kristna. De står i ett spänningsfält mellan församlingens värderingar och den sekulära omvärlden. Tidigare forskning visar att de håller fast vid en konservativ tro och samtidigt utvecklar samtidigt mer öppna och inkluderande attityder i samhällsfrågor. Men vad betyder det i praktiken – och hur ser utvecklingen ut? Vi tar reda på det genom en kombination av enkäter, djupintervjuer och samtal med både unga vuxna och deras ledare. Vill du veta mer? Läs <a href="https://altutbildning.se/s/forskningsplan-unga-vuxna-2025.pdf" data-pdf="forskningsplan-unga-vuxna-2025.pdf">forskningsplanen</a> eller hör av dig till projektledare Fredrik Wenell.</p></div>
+    </details>
+  </div>
+</div></section>
+
+<section class="sec" id="altf-seminarier"><div class="wrap split">
+  <div>
+    <h2 data-k="seminarier-rubrik">Högre seminarier</h2>
+    <p data-k="seminarier-text">ALT:s högre seminarier bedrivs inom Bibelvetenskap (BI), Historisk-systematisk teologi (HS) och Praktisk teologi (PT). Du är varmt välkommen att vara med på dessa, antingen genom att komma till något av ALT:s studiecenter samt Campus Örebro (CÖ), eller genom att koppla upp dig via Teams. Teamsinbjudan skickas normalt en vecka innan seminariet, i samband med utskick av texter. Vill du stå med på en sändlista, hör av dig till respektive seminarieledare.</p>
+    <p><a class="btn fill" data-k="seminarier-schema" data-btn href="https://altutbildning.se/s/Hogre-seminarier-ht-2026.pdf" data-pdf="Hogre-seminarier-ht-2026.pdf"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="lbl">Här finns schema för seminarier HT26</span></a></p>
+  </div>
+  <div class="leaders">
+    <div class="leader"><b class="chip c-bi">BI</b><p data-k="seminarieledare-bi">Seminarieledare BI: <a href="mailto:mikael.tellbe@altutbildning.se?subject=Ang.%20H%C3%B6gre%20seminarier%20i%20BI">Mikael Tellbe</a></p></div>
+    <div class="leader"><b class="chip c-hs">HS</b><p data-k="seminarieledare-hs">Seminarieledare HS: <a href="mailto:roland.spjuth@altutbildning.se?subject=Ang.%20H%C3%B6gre%20Seminarier%20i%20HS">Roland Spjuth</a></p></div>
+    <div class="leader"><b class="chip c-pt">PT</b><p data-k="seminarieledare-pt">Seminarieledare PT: <a href="mailto:ulrik.josefsson@altutbildning.se?subject=Ang.%20H%C3%B6gre%20Seminarier%20i%20PT">Ulrik Josefsson</a></p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="altf-rapport"><div class="wrap">
+  <h2 data-k="rapport-rubrik">ALT Rapport</h2>
+  <p class="lede" data-k="rapport-text">ALT Rapport publicerar kommentarer till aktuella ämnen, trender och händelser skrivna av lärare och forskare vid ALT. Rapporterna publiceras Open Access online, här på ALT:s hemsida.</p>
+  <article class="issue">
+    <div class="cover" aria-hidden="true"><div class="n" data-k="rapport-omslag-nummer">1</div><div><div class="t" data-k="rapport-omslag-titel">Svenskarna och tron</div><div class="by" data-k="rapport-omslag-forfattare">Fredrik Wenell</div></div></div>
+    <div class="info">
+      <p data-k="rapport-nummer-text">Första numret är Svenskarna och tron, skrivet av Fredrik Wenell: <a href="https://altutbildning.se/s/alt-rapport-1-svenskarna-och-tron.pdf" data-pdf="alt-rapport-1-svenskarna-och-tron.pdf">Ladda ner</a>. Responser har skrivits av Anna Ahlström (<a href="https://altutbildning.se/s/ahlstro-m-respons.pdf" data-pdf="ahlstrom-respons.pdf">PDF</a>), Frida Igefjord (<a href="https://altutbildning.se/s/igefjord-respons.pdf" data-pdf="igefjord-respons.pdf">PDF</a>), Håkan Kenne (<a href="https://altutbildning.se/s/kenne-respons.pdf" data-pdf="kenne-respons.pdf">PDF</a>) och Øyvind Tholvsen (<a href="https://altutbildning.se/s/tholvsen-respons.pdf" data-pdf="tholvsen-respons.pdf">PDF</a>). Du kan även se ett samtal kring rapporten <a href="https://www.youtube.com/watch?v=KGNcHksRz-c">här</a>.</p>
+      <p class="row"><a class="btn fill" data-k="rapport-knapp-ladda-ner" data-btn href="https://altutbildning.se/s/alt-rapport-1-svenskarna-och-tron.pdf" data-pdf="alt-rapport-1-svenskarna-och-tron.pdf"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg><span class="lbl">Ladda ner</span></a><a class="btn" data-k="rapport-knapp-samtal" data-btn href="https://www.youtube.com/watch?v=KGNcHksRz-c"><svg class="ico" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span class="lbl">Se samtalet</span></a></p>
+    </div>
+  </article>
+</div></section>
+
+<section class="sec" id="altf-tidskrifter"><div class="wrap">
+  <h2 data-k="tidskrifter-rubrik">Tidskrifter och skriftserier</h2>
+  <div class="grid3">
+    <div class="jr"><i class="bar c-hs"></i><h3 data-k="hybrid-rubrik">HYBRID</h3><p data-k="hybrid-text">publicerar högklassig forskning i form av vetenskapliga artiklar och bokrecensioner på svenska. Tidskriften, som ges ut av ALT och utkommer en gång per år, upprätthåller ett särskilt intresse för församlingsnära teologi och varje nummer utgår från ett på förhand givet tema som relaterar till studier av framväxande, och redan existerande, eller historiska, (fri)kyrkliga gemenskaper och praktiker. Läs mer på <a href="https://publicera.kb.se/hyb/index">tidskriftens hemsida på Publicera</a>.</p></div>
+    <div class="jr"><i class="bar c-pt"></i><h3 data-k="ipsrapporter-rubrik">Forskningsrapporter från IPS</h3><p data-k="ipsrapporter-text">publicerar sakkunniggranskad forskning Open Access som initierats av IPS och som särskilt uppehåller sig vid pentekostalismens teologi, uttryck och praktiker. Samtliga tidigare nummer hittar du <a href="https://altutbildning.se/ips-publikationer">här</a>.</p></div>
+    <div class="jr"><i class="bar c-bi"></i><h3 data-k="sjlt-rubrik">SJLT</h3><p data-k="sjlt-text">publicerar artiklar inom området ledarskap och teologi. Tidskriften, som ges ut av ALT, <a href="http://hlt.no/">Høyskolen for Ledelse og Teologi</a> (HLT) och <a href="http://ansgarhogskole.no/">Ansgar Høyskole</a>, publicerar såväl akademiska och icke akademiska artiklar, samt artiklar som inte blivit föremål för peer review men granskats av redaktionen. Läs mer på <a href="http://sjlt-journal.com/">tidskriftens hemsida</a>.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="altf-ips"><div class="wrap">
+  <div class="ips">
+    <div>
+      <h2 data-k="ips-rubrik">Institutet för Pentekostala Studier (IPS)</h2>
+      <p data-k="ips-text-1">Institutet för Pentekostala Studier (IPS) är ett samarbete mellan ALT och Teologiska fakulteten vid Uppsala universitet främst genom Centrum för forskning om Religion och Samhälle (CRS). Syftet är att främja forskning om pentekostalismen i Sverige och i världen. Genom detta sker samverkan med olika forskarsammanhang i världen, bland annat det europeiska forskarnätverket <a href="http://2ww.glopent.net/welcome-to-the-european-research-network-on-global-pentecostalism">Glopent</a> (European Research Network on Global Pentecostalism). Institutet för Pentekostala Studier driver gemensamma forskningsprojekt, seminarier och konferenser och erbjuder därigenom resurser och miljö för alla som forskar med ämnen som har anknytning till pentekostal kristendom.</p>
+      <p data-k="ips-text-2">Pentekostal kristendom, eller ”pingstkarismatisk” som också är en vardaglig term, är idag världens näst största kristna tradition med ca 600 miljoner medlemmar och anhängare. Majoriteten av de pentekostala kristna finns i globala Syd men växer också i Europa och Nordamerika. Forskningen om pentekostalismen är ett expanderande fält och berör både religionsvetenskap och samhällsvetenskap.</p>
+      <p data-k="ips-text-3">För kontakt och för att finnas med på sändlista för utskick, skriv till <a href="mailto:emanuel.alenklint@teol.uu.se">emanuel.alenklint@teol.uu.se</a>. Institutet för Pentekostala studier driver under höst- och vårtermin en seminarieserie. Mer information hittar du <a href="https://altutbildning.se/s/ips-seminarieprogram-vt-24.pdf" data-pdf="ips-seminarieprogram-vt-24.pdf">här</a>.</p>
+    </div>
+    <div class="stat" aria-hidden="true"><b data-k="ips-siffra">ca 600</b><span data-k="ips-siffra-text">miljoner medlemmar och anhängare</span></div>
+  </div>
+</div></section>
+
+<section class="sec" id="altf-dokument"><div class="wrap">
+  <h2 data-k="dokument-rubrik">Forskningsstrategi och forskningsrapporter</h2>
+  <div class="filters" id="altf-filters">
+    <button class="tab" data-f="alla" aria-pressed="true" data-k="filter-alla">Alla</button>
+    <button class="tab" data-f="strategi" aria-pressed="false" data-k="filter-strategi">Forskningsstrategi</button>
+    <button class="tab" data-f="rapport" aria-pressed="false" data-k="filter-rapporter">Forskningsrapporter</button>
+    <input class="search" id="altf-q" type="search" placeholder="Sök" aria-label="Sök bland strategier och rapporter" data-k="sok-platshallare" data-attr="placeholder">
+  </div>
+  <ul class="docs" id="altf-docs"></ul>
+</div></section>
+
+<script>
+(function(){
+  /* ---------- Inställningar ---------- */
+  var CFG = {
+    sheetId:  '1eN22DEcHLmhTWlmHChqaKYbC5yH9q6XXrTan6fV2HmA',   // "Forskning – texter på hemsidan"
+    sheetTab: 'Texter',
+    apiKey:   'AIzaSyAGar9HX_-g7r35VPXiu-xL1s-dyOrvNH8',        // samma nyckel som Kursplaner-blocket
+    folders: {                                                   // ALT / Forskning – hemsida
+      strategi: '1dJhZV-WmLruu3tvkkU6Q8jEFbNy3J6tA',             // Forskningsstrategi
+      rapport:  '1Tkp6itIa6DBq-nN6cyAUrStmT69g3WPT',             // Forskningsrapporter
+      ovrigt:   '1F1QZE6UDQLcwB0Hq4NHLa_iRqCBi5PSH'              // Övriga PDF:er
+    }
+  };
+  /* Används tills PDF:erna ligger i Drive (filnamn → nuvarande adress på Squarespace) */
+  var FALLBACK_PDF = {
+    'forskningsplan-unga-vuxna-2025.pdf':'https://altutbildning.se/s/forskningsplan-unga-vuxna-2025.pdf',
+    'Hogre-seminarier-ht-2026.pdf':'https://altutbildning.se/s/Hogre-seminarier-ht-2026.pdf',
+    'alt-rapport-1-svenskarna-och-tron.pdf':'https://altutbildning.se/s/alt-rapport-1-svenskarna-och-tron.pdf',
+    'ahlstrom-respons.pdf':'https://altutbildning.se/s/ahlstro-m-respons.pdf',
+    'igefjord-respons.pdf':'https://altutbildning.se/s/igefjord-respons.pdf',
+    'kenne-respons.pdf':'https://altutbildning.se/s/kenne-respons.pdf',
+    'tholvsen-respons.pdf':'https://altutbildning.se/s/tholvsen-respons.pdf',
+    'ips-seminarieprogram-vt-24.pdf':'https://altutbildning.se/s/ips-seminarieprogram-vt-24.pdf'
+  };
+  var FALLBACK_DOCS = [
+    {name:'Forskningsstrategi 2025-2029', kind:'strategi', url:'https://altutbildning.se/s/forskningsstrategi-fo-r-alt-2025-2029.pdf'},
+    {name:'Forskningsstrategi 2021-2025', kind:'strategi', url:'https://altutbildning.se/s/forskningsstrategi-2021-2025.pdf'},
+    {name:'Forskningsrapport 2025-2026', kind:'rapport', url:'https://altutbildning.se/s/Forskningsrapport-20252026-PDF-rbxr.pdf'},
+    {name:'Forskningsrapport 2024-2025', kind:'rapport', url:'https://altutbildning.se/s/forskningsrapport-2024-2025.pdf'},
+    {name:'Forskningsrapport 2023-2024', kind:'rapport', url:'https://altutbildning.se/s/forskningsrapport-2023.pdf'},
+    {name:'Forskningsrapport 2022-2023', kind:'rapport', url:'https://altutbildning.se/s/forskningsrapport-2022-2.pdf'}
+  ];
+
+  var root = document.getElementById('alt-forskning');
+  if(!root || root.getAttribute('data-ready')) return;
+  root.setAttribute('data-ready', '1');
+  var $ = function(s){ return root.querySelector(s); }, $$ = function(s){ return [].slice.call(root.querySelectorAll(s)); };
+  var esc = function(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+  var texts = {}, pdfs = {}, docs = FALLBACK_DOCS.slice();
+
+  /* ---------- Länkar: [text](url) och [text](pdf:filnamn.pdf) ---------- */
+  function resolve(u){
+    u = String(u).trim();
+    if(/^pdf:/i.test(u)){ var n = u.slice(4).trim(); return pdfs[n.toLowerCase()] || FALLBACK_PDF[n] || '#'; }
+    return /^(https?:|mailto:)/i.test(u) ? u : '#';
+  }
+  function rich(s){
+    return esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function(m, t, u){
+      var h = resolve(u.replace(/&amp;/g, '&'));
+      return '<a href="' + esc(h) + '"' + (/^https?:/.test(h) && !/altutbildning\.se/.test(h) ? ' target="_blank" rel="noopener"' : '') + '>' + t + '</a>';
+    }).replace(/\n/g, '<br>');
+  }
+  function applyTexts(){
+    $$('[data-k]').forEach(function(el){
+      var v = texts[el.getAttribute('data-k')];
+      if(el.hasAttribute('data-btn')){            /* knapp: hela värdet är en länk */
+        var m = v && String(v).trim().match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+        if(m){ el.querySelector('.lbl').textContent = m[1]; el.href = resolve(m[2]); }
+        else if(el.getAttribute('data-pdf')){ var p = pdfs[el.getAttribute('data-pdf').toLowerCase()]; if(p) el.href = p; }
+        return;
+      }
+      if(!v) return;
+      if(el.getAttribute('data-attr')) el.setAttribute(el.getAttribute('data-attr'), v);
+      else if(el.children.length || /\[[^\]]+\]\(/.test(v)) el.innerHTML = rich(v);
+      else el.textContent = v;
+    });
+    /* PDF-länkar i standardtexten får Drive-adressen när filen finns där */
+    $$('a[data-pdf]:not([data-btn])').forEach(function(a){ var p = pdfs[a.getAttribute('data-pdf').toLowerCase()]; if(p) a.href = p; });
+    $$('details.proj').forEach(syncMore);
+  }
+  function t(k, fb){ return texts[k] || fb; }
+
+  /* ---------- Ämnen: flikar + monogram ---------- */
+  function showSub(id, scroll){
+    $$('.sub').forEach(function(p){ p.hidden = p.id !== 'altf-p-' + id; if(!p.hidden){ p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; } });
+    $$('.tab[role=tab]').forEach(function(b){ var on = b.getAttribute('data-sub') === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+    $$('.tile').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-sub') === id); });
+    if(scroll) $('#altf-amnen').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  $$('.tab[role=tab]').forEach(function(b){ b.addEventListener('click', function(){ showSub(b.getAttribute('data-sub')); }); });
+  $$('.tile').forEach(function(b){ b.addEventListener('click', function(){ showSub(b.getAttribute('data-sub'), true); }); });
+  $('[role=tablist]').addEventListener('keydown', function(e){
+    if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var tabs = $$('.tab[role=tab]'), i = tabs.findIndex(function(x){ return x.getAttribute('aria-selected') === 'true'; });
+    var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    n.focus(); showSub(n.getAttribute('data-sub'));
+  });
+
+  /* ---------- Projekt: "Läs mer" / "Dölj" ---------- */
+  function syncMore(d){ var l = d.querySelector('.lbl'); if(l) l.textContent = d.open ? t('dolj', 'Dölj') : t('las-mer', 'Läs mer'); }
+  $$('details.proj').forEach(function(d){ d.addEventListener('toggle', function(){ syncMore(d); }); });
+
+  /* ---------- Strategier och rapporter ---------- */
+  var filter = 'alla', q = $('#altf-q'), list = $('#altf-docs');
+  var dl = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>';
+  function period(n){ var m = n.match(/(\d{4})\s*[-–]\s*(\d{4})/); return m ? m[1] + '–' + m[2] : (n.match(/\d{4}/) || [''])[0]; }
+  function renderDocs(){
+    var s = q.value.trim().toLowerCase();
+    var rows = docs.filter(function(d){ return (filter === 'alla' || d.kind === filter) && (!s || d.name.toLowerCase().indexOf(s) >= 0); });
+    list.innerHTML = rows.length ? rows.map(function(d){
+      return '<li><a href="' + esc(d.url) + '" target="_blank" rel="noopener"><span class="y">' + esc(period(d.name)) + '</span><span class="t">' + esc(d.name) + '</span><span class="c">PDF' + dl + '</span></a></li>';
+    }).join('') : '<li class="empty">' + esc(t('sok-ingen-traff', 'Inget dokument matchar sökningen')) + '</li>';
+  }
+  $$('#altf-filters .tab').forEach(function(b){ b.addEventListener('click', function(){
+    filter = b.getAttribute('data-f');
+    $$('#altf-filters .tab').forEach(function(x){ x.setAttribute('aria-pressed', x === b); });
+    renderDocs();
+  }); });
+  q.addEventListener('input', renderDocs);
+
+  /* ---------- Innehållsraden markerar var man är ---------- */
+  var links = $$('.toc a');
+  if('IntersectionObserver' in window){
+    var spy = new IntersectionObserver(function(es){ es.forEach(function(e){
+      if(e.isIntersecting) links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+    }); }, {rootMargin:'-40% 0px -55% 0px'});
+    links.forEach(function(a){ var s = $(a.getAttribute('href')); if(s) spy.observe(s); });
+  }
+
+  /* ---------- Hämta text (kalkylark) och PDF:er (Drive) ---------- */
+  function parseCSV(txt){
+    var rows = [], row = [], cur = '', q2 = false;
+    for(var i = 0; i < txt.length; i++){
+      var c = txt[i];
+      if(q2){ if(c === '"'){ if(txt[i+1] === '"'){ cur += '"'; i++; } else q2 = false; } else cur += c; }
+      else if(c === '"') q2 = true;
+      else if(c === ','){ row.push(cur); cur = ''; }
+      else if(c === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if(c !== '\r') cur += c;
+    }
+    if(cur !== '' || row.length){ row.push(cur); rows.push(row); }
+    return rows;
+  }
+  function getSheet(){
+    var url = 'https://docs.google.com/spreadsheets/d/' + CFG.sheetId + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(CFG.sheetTab);
+    return fetch(url).then(function(r){ if(!r.ok) throw new Error('ark ' + r.status); return r.text(); }).then(function(txt){
+      var rows = parseCSV(txt), head = (rows.shift() || []).map(function(h){ return h.trim().toLowerCase(); });
+      var cK = head.indexOf('nyckel'), cT = head.indexOf('text'), o = {};
+      if(cK < 0) cK = 0; if(cT < 0) cT = 2;
+      rows.forEach(function(r){ var k = (r[cK] || '').trim(); if(k && (r[cT] || '').trim()) o[k] = r[cT].trim(); });
+      return o;
+    });
+  }
+  function listFolder(id, token){
+    var p = new URLSearchParams({ q:"'" + id + "' in parents and trashed=false and mimeType='application/pdf'", fields:'nextPageToken,files(id,name)', pageSize:'1000', key:CFG.apiKey });
+    if(token) p.set('pageToken', token);
+    return fetch('https://www.googleapis.com/drive/v3/files?' + p).then(function(r){ return r.json(); }).then(function(j){
+      if(j.error) throw new Error(j.error.message);
+      return j.nextPageToken ? listFolder(id, j.nextPageToken).then(function(m){ return (j.files || []).concat(m); }) : (j.files || []);
+    });
+  }
+  function getPdfs(){
+    var kinds = Object.keys(CFG.folders);
+    return Promise.all(kinds.map(function(k){ return listFolder(CFG.folders[k]).catch(function(e){ console.warn('[Forskning] Drive:', e); return []; }); }))
+      .then(function(res){
+        var found = [];
+        res.forEach(function(files, i){ files.forEach(function(f){
+          var url = 'https://drive.google.com/file/d/' + f.id + '/view';
+          pdfs[f.name.toLowerCase()] = url;
+          if(kinds[i] !== 'ovrigt') found.push({ name:f.name.replace(/\.pdf$/i, ''), kind:kinds[i], url:url });
+        }); });
+        /* Per mapp: finns PDF:er i Drive används de, annars de gamla länkarna */
+        ['strategi', 'rapport'].forEach(function(k){
+          if(!found.some(function(d){ return d.kind === k; })) found = found.concat(FALLBACK_DOCS.filter(function(d){ return d.kind === k; }));
+        });
+        found.sort(function(a, b){ return a.kind === b.kind ? period(b.name).localeCompare(period(a.name)) : (a.kind === 'strategi' ? -1 : 1); });
+        docs = found;
+      });
+  }
+
+  showSub('bi');
+  renderDocs();
+  Promise.all([
+    getSheet().then(function(o){ texts = o; }).catch(function(e){ console.warn('[Forskning] Kalkylarket kunde inte hämtas:', e); }),
+    getPdfs().catch(function(e){ console.warn('[Forskning] PDF:erna kunde inte hämtas:', e); })
+  ]).then(function(){ applyTexts(); renderDocs(); });
+})();
+</script>
+</div>
