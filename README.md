@@ -36,7 +36,7 @@ En ändring som sparas (committas) här syns på hemsidan efter 1–2 minuter.
 | `forskning` | /forskning | Forskningssidan under Squarespace-toppen – texten från kalkylarket *Forskning – texter på hemsidan*, PDF:erna från Drive |
 | `kurskatalog` | /kurskatalog (opublicerad) | Kurskatalogen med studieplan |
 | `ansokan` | /testansokan (opublicerad) | Ny ansökningsguide, ska ersätta /ansokan |
-| `antagning` | /testansokan (opublicerad) | Inloggning, ansökningsformulär och uppladdning. Backend i `antagning-api/` |
+| `antagning` | /testansokan (opublicerad) | Hela ansökningssidan: nedräkning, inloggning, kurskatalogen (laddas in av blocket) och ansökan med uppladdning. Ska ersätta /ansokan och /kurskatalog. Backend i `antagning-api/` |
 | `sok` | (används inte längre) | Fristående sökblock – sökningen ingår nu i `startsida` |
 
 ## Ändra något
