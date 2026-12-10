@@ -133,7 +133,7 @@
 (function(){
   /* ================= CONFIG – ändra här ================= */
   var CONFIG = {
-    api: "https://ALT-ANTAGNING-API/api",                      /* Function Appens adress + /api */
+    api: "https://alt-antagning-api.azurewebsites.net/api",   /* Function Appens adress + /api */
     tenant: "a3b367b2-7dff-483c-a7b5-8b40cb04d2f0",            /* ALT Antagning (extern katalog) */
     authority: "https://altantagning.ciamlogin.com/a3b367b2-7dff-483c-a7b5-8b40cb04d2f0",
     clientId: "50488e3d-12cb-4e78-947f-1f0ca94e7134",          /* appen ALT Ansökan webb */
@@ -173,7 +173,7 @@
     crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function(h){
       sessionStorage.setItem("altAnt:pkce", JSON.stringify({ v:verifier, s:state, n:nonce, hash:location.hash }));
       var q = new URLSearchParams({ client_id:CONFIG.clientId, response_type:"code", redirect_uri:redirectUri,
-        scope:"openid profile offline_access", state:state, nonce:nonce, code_challenge:b64url(h), code_challenge_method:"S256", ui_locales:"sv" });
+        scope:"openid profile email offline_access", state:state, nonce:nonce, code_challenge:b64url(h), code_challenge_method:"S256", ui_locales:"sv" });
       location.assign(CONFIG.authority + "/oauth2/v2.0/authorize?" + q.toString());
     });
   }
@@ -205,7 +205,7 @@
     if(!t) return Promise.resolve(null);
     if(t.exp * 1000 - Date.now() > 120000) return Promise.resolve(t.id);
     if(!t.refresh) { auth.clear(); return Promise.resolve(null); }
-    return tokenAnrop({ grant_type:"refresh_token", refresh_token:t.refresh, scope:"openid profile offline_access" })
+    return tokenAnrop({ grant_type:"refresh_token", refresh_token:t.refresh, scope:"openid profile email offline_access" })
       .then(function(n){ return n.id; }).catch(function(){ auth.clear(); return null; });
   }
 
@@ -498,7 +498,7 @@
   });
 
   /* ================= Start ================= */
-  if(CONFIG.api.indexOf("ALT-ANTAGNING-API") >= 0){ view.innerHTML = '<p class="loading">Ansökan öppnar snart.</p>'; return; }
+
   hanteraRetur().then(giltigToken).then(function(tok){
     if(!tok){ visaStart(); return; }
     return laddaMina().then(visaLista);
