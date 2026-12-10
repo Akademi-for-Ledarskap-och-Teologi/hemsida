@@ -33,7 +33,7 @@ Var tionde minut mejlar backend sökande vars status personalen ändrat till *Ko
 ## Appinställningar
 
 `TENANT_ID`, `BACKEND_APP_ID`, `MI_CLIENT_ID`, `SP_SITE_ID` (ALT:s Microsoft 365 och webbplatsen),
-`CIAM_TENANT_ID`, `CIAM_CLIENT_ID` (inloggning för sökande), valfritt `MAIL_FROM`.
+`CIAM_TENANT_ID`, `CIAM_CLIENT_ID` (inloggning för sökande), valfritt `MAIL_FROM` och `ANSOKAN_LANK` (länken i mejlen; står på /testansokan tills sidan ersätter /ansokan).
 Byt SharePoint-webbplats genom att ge appen skrivrätt på den nya (se instruktionen) och ändra `SP_SITE_ID`.
 
 ## Test och driftsättning
