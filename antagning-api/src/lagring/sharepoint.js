@@ -65,7 +65,27 @@ export const sharepoint = {
 
   async skapaAnsokan(a) {
     const r = await graph('POST', `${site()}/lists/${await listId('ansokningar')}/items`, { json: { fields: faltFranAnsokan(a) } });
-    return ansokanFranFalt(r.id, r.fields, r.lastModifiedDateTime);
+    try {
+      await this.kopplaDokumentmapp(r.id);
+    } catch (e) {
+      console.warn(`Kunde inte skapa dokumentmapp för ansökan ${r.id}`, e);
+    }
+    return this.hamtaAnsokan(r.id);
+  },
+
+  // Skapar ansökans mapp i dokumentbiblioteket och sparar länken i kolumnen Dokument
+  async kopplaDokumentmapp(id) {
+    // Finns mappen redan (filer uppladdade) används den som den är
+    let mapp;
+    try {
+      mapp = await graph('GET', `/drives/${await driveId()}/root:/${encodeURIComponent(id)}?$select=webUrl`);
+    } catch (e) {
+      if (!(e instanceof GraphFel && e.status === 404)) throw e;
+      mapp = await graph('POST', `/drives/${await driveId()}/root/children`, {
+        json: { name: String(id), folder: {}, '@microsoft.graph.conflictBehavior': 'fail' },
+      });
+    }
+    await graph('PATCH', `${site()}/lists/${await listId('ansokningar')}/items/${encodeURIComponent(id)}/fields`, { json: { Dokument: mapp.webUrl } });
   },
 
   async uppdateraAnsokan(id, andringar) {
@@ -115,6 +135,12 @@ export const sharepoint = {
         logg.push(`Skapade biblioteket ${def.displayName}`);
       }
       cache.set(nyckel, bibl.id);
+    }
+    // Äldre ansökningar som saknar länk till sin dokumentmapp
+    for (const r of await allaRader('ansokningar')) {
+      if (r.fields.Dokument) continue;
+      await this.kopplaDokumentmapp(r.id);
+      logg.push(`Länkade dokumentmappen för ansökan ${r.id}`);
     }
     return logg.length ? logg : ['Allt fanns redan'];
   },
