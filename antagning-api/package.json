@@ -1,0 +1,18 @@
+{
+  "name": "alt-antagning-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend för ALT:s ansökningsverktyg (Azure Functions, Node 22)",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "func start"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.14.1",
+    "@azure/identity": "^4.14.1",
+    "jose": "^6.3.1"
+  }
+}

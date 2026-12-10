@@ -1,0 +1,51 @@
+// Översättning mellan backendens objekt och SharePoint-kolumnerna.
+// Samma objektform används av alla lagringslager.
+
+export function utbudFranFalt(id, f) {
+  return {
+    id: String(id),
+    namn: f.Title || '',
+    kurskod: f.Kurskod || '',
+    utbildning: f.Utbildning || '',
+    termin: f.Termin || '',
+    studieort: f.Studieort || '',
+    studietakt: f.Studietakt || '',
+    hp: f.Hp ?? null,
+    oppnar: f.Oppnar || null,
+    stanger: f.Stanger || null,
+    publicerad: f.Publicerad === true,
+  };
+}
+
+export function arOppet(u, nu = new Date()) {
+  if (!u.publicerad) return false;
+  if (u.oppnar && new Date(u.oppnar) > nu) return false;
+  if (u.stanger && new Date(u.stanger) < nu) return false;
+  return true;
+}
+
+const FALT = {
+  epost: 'Epost', fornamn: 'Fornamn', efternamn: 'Efternamn', personnummer: 'Personnummer',
+  telefon: 'Telefon', adress: 'Adress', postnummer: 'Postnummer', postort: 'Postort',
+  utbildning: 'Utbildning', termin: 'Termin', val: 'Val', studieort: 'Studieort',
+  studietakt: 'Studietakt', ovrigt: 'Ovrigt', status: 'Status', inskickad: 'Inskickad',
+  meddelande: 'Meddelande', mejladStatus: 'MejladStatus', svarSkickatDatum: 'SvarSkickatDatum',
+  anvandarId: 'AnvandarId',
+};
+
+export function ansokanFranFalt(id, f, andrad) {
+  const a = { id: String(id), andrad: andrad || null };
+  for (const [k, kol] of Object.entries(FALT)) a[k] = f[kol] ?? '';
+  a.valIds = (f.ValIds || '').split(',').filter(Boolean);
+  a.inskickad ||= null;
+  a.svarSkickatDatum ||= null;
+  return a;
+}
+
+export function faltFranAnsokan(a) {
+  const f = {};
+  for (const [k, kol] of Object.entries(FALT)) if (a[k] !== undefined) f[kol] = a[k];
+  if (a.valIds !== undefined) f.ValIds = a.valIds.join(',');
+  if (a.fornamn !== undefined || a.efternamn !== undefined) f.Title = `${a.fornamn ?? ''} ${a.efternamn ?? ''}`.trim();
+  return f;
+}
