@@ -65,6 +65,7 @@ export const LISTOR = {
       val('Status', 'Status', STATUSAR),
       datum('Inskickad', 'Inskickad'),
       lang('Meddelande', 'Meddelande till sökanden'),
+      text('Dokument', 'Dokument'),
       text('MejladStatus', 'Senast mejlad status'),
       datum('SvarSkickatDatum', 'Senaste mejl skickat'),
     ],
