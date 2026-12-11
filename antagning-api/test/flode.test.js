@@ -284,3 +284,21 @@ test('antagen kan tacka nej', async () => {
   assert.equal(r.jsonBody.svar, 'Tackat nej');
   assert.match(mejl.at(-1).amne, /^Tackat nej/);
 });
+
+test('samma utbildning och termin går inte att söka två gånger', async () => {
+  const forsta = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: { utbildning: 'teologi', valIds: ['1'] } }))).jsonBody.id;
+  const igen = await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: { utbildning: 'teologi', valIds: ['2'] } }));
+  assert.equal(igen.status, 409);
+  assert.equal(igen.jsonBody.befintlig, forsta);
+  // En tom ansökan går att starta, men inte att fylla med samma termin
+  const andra = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }))).jsonBody.id;
+  assert.equal((await h.uppdateraAnsokan(req({ token: 'anna', method: 'PATCH', params: { id: andra }, body: { utbildning: 'teologi' } }))).status, 200, 'termin okänd än');
+  const krock = await h.uppdateraAnsokan(req({ token: 'anna', method: 'PATCH', params: { id: andra }, body: { valIds: ['2'] } }));
+  assert.equal(krock.status, 409);
+  assert.equal(krock.jsonBody.befintlig, forsta);
+  // Annan utbildning eller termin går bra, och den egna ansökan kan ändras
+  assert.equal((await h.uppdateraAnsokan(req({ token: 'anna', method: 'PATCH', params: { id: andra }, body: { utbildning: 'fristaende', valIds: ['5'] } }))).status, 200);
+  assert.equal((await h.uppdateraAnsokan(req({ token: 'anna', method: 'PATCH', params: { id: forsta }, body: { valIds: ['1', '2'] } }))).status, 200);
+  // En annan sökande påverkas inte
+  assert.equal((await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: { utbildning: 'teologi', valIds: ['1'] } }))).status, 201);
+});
