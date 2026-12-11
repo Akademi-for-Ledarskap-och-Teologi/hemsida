@@ -2,8 +2,7 @@
 // Webbplatsen anges bara av appinställningen SP_WEBB_SITE_ID.
 import { graph, GraphFel } from '../graph.js';
 import { config } from '../config.js';
-import { LISTOR, BIBLIOTEK, MAPPAR, UNDERMAPPAR, STARTKALLOR, kolumnDef } from './schema.js';
-import { franArk, franIps } from './start.js';
+import { LISTOR, BIBLIOTEK, MAPPAR, UNDERMAPPAR, kolumnDef } from './schema.js';
 
 const site = () => `/sites/${config.spWebbSiteId}`;
 const cache = new Map();
@@ -114,18 +113,6 @@ export const webb = {
       if (titel && titel.displayName !== lista.kolumner[0][1]) {
         await graph('PATCH', `${site()}/lists/${l.id}/columns/${titel.id}`, { json: { displayName: lista.kolumner[0][1] } });
         logg.push(`Döpte om Title till ${lista.kolumner[0][1]} i ${lista.displayName}`);
-      }
-      // Första gången: innehållet från den gamla Google-källan
-      const tom = !(await graph('GET', `${site()}/lists/${l.id}/items?$top=1&$select=id`)).value.length;
-      if (tom && STARTKALLOR[nyckel]) {
-        const res = await fetch(STARTKALLOR[nyckel], { redirect: 'follow' });
-        if (!res.ok) throw new Error(`Kunde inte läsa ${STARTKALLOR[nyckel]}: ${res.status}`);
-        const start = nyckel === 'ips' ? franIps(await res.json()) : franArk(nyckel, await res.text());
-        for (const rad of start) {
-          const fields = Object.fromEntries(lista.kolumner.map(([n], i) => [n, String(rad[i] ?? '')]).filter(([, v]) => v !== ''));
-          await graph('POST', `${site()}/lists/${l.id}/items`, { json: { fields } });
-        }
-        logg.push(`La in ${start.length} rader i ${lista.displayName} från Google`);
       }
     }
     let bibl = hitta(BIBLIOTEK.displayName);

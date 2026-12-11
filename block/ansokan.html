@@ -650,7 +650,7 @@
     Object.keys(map||{}).forEach(function(k){
       var img = root.querySelector('.tile[data-path="'+k+'"] .tile__img');
       if(!img || !map[k] || img.getAttribute("src")===map[k]) return;
-      if(window.ALTGrad && PATHS[k] && ALTGrad.entry(GB, PATHS[k].name)) return;   // bild från Drive-arket vinner
+      if(window.ALTGrad && PATHS[k] && ALTGrad.entry(GB, PATHS[k].name)) return;   // bild från listan Gradientbilder vinner
       var pre = new Image();
       pre.onload = function(){ img.src = map[k]; };
       pre.src = map[k];
@@ -679,7 +679,7 @@
   }
   syncImages();
 
-  /* ================= Gradientbilder från Drive (gradientbilder.js) ================= */
+  /* ================= Gradientbilder från SharePoint (gradientbilder.js) ================= */
   var GB = "ansokan";
   function withGrad(fn){
     if(window.ALTGrad) return fn();

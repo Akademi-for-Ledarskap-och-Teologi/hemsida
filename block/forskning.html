@@ -1,14 +1,14 @@
 <!-- =====================================================================
      ALT · Forskning  (Squarespace-kodblock för /forskning)
-     All text hämtas från kalkylarket "Forskning – texter på hemsidan"
-     (ALT / Forskning – hemsida), flik "Texter". Ändra texten där – inte här.
+     All text hämtas från SharePoint-listan Forskningstexter (webbplatsen Hemsida)
+     via ALT:s backend. Ändra texten där – inte här.
        Länk i texten:   [länktext](https://…)  eller  [länktext](mailto:…)
        Länk till PDF:   [länktext](pdf:filnamn.pdf)  – filen ska ligga i någon av
-                        mapparna i ALT / Forskning – hemsida.
+                        mapparna i Webbfiler › Forskning (SharePoint Hemsida).
      Listan med strategier och rapporter byggs av PDF:erna i undermapparna
      "Forskningsstrategi" och "Forskningsrapporter" – släpp en ny PDF där, klart.
      Filnamnet blir titeln, t.ex. "Forskningsrapport 2026-2027.pdf".
-     Texten i HTML:en nedan visas om arket inte går att nå.
+     Texten i HTML:en nedan visas om backend inte svarar.
      ===================================================================== -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=EB+Garamond:wght@400;500;600&amp;display=swap">
 <div id="alt-forskning" class="altf">
@@ -276,16 +276,10 @@
 (function(){
   /* ---------- Inställningar ---------- */
   var CFG = {
-    sheetId:  '1eN22DEcHLmhTWlmHChqaKYbC5yH9q6XXrTan6fV2HmA',   // "Forskning – texter på hemsidan"
-    sheetTab: 'Texter',
-    apiKey:   'AIzaSyAGar9HX_-g7r35VPXiu-xL1s-dyOrvNH8',        // samma nyckel som Kursplaner-blocket
-    folders: {                                                   // ALT / Forskning – hemsida
-      strategi: '1dJhZV-WmLruu3tvkkU6Q8jEFbNy3J6tA',             // Forskningsstrategi
-      rapport:  '1Tkp6itIa6DBq-nN6cyAUrStmT69g3WPT',             // Forskningsrapporter
-      ovrigt:   '1F1QZE6UDQLcwB0Hq4NHLa_iRqCBi5PSH'              // Övriga PDF:er
-    }
+    /* Undermapparna i Webbfiler › Forskning */
+    folders: { strategi:'Forskningsstrategi', rapport:'Forskningsrapporter', ovrigt:'Övriga PDF-filer' }
   };
-  /* Används tills PDF:erna ligger i Drive (filnamn → nuvarande adress på Squarespace) */
+  /* Används tills PDF:erna ligger i SharePoint (filnamn → nuvarande adress på Squarespace) */
   var FALLBACK_PDF = {
     'forskningsplan-unga-vuxna-2025.pdf':'https://altutbildning.se/s/forskningsplan-unga-vuxna-2025.pdf',
     'Hogre-seminarier-ht-2026.pdf':'https://altutbildning.se/s/Hogre-seminarier-ht-2026.pdf',
@@ -339,7 +333,7 @@
       else if(el.children.length || /\[[^\]]+\]\(/.test(v)) el.innerHTML = rich(v);
       else el.textContent = v;
     });
-    /* PDF-länkar i standardtexten får Drive-adressen när filen finns där */
+    /* PDF-länkar i standardtexten får SharePoint-adressen när filen finns där */
     $$('a[data-pdf]:not([data-btn])').forEach(function(a){ var p = pdfs[a.getAttribute('data-pdf').toLowerCase()]; if(p) a.href = p; });
     $$('details.proj').forEach(syncMore);
   }
@@ -475,7 +469,7 @@
     spy.observe($('#altf-intro'));
   }
 
-  /* ---------- Hämta text (kalkylark) och PDF:er (Drive) ---------- */
+  /* ---------- Hämta text och PDF:er (SharePoint via backend) ---------- */
   function parseCSV(txt){
     var rows = [], row = [], cur = '', q2 = false;
     for(var i = 0; i < txt.length; i++){
@@ -489,18 +483,12 @@
     if(cur !== '' || row.length){ row.push(cur); rows.push(row); }
     return rows;
   }
-  /* Hemsidans backend (SharePoint-webbplatsen Hemsida: listan Forskningstexter och Webbfiler/Forskning).
-     Google-arket och Drive-mapparna används bara som reserv om backend inte svarar. */
+  /* Hemsidans backend (SharePoint-webbplatsen Hemsida: listan Forskningstexter och Webbfiler/Forskning). */
   var WEBB_API = 'https://alt-antagning-api.azurewebsites.net/api/webb';
   var API_MAPP = { 'forskningsstrategi':'strategi', 'forskningsrapporter':'rapport', 'övriga pdf-filer':'ovrigt', 'övriga pdf:er':'ovrigt' };
   function apiJson(path){ return fetch(WEBB_API + path).then(function(r){ if(!r.ok) throw new Error('api ' + r.status); return r.json(); }); }
   function getSheet(){
-    return apiJson('/forskning').then(function(d){ if(!d.rader || d.rader.length < 2) throw new Error('tom lista'); return textsFrom(d.rader); })
-      .catch(function(e){
-        console.warn('[Forskning] Backend svarade inte, läser Google-arket:', e);
-        var url = 'https://docs.google.com/spreadsheets/d/' + CFG.sheetId + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(CFG.sheetTab);
-        return fetch(url).then(function(r){ if(!r.ok) throw new Error('ark ' + r.status); return r.text(); }).then(function(txt){ return textsFrom(parseCSV(txt)); });
-      });
+    return apiJson('/forskning').then(function(d){ if(!d.rader || d.rader.length < 2) throw new Error('tom lista'); return textsFrom(d.rader); });
   }
   function textsFrom(rows){
     rows = rows.slice(); var head = (rows.shift() || []).map(function(h){ return h.trim().toLowerCase(); });
@@ -508,14 +496,6 @@
     if(cK < 0) cK = 0; if(cT < 0) cT = 2;
     rows.forEach(function(r){ var k = (r[cK] || '').trim(); if(k && (r[cT] || '').trim()) o[k] = r[cT].trim(); });
     return o;
-  }
-  function listFolder(id, token){
-    var p = new URLSearchParams({ q:"'" + id + "' in parents and trashed=false and mimeType='application/pdf'", fields:'nextPageToken,files(id,name)', pageSize:'1000', key:CFG.apiKey });
-    if(token) p.set('pageToken', token);
-    return fetch('https://www.googleapis.com/drive/v3/files?' + p).then(function(r){ return r.json(); }).then(function(j){
-      if(j.error) throw new Error(j.error.message);
-      return j.nextPageToken ? listFolder(id, j.nextPageToken).then(function(m){ return (j.files || []).concat(m); }) : (j.files || []);
-    });
   }
   function getPdfs(){
     return apiJson('/filer/forskning').then(function(d){
@@ -525,11 +505,6 @@
         lists[k].push({ name:f.name, url:f.url });
       });
       return lists;
-    }).catch(function(e){
-      console.warn('[Forskning] Backend svarade inte, läser Drive:', e);
-      var kinds = Object.keys(CFG.folders);
-      return Promise.all(kinds.map(function(k){ return listFolder(CFG.folders[k]).catch(function(e){ console.warn('[Forskning] Drive:', e); return []; }); }))
-        .then(function(res){ var lists = {}; res.forEach(function(files, i){ lists[kinds[i]] = files.map(function(f){ return { name:f.name, url:'https://drive.google.com/file/d/' + f.id + '/view' }; }); }); return lists; });
     }).then(function(lists){
       var found = [];
       Object.keys(CFG.folders).forEach(function(kind){ (lists[kind] || []).forEach(function(f){
@@ -551,7 +526,7 @@
   revealSetup();
   countUp();
   Promise.all([
-    getSheet().then(function(o){ texts = o; }).catch(function(e){ console.warn('[Forskning] Kalkylarket kunde inte hämtas:', e); }),
+    getSheet().then(function(o){ texts = o; }).catch(function(e){ console.warn('[Forskning] Texterna kunde inte hämtas:', e); }),
     getPdfs().catch(function(e){ console.warn('[Forskning] PDF:erna kunde inte hämtas:', e); })
   ]).then(function(){ applyTexts(); renderDocs(); clampSetup(); moveInd(); });
 })();

@@ -6,7 +6,7 @@
   Design: samma som studiegången för Diakoniterminen (block/diakoniterminen.html).
 
   KURSPLANER
-  Länkarna "Kursplan ↓" hämtas live från Drive-mappen "KURSPLANER HEMSIDA"
+  Länkarna "Kursplan ↓" hämtas live från SharePoint (Antagning › Katalogdata › Kursplaner)
   (samma källa och cache som kurskatalogen).
 
   KURSDATA
@@ -212,13 +212,11 @@ var LINKS = {
   vagledning: 'https://altutbildning.se/studievagledning',
   kursplaner: 'https://altutbildning.se/kursplaner'
 };
-/* Samma Drive-mapp och nyckel som kurskatalogen */
-var DRIVE_KEY = 'AIzaSyAEunCE3KQD22E1s5goQSIj6G29QB_-Npc';
-var DRIVE_FOLDER = '1-zFMbyd_e1Odf_ps7N1qdqigWWG2nH0Z';
+var DRIVE_FOLDER = 'kursplaner';   // namnet på listan; kursplanerna kommer från API:t
 /* Kursplanerna ligger i SharePoint (Antagning › Katalogdata › Kursplaner) och hämtas via ALT:s API.
-   Svarar inte API:t läses Drive-mappen ovan som reserv. Id:n från SharePoint börjar med "sp:". */
+   Id:n från SharePoint börjar med "sp:". */
 var KP_API = 'https://alt-antagning-api.azurewebsites.net/api/kursplaner';
-function kpHref(id){ return String(id).indexOf('sp:') === 0 ? KP_API + '/' + String(id).slice(3) : 'https://drive.google.com/file/d/' + id + '/view'; }
+function kpHref(id){ return KP_API + '/' + String(id).replace(/^sp:/, ''); }
 var KP_KEY = 'altk-kp';   // delar cache med kurskatalogen
 
 /* ---------- Ämnen och studieformer (samma som kurskatalogen) ---------- */
@@ -269,7 +267,7 @@ function course(r){
 var $ = function(s){ return root.querySelector(s); };
 var ARCHES = '<svg class="altmt-arches" viewBox="325 29 1282 1871" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><path d="M351 1900V670A614 614 0 0 1 1579 670V1900"/><path d="M442 1900V670A523 523 0 0 1 1488 670V1900"/><path d="M533 1900V670A432 432 0 0 1 1397 670V1900"/><path d="M624 1900V670A341 341 0 0 1 1306 670V1900"/><path d="M715 1900V670A250 250 0 0 1 1215 670V1900"/><path d="M806 1900V670A159 159 0 0 1 1124 670V1900"/><path d="M897 1900V670A68 68 0 0 1 1033 670V1900"/></svg>';
 
-/* ---------- Kursplaner från Drive ---------- */
+/* ---------- Kursplaner (SharePoint via API:t) ---------- */
 var KP = { ids:{}, names:{} }, KP_BYNAME = {};
 function kpLink(c){
   if (c.valbar) return { href:LINKS.kursplaner, label:'Se kursutbudet →', ext:false };
@@ -284,15 +282,11 @@ function applyKp(data){
   Object.keys(KP.names).forEach(function(k){ var n = norm(KP.names[k]); if (n && !KP_BYNAME[n]) KP_BYNAME[n] = KP.ids[k]; });
   renderList();
 }
-function driveList(folderId, pageToken){
-  if (folderId === DRIVE_FOLDER && !pageToken && !driveList.reserv) return fetch(KP_API)
+function driveList(folderId){
+  if (folderId !== DRIVE_FOLDER) return Promise.resolve([]);
+  return fetch(KP_API)
     .then(function(r){ if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
-    .then(function(d){ if (!d.files || !d.files.length) throw new Error('tomt'); return d.files; })
-    .catch(function(){ driveList.reserv = true; return driveList(folderId); });
-  var q = encodeURIComponent("'" + folderId + "' in parents and trashed=false");
-  return fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&key=' + DRIVE_KEY + '&pageSize=1000&orderBy=name&fields=nextPageToken,files(id,name,mimeType)' + (pageToken ? '&pageToken=' + pageToken : ''))
-    .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.json(); })
-    .then(function(d){ if (!d.nextPageToken) return d.files || []; return driveList(folderId, d.nextPageToken).then(function(m){ return (d.files || []).concat(m); }); });
+    .then(function(d){ return d.files || []; });
 }
 function kpTitle(fileName){
   var base = (fileName.normalize ? fileName.normalize('NFC') : fileName).replace(/\.pdf$/i, '').replace(/_+/g, ' ').trim();
@@ -319,10 +313,10 @@ function syncKursplaner(){
     var data = { ids:map, names:names };
     try { localStorage.setItem(KP_KEY, JSON.stringify(data)); } catch (e) {}
     applyKp(data);
-  }).catch(function(){ /* Drive svarar inte: länka till /kursplaner */ });
+  }).catch(function(){ /* API:t svarar inte: länka till /kursplaner */ });
 }
 
-/* ---------- Gradientbilder (styrs från Drive, se gradientbilder.js) ---------- */
+/* ---------- Gradientbilder (styrs från SharePoint, se gradientbilder.js) ---------- */
 var GB = 'missionsterminen';
 function withGrad(fn){
   if (window.ALTGrad) return fn();

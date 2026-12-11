@@ -1,8 +1,8 @@
 <!-- ============================================================
      ALT – Kursplaner v2 (kodblock för Squarespace)
      Samma formspråk som startsidan (#alt-start).
-     Kursplanerna hämtas automatiskt från Google Drive-mappen
-     "KURSPLANER HEMSIDA". Döp PDF:erna "KOD Kursnamn 26–27.pdf".
+     Kursplanerna hämtas automatiskt från SharePoint (Antagning › Katalogdata ›
+     Kursplaner › <ämne>). Döp PDF:erna "KOD Kursnamn 26–27.pdf".
      Allt är avgränsat under #alt-kp och påverkar inte resten av sidan.
      ============================================================ -->
 <div id="alt-kp">
@@ -165,10 +165,8 @@
 <script>
 (function(){
   /* ================= CONFIG – ändra här ================= */
-  var API_KEY   = "AIzaSyAGar9HX_-g7r35VPXiu-xL1s-dyOrvNH8"; // projekt: alt-hemsida-kursplaner (begränsad till Drive API + altutbildning.se)
-  var FOLDER_ID = "1-zFMbyd_e1Odf_ps7N1qdqigWWG2nH0Z";       // KURSPLANER HEMSIDA
   var KP_API = "https://alt-antagning-api.azurewebsites.net/api/kursplaner";
-  function kpHref(id){ return String(id).indexOf("sp:")===0 ? KP_API+"/"+String(id).slice(3) : "https://drive.google.com/file/d/"+id+"/view"; }
+  function kpHref(id){ return KP_API+"/"+String(id).replace(/^sp:/,""); }
   // Ämne utifrån kurskodens två första bokstäver (för PDF:er direkt i huvudmappen).
   // Ligger PDF:en i en undermapp används undermappens namn som ämne i stället.
   var PREFIX = {
@@ -206,20 +204,8 @@
   function slug(s){ return "kp-"+s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-"); }
   var all = [], state = { q:"", level:"", year:"", cat:"" };
 
-  function list(folderId, pageToken){
-    var q = encodeURIComponent("'"+folderId+"' in parents and trashed=false");
-    var url = "https://www.googleapis.com/drive/v3/files?q="+q+"&key="+API_KEY+
-      "&pageSize=1000&orderBy=name&fields=nextPageToken,files(id,name,mimeType)"+
-      (pageToken ? "&pageToken="+pageToken : "");
-    return fetch(url).then(function(r){ if(!r.ok) throw new Error("Drive svarade "+r.status); return r.json(); })
-      .then(function(d){
-        if(!d.nextPageToken) return d.files||[];
-        return list(folderId, d.nextPageToken).then(function(m){ return (d.files||[]).concat(m); });
-      });
-  }
-
   function parse(file, category){
-    // Filnamn från Drive/Mac lagrar ofta Å/Ä/Ö som bokstav + separat prick/ring (NFD).
+    // Filnamn från Mac lagrar ofta Å/Ä/Ö som bokstav + separat prick/ring (NFD).
     // NFC slår ihop dem till ett tecken så att rätt typsnitt används även i mobilen.
     var base = file.name.normalize("NFC").replace(/\.pdf$/i,"").replace(/_+/g," ").trim(), year = "";
     var y = base.match(/\s+(\d{2})\s*[–-]?\s*(\d{2})$/);
@@ -275,22 +261,13 @@
   }
 
   /* ================= Hämta data ================= */
-  function fromDrive(){
-    return list(FOLDER_ID).then(function(items){
-      var folders = items.filter(function(f){ return f.mimeType==="application/vnd.google-apps.folder"; });
-      items.forEach(function(f){ if(/\.pdf$/i.test(f.name)) all.push(parse(f)); });
-      return Promise.all(folders.map(function(fo){
-        return list(fo.id).then(function(fs){ fs.forEach(function(f){ if(/\.pdf$/i.test(f.name)) all.push(parse(f, fo.name.normalize("NFC"))); }); });
-      }));
-    });
-  }
   /* Kursplanerna ligger i SharePoint (Antagning › Katalogdata › Kursplaner) och hämtas via ALT:s API.
-     Mappnamnet blir ämnet. Svarar inte API:t läses Drive-mappen som reserv. */
+     Mappnamnet blir ämnet. */
   fetch(KP_API).then(function(r){ if(!r.ok) throw new Error("API svarade "+r.status); return r.json(); })
   .then(function(d){
     if(!d.files || !d.files.length) throw new Error("Inga kursplaner i SharePoint");
     d.files.forEach(function(f){ all.push(parse(f, f.mapp ? f.mapp.normalize("NFC") : "")); });
-  }).catch(function(){ all = []; return fromDrive(); }).then(function(){
+  }).catch(function(e){ all = []; console.warn("[Kursplaner] API:t svarade inte:", e); }).then(function(){
     var years = all.map(function(k){ return k.year; }).filter(Boolean)
       .filter(function(y,i,a){ return a.indexOf(y)===i; }).sort().reverse();
     if(years.length > 1){

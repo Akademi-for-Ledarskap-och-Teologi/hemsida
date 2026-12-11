@@ -1,12 +1,12 @@
 <!-- ============================================================
      ALT – Uppsatsarkiv (Squarespace code block)
-     Hämtar uppsatserna (PDF) direkt från Google Drive-mappen
-     "Uppsatser". Lägg en ny PDF i mappen så syns den på sidan.
+     Hämtar uppsatserna (PDF) från SharePoint Hemsida, mappen
+     Webbfiler › Uppsatser. Lägg en ny PDF i mappen så syns den på sidan.
 
      Filnamn:  Efternamn_Förnamn_Titel_med_ord_kandidatuppsats_2020.pdf
                (typ = kandidatuppsats / magisteruppsats / masteruppsats)
-     Titel med å/ä/ö: skriv titeln i filens "Beskrivning" i Drive,
-     eller lägg till den i TITLAR nedan (nyckel = filens ID).
+     Titel med å/ä/ö: skriv titeln i kolumnen Rubrik vid filen i SharePoint,
+     eller lägg till den i TITLAR_FIL nedan (nyckel = filnamnet).
      ============================================================ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -95,19 +95,7 @@
 <script>
 (function(){
   /* ---------------- CONFIG – ändra här ---------------- */
-  var API_KEY   = "AIzaSyAGar9HX_-g7r35VPXiu-xL1s-dyOrvNH8"; // samma nyckel som /kursplaner
-  var FOLDER_ID = "1GoqOwrscfy52J5s3GeWNbED4PBF1sBM4";       // UPPSATSER HEMSIDA
-
-  // Titlar med rätt stavning (å/ä/ö, skiljetecken). Nyckel = Drive-filens ID.
-  // Alternativ: skriv titeln i filens "Beskrivning" i Drive – den vinner över filnamnet.
-  var TITLAR = {
-    "1DL6gPbIx6DAHR0wUJ4He0KF8IweYOAJp": "I varje gudstjänst övar vi på det",
-    "1QMZA2kQEu1--w7Wy9c6RucOTZmA_kgvo": "Vem blir frälst?",
-    "1PPzW6DuYdJ_RwwUrlp2vAp8U6NjAQnKP": "Mina sånger, våra sånger, Hjärtesånger!?",
-    "1PltESbqvsdvsHcJLUqbSU1WvVwleurLT": "Modernitet, teologi och tolerans",
-    "1nTWXch8QeVAxl_UlXc7YmFFZB_cbgJu7": "Personligare tro – inte sedan utan nu"
-  };
-  // Samma titlar efter filnamn (gäller i SharePoint, där filerna får nya id).
+  // Titlar med rätt stavning (å/ä/ö, skiljetecken). Nyckel = filnamnet.
   // Enklast för nya titlar: skriv titeln i kolumnen Rubrik vid filen i Webbfiler/Uppsatser.
   var TITLAR_FIL = {
     "Bernberg_Andreas_I_varje_gudstjanst_ovar_vi_pa_det_masteruppsats_2020.pdf": "I varje gudstjänst övar vi på det",
@@ -116,7 +104,7 @@
     "Bernberg_Andreas_Modernitet_teologi_och_tolerans_kandidatuppsats_2011.pdf": "Modernitet, teologi och tolerans",
     "Bergman_Carina_Personligare_tro_inte_sedan_utan_nu_kandidatuppsats_2015.pdf": "Personligare tro – inte sedan utan nu"
   };
-  // Hemsidans backend (SharePoint-webbplatsen Hemsida, mappen Webbfiler/Uppsatser). Drive är reserv.
+  // Hemsidans backend (SharePoint-webbplatsen Hemsida, mappen Webbfiler/Uppsatser).
   var WEBB_API = "https://alt-antagning-api.azurewebsites.net/api/webb";
 
   var TYPER = [
@@ -150,13 +138,13 @@
     var efternamn = parts[0] || "", fornamn = parts[1] || "";
     var titel = tIdx > 2 ? parts.slice(2,tIdx).join(" ") : parts.slice(2, year ? -1 : undefined).join(" ");
     var desc = (f.description || "").trim();
-    titel = TITLAR[f.id] || TITLAR_FIL[f.name] || desc || cap(titel) || base.replace(/_/g," ");
+    titel = TITLAR_FIL[f.name] || desc || cap(titel) || base.replace(/_/g," ");
     var t = TYPER.filter(function(x){return x.key===typ;})[0];
     return {
       id:f.id, efternamn:efternamn, fornamn:fornamn, titel:titel,
       typ:typ, typFull:t ? t.full : "Uppsats", typLabel:t ? t.label : "Uppsats",
       year:year,
-      url:f.url || "https://drive.google.com/file/d/"+f.id+"/view",
+      url:f.url,
       hay:norm([efternamn,fornamn,fornamn+" "+efternamn,titel].join(" "))
     };
   }
@@ -234,18 +222,7 @@
     if(open) state.open[y] = true; else delete state.open[y];
   });
 
-  /* ---------------- Hämta från Drive ---------------- */
-  function load(token, acc){
-    var q = "'"+FOLDER_ID+"' in parents and trashed = false and mimeType = 'application/pdf'";
-    var url = "https://www.googleapis.com/drive/v3/files"
-      + "?q=" + encodeURIComponent(q)
-      + "&fields=" + encodeURIComponent("nextPageToken,files(id,name,description)")
-      + "&pageSize=1000&key=" + API_KEY
-      + (token ? "&pageToken=" + encodeURIComponent(token) : "");
-    return fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(d){ acc = acc.concat(d.files||[]); return d.nextPageToken ? load(d.nextPageToken, acc) : acc; });
-  }
-
+  /* ---------------- Hämta från SharePoint ---------------- */
   function start(files){ items = files.map(parse); renderChips(); render(); }
 
   if(window.ALT_UA_DEMO){ start(window.ALT_UA_DEMO); }
@@ -253,7 +230,6 @@
     fetch(WEBB_API + "/filer/uppsatser")
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(d){ var f = (d.files||[]).filter(function(x){ return /\.pdf$/i.test(x.name) && !x.mapp; }); if(!f.length) throw new Error("tom mapp"); return f; })
-      .catch(function(e){ console.warn("[Uppsatser] Backend svarade inte, läser Drive:", e); return load(null, []); })
       .then(start).catch(function(){
       out.innerHTML = '<p class="status">Uppsatsarkivet kunde inte laddas just nu. Försök igen om en stund.</p>';
     });

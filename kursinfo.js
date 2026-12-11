@@ -5,21 +5,19 @@
 
    Klickar man på en kursruta öppnas en ruta med kursens uppgifter, en knapp
    till kursplanen och texten under "Innehåll och arbetsformer", som läses
-   direkt ur kursplanens PDF (SharePoint: Antagning › Katalogdata › Kursplaner,
-   med Drive-mappen "KURSPLANER HEMSIDA" som reserv).
+   direkt ur kursplanens PDF (SharePoint: Antagning › Katalogdata › Kursplaner).
    Byts en kursplan ut syns den nya texten automatiskt.
 
    Blocken anropar:
      ALTKurs.bind(root, '.kort-klass', function(kortet){ return info; })
    där info = { code, name, hp, color, tags:[…], notes:[…],
-                pdfs:[{ id:'Drive-id', label:'Kursplan' }], fallback:'url' }
+                pdfs:[{ id:'sp:<id>', label:'Kursplan' }], fallback:'url' }
    ===================================================================== */
 (function(){
   if (window.ALTKurs) return;
 
-  var KEY = 'AIzaSyAEunCE3KQD22E1s5goQSIj6G29QB_-Npc';           // samma läsnyckel som blocken
   var PDFJS = window.ALTKURS_PDFJS || 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
-  var CACHE = 'altkurs-v1:';                                        // + Drive-id, sparar utdraget i webbläsaren
+  var CACHE = 'altkurs-v1:';                                        // + kursplanens id, sparar utdraget i webbläsaren
   var START = [/^Innehåll och arbetsformer\b/i, /^Kursens innehåll\b/, /^Kursinnehåll\b/, /^Innehåll\b/];
   /* Nästa rubrik – bara med versal och i rubrikspalten, så att en brödtextrad som börjar med "litteratur" inte stoppar */
   var STOP = /^(Examinationsformer|Examination|Betygsskala|Betyg|Kursutveckling|Kurslitteratur|Litteratur|Övrigt|Övriga föreskrifter|Förkunskapskrav|Behörighetskrav|Mål)\b/;
@@ -36,8 +34,7 @@
   function pdfUrl(id){
     if (window.ALTKURS_PDF_URL) return window.ALTKURS_PDF_URL(id);
     id = String(id);
-    if (id.indexOf('sp:') === 0) return KP_API + '/' + encodeURIComponent(id.slice(3));   // SharePoint
-    return 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media&key=' + KEY;
+    return KP_API + '/' + encodeURIComponent(id.replace(/^sp:/, ''));   // SharePoint
   }
 
   /* Rader i läsordning: textbitar med samma höjd på sidan blir en rad (rubriken i vänsterspalten hamnar först). */
@@ -259,13 +256,13 @@
   }
 
   /* Länk till kursplanen för besökaren */
-  function viewUrl(id){ id = String(id); return id.indexOf('sp:') === 0 ? KP_API + '/' + encodeURIComponent(id.slice(3)) : 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view'; }
+  function viewUrl(id){ return KP_API + '/' + encodeURIComponent(String(id).replace(/^sp:/, '')); }
 
-  /* Kursplanens id ur en kursplanslänk: SharePoint (via API:t) ger "sp:<id>", Drive ger Drive-id:t */
+  /* Kursplanens id ur en kursplanslänk: SharePoint (via API:t) ger "sp:<id>" */
   function idFrom(href){
     href = String(href || '');
     var s = href.match(/\/api\/kursplaner\/([^\/?#]+)/); if (s) return 'sp:' + decodeURIComponent(s[1]);
-    var m = href.match(/\/d\/([^\/?#]+)/); return m ? m[1] : null;
+    return null;
   }
 
   window.ALTKurs = { bind:bind, show:show, idFrom:idFrom, innehall:innehall, _extract:extract, _lines:pageLines };
