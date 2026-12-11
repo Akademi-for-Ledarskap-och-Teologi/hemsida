@@ -65,16 +65,10 @@ test('fil: bredden rundas upp och nedladdning ger attachment', async () => {
   assert.match(r.headers['content-disposition'], /^attachment/);
 });
 
-test('utbildningstexter: bildnamn byts mot adress, fullständiga länkar lämnas', async () => {
+test('utbildningstexter: listan lämnas som den är (bilderna styrs av Gradientbilder)', async () => {
   h.tomWebbCache();
-  const bild = 'Bild (filnamn i mappen Gradientbilder, eller bildlänk)';
-  Object.assign(webb, {
-    rader: async () => [['Program-ID (ändra inte)', 'Ordning', 'Synlig (Ja/Nej)', 'Rubrik', 'Fråga på kortet', 'Beskrivning', 'Faktarad', 'Färg (hex)', 'Textfärg (Ljus/Mörk)', bild],
-      ['TA', '1', 'Ja', 'Teologiåret', '', '', '', '#2f575f', 'Ljus', 'ALT Dagarna HT2639 - stor'], ['PP', '2', 'Ja', 'Pastorsprogrammet', '', '', '', '#c07a63', 'Ljus', 'https://bild/1.jpg']],
-    filer: async () => [{ id: 'G9', namn: 'ALT Dagarna HT2639 - stor.jpeg' }],
-  });
+  Object.assign(webb, { rader: async (n) => [['Program-ID (ändra inte)', 'Ordning', 'Rubrik'], ['TA', '1', n]] });
   const r = await h.hamtaLista(req({ lista: 'utbildning' }));
   assert.equal(r.status, 200);
-  assert.equal(r.jsonBody.rader[1][9], 'https://api.example/api/webb/fil/G9?w=1200');
-  assert.equal(r.jsonBody.rader[2][9], 'https://bild/1.jpg');
+  assert.deepEqual(r.jsonBody.rader[1], ['TA', '1', 'utbildningstexter']);
 });
