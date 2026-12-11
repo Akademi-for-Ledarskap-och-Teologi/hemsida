@@ -184,6 +184,18 @@ export const sharepoint = {
     await batch(rader.map((rad) => ({ method: 'POST', url: `${site()}/lists/${lista}/items`, body: { fields: tillFalt(rad, KURS_KOLUMNER) } })));
   },
 
+  // Raderna i Kurser med id, för synken mot kursplanerna
+  async kurserMedId() {
+    return (await allaRader('kurser')).sort(iOrdning).map((r) => ({ id: r.id, f: tillRad(r.fields, KURS_KOLUMNER) }));
+  },
+
+  // Ändrar fält på befintliga rader och lägger till nya (raderar aldrig)
+  async uppdateraKurser({ uppdatera, nya }) {
+    const lista = await listId('kurser');
+    await batch(uppdatera.map((u) => ({ method: 'PATCH', url: `${site()}/lists/${lista}/items/${u.id}/fields`, body: u.fields })));
+    await batch(nya.map((rad) => ({ method: 'POST', url: `${site()}/lists/${lista}/items`, body: { fields: tillFalt(rad, KURS_KOLUMNER) } })));
+  },
+
   // Den senast ändrade PDF:en i Katalogdata/Kursoversikt (utan innehåll)
   async kursoversiktInfo() {
     const mapp = await hittaFil('katalogdata', KATALOG.pdfMapp, 'id');

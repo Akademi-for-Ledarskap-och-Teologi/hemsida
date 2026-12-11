@@ -4,6 +4,7 @@ import { lagring } from './lagring/index.js';
 import { arOppet } from './lagring/modell.js';
 import { LASTA, MEJLSTATUSAR, MAX_AKTIVA, UTKAST_DAGAR, SVAR } from './lagring/schema.js';
 import * as v from './validering.js';
+import { planeraSynk } from './kurssynk.js';
 import { skicka, meddelaPersonalen, meddelaSvar } from './mejl.js';
 import { config } from './config.js';
 
@@ -166,7 +167,30 @@ export async function lasInKursoversikt(context) {
   await lagring().arkiveraImportfil(fil.id, `kursoversikt-${stampel()}.json`);
   katalogCache = { tid: 0, data: null };
   context?.log?.(`Läste in ${rader.length} kurser från kursöversikten`);
+  try { await synkaKurserMedKursplaner(context); } catch (e) { context?.error?.(e); }
   return { inlast: rader.length };
+}
+// Listan Kurser följer PDF:erna i Katalogdata/Kursplaner (körs var kvart och efter varje inläsning av kursöversikten).
+// Tom eller oläsbar mapp, eller en synk som skulle dölja mer än hälften av kurserna, ändrar ingenting.
+export async function synkaKurserMedKursplaner(context) {
+  const planer = await lagring().kursplaner();
+  if (!planer.length) return { andrat: 0, orsak: 'inga kursplaner i mappen' };
+  const rader = await lagring().kurserMedId();
+  const p = planeraSynk(rader, planer);
+  if (rader.length && p.dolda > rader.length / 2) throw new Error(`Synken skulle dölja ${p.dolda} av ${rader.length} kurser – inget ändrades. Kontrollera mappen Kursplaner.`);
+  if (p.uppdatera.length || p.nya.length) {
+    await lagring().uppdateraKurser(p);
+    katalogCache = { tid: 0, data: null };
+  }
+  context?.log?.(`Kurser mot kursplaner: ${p.dolda} dolda, ${p.visade} visade igen, ${p.nya.length} nya`);
+  return { dolda: p.dolda, visade: p.visade, nya: p.nya.length, kursplaner: p.planer };
+}
+export async function synkaKurserHttp(request, context) {
+  try {
+    return svar(200, await synkaKurserMedKursplaner(context));
+  } catch (e) {
+    return fel(500, e.message);
+  }
 }
 const stampel = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
 

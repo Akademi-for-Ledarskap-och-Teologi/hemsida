@@ -1,6 +1,7 @@
 // Lagring i minnet, för lokala tester. Samma gränssnitt som sharepoint.js.
 // Ansökningar sparas som SharePoint-fält, så att översättningen också testas.
 import { ansokanFranFalt, faltFranAnsokan } from './modell.js';
+import { KURS_KOLUMNER } from './schema.js';
 
 export function skapaMinneslagring() {
   let nasta = 1;
@@ -16,6 +17,11 @@ export function skapaMinneslagring() {
     _katalog: katalog,
     async katalog() { return kopia({ kurser: katalog.kurser, texter: katalog.texter }); },
     async ersattKurser(rader) { katalog.kurser = kopia(rader); },
+    async kurserMedId() { return katalog.kurser.map((f, i) => ({ id: String(i), f: [...f] })); },
+    async uppdateraKurser({ uppdatera, nya }) {
+      for (const u of uppdatera) for (const [n, v] of Object.entries(u.fields)) katalog.kurser[Number(u.id)][KURS_KOLUMNER.findIndex(([k]) => k === n)] = v;
+      katalog.kurser.push(...kopia(nya));
+    },
     async kursoversiktPdf() { return katalog.pdf; },
     async kursoversiktInfo() { return katalog.pdf && { namn: katalog.pdf.namn, andrad: katalog.pdf.andrad }; },
     async kursplaner() { return katalog.kursplaner.map(({ data, ...f }) => kopia(f)); },

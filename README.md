@@ -66,6 +66,7 @@ Allt innehåll som går att ändra ligger i Microsoft 365 och hämtas via ALT:s 
   *Gradientbilder* och *IPS-publikationer*, och biblioteket *Webbfiler* (Personalbilder, Gradientbilder,
   Uppsatser, Forskning, IPS-publikationer).
 - **SharePoint Antagning** (`/sites/antagning`): kurskatalogen (*Kurser*, *Katalogtexter*), kursöversikten och
+  - *Kurser* följer PDF:erna i Katalogdata › Kursplaner (`kurssynk.js`, var kvart och efter varje kursöversikt): kurs utan kursplan får Används = Nej (raden raderas aldrig, och dolda-för-hand rörs inte), kurs med kursplan visas igen, och en kursplan utan rad skapar en ny rad ur filnamnet. Körs även med `POST /api/drift/synka-kurser` (master key). Tom mapp eller en synk som skulle dölja mer än hälften ändrar inget.
   kursplanerna (*Katalogdata*).
 - **Key Vault** `kv-alt-antagning`: Instagram-nyckeln.
 
