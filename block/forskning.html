@@ -279,37 +279,18 @@
     /* Undermapparna i Webbfiler › Forskning */
     folders: { strategi:'Forskningsstrategi', rapport:'Forskningsrapporter', ovrigt:'Övriga PDF-filer' }
   };
-  /* Används tills PDF:erna ligger i SharePoint (filnamn → nuvarande adress på Squarespace) */
-  var FALLBACK_PDF = {
-    'forskningsplan-unga-vuxna-2025.pdf':'https://altutbildning.se/s/forskningsplan-unga-vuxna-2025.pdf',
-    'Hogre-seminarier-ht-2026.pdf':'https://altutbildning.se/s/Hogre-seminarier-ht-2026.pdf',
-    'alt-rapport-1-svenskarna-och-tron.pdf':'https://altutbildning.se/s/alt-rapport-1-svenskarna-och-tron.pdf',
-    'ahlstrom-respons.pdf':'https://altutbildning.se/s/ahlstro-m-respons.pdf',
-    'igefjord-respons.pdf':'https://altutbildning.se/s/igefjord-respons.pdf',
-    'kenne-respons.pdf':'https://altutbildning.se/s/kenne-respons.pdf',
-    'tholvsen-respons.pdf':'https://altutbildning.se/s/tholvsen-respons.pdf',
-    'ips-seminarieprogram-vt-24.pdf':'https://altutbildning.se/s/ips-seminarieprogram-vt-24.pdf'
-  };
-  var FALLBACK_DOCS = [
-    {name:'Forskningsstrategi 2025-2029', kind:'strategi', url:'https://altutbildning.se/s/forskningsstrategi-fo-r-alt-2025-2029.pdf'},
-    {name:'Forskningsstrategi 2021-2025', kind:'strategi', url:'https://altutbildning.se/s/forskningsstrategi-2021-2025.pdf'},
-    {name:'Forskningsrapport 2025-2026', kind:'rapport', url:'https://altutbildning.se/s/Forskningsrapport-20252026-PDF-rbxr.pdf'},
-    {name:'Forskningsrapport 2024-2025', kind:'rapport', url:'https://altutbildning.se/s/forskningsrapport-2024-2025.pdf'},
-    {name:'Forskningsrapport 2023-2024', kind:'rapport', url:'https://altutbildning.se/s/forskningsrapport-2023.pdf'},
-    {name:'Forskningsrapport 2022-2023', kind:'rapport', url:'https://altutbildning.se/s/forskningsrapport-2022-2.pdf'}
-  ];
 
   var root = document.getElementById('alt-forskning');
   if(!root || root.getAttribute('data-ready')) return;
   root.setAttribute('data-ready', '1');
   var $ = function(s){ return root.querySelector(s); }, $$ = function(s){ return [].slice.call(root.querySelectorAll(s)); };
   var esc = function(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
-  var texts = {}, pdfs = {}, docs = FALLBACK_DOCS.slice();
+  var texts = {}, pdfs = {}, docs = [];
 
   /* ---------- Länkar: [text](url) och [text](pdf:filnamn.pdf) ---------- */
   function resolve(u){
     u = String(u).trim();
-    if(/^pdf:/i.test(u)){ var n = u.slice(4).trim(); return pdfs[n.toLowerCase()] || FALLBACK_PDF[n] || '#'; }
+    if(/^pdf:/i.test(u)){ var n = u.slice(4).trim(); return pdfs[n.toLowerCase()] || '#'; }
     return /^(https?:|mailto:)/i.test(u) ? u : '#';
   }
   function rich(s){
@@ -511,10 +492,6 @@
         pdfs[f.name.toLowerCase()] = f.url;
         if(kind !== 'ovrigt') found.push({ name:f.name.replace(/\.pdf$/i, ''), kind:kind, url:f.url });
       }); });
-      /* Per mapp: finns PDF:er används de, annars de gamla länkarna */
-      ['strategi', 'rapport'].forEach(function(k){
-        if(!found.some(function(d){ return d.kind === k; })) found = found.concat(FALLBACK_DOCS.filter(function(d){ return d.kind === k; }));
-      });
       found.sort(function(a, b){ return a.kind === b.kind ? period(b.name).localeCompare(period(a.name)) : (a.kind === 'strategi' ? -1 : 1); });
       docs = found;
     });
