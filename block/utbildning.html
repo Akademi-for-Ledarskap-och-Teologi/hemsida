@@ -18,14 +18,19 @@
 #altu .altu-tile{container-type:inline-size;position:relative;display:block;width:100%;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;text-align:left;text-decoration:none;background:var(--tc);color:var(--tf);box-shadow:var(--shadow);isolation:isolate;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
 #altu .altu-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s var(--ease)}
 #altu .altu-tile::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--tc) 0%,var(--tc) 34%,color-mix(in srgb,var(--tc) 55%,transparent) 58%,transparent 82%)}
-#altu .altu-tile .body{position:absolute;left:0;right:0;bottom:0;padding:24px 24px 26px;display:flex;flex-direction:column;gap:8px}
-#altu .altu-tile .t{font-family:var(--head);font-size:clamp(15px,6.4cqi,22px);line-height:1.1;text-transform:uppercase;letter-spacing:-.005em;hyphens:none;overflow-wrap:normal;word-break:normal}
-#altu .altu-tile .m{font-size:17px;line-height:1.35;opacity:.92}
-#altu .altu-tile .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease),opacity .35s;opacity:0}
-#altu .altu-tile .more > div{overflow:hidden}
-#altu .altu-tile .d{font-size:16px;line-height:1.4;margin:6px 0 0;opacity:.95}
-#altu .altu-tile .f{font-size:14px;margin:8px 0 0;padding-top:8px;border-top:1px solid currentColor;opacity:.8}
-#altu .altu-tile:hover .more,#altu .altu-tile:focus-visible .more{grid-template-rows:1fr;opacity:1}
+#altu{--tfs:22px}
+/* Rubriken ligger alltid på samma höjd i alla rutor, på en rad, och krymper (lika mycket i alla) tills den ryms */
+#altu .altu-tile .body{position:absolute;left:0;right:0;bottom:0;top:34%;padding:0 24px 26px;display:grid;grid-template-rows:auto 1fr;gap:10px;align-content:start}
+#altu .altu-tile .t{display:block;font-family:var(--head);font-size:var(--tfs);line-height:1.1;text-transform:uppercase;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;hyphens:none;-webkit-hyphens:none;word-break:normal;overflow-wrap:normal;align-self:end;min-height:1.1em}
+#altu .altu-tile .zone{position:relative;min-height:0}
+#altu .altu-tile .m,#altu .altu-tile .detail{position:absolute;left:0;right:0;top:0;transition:opacity .4s var(--ease),transform .45s var(--ease)}
+#altu .altu-tile .m{font-size:18px;line-height:1.35;opacity:.95;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;text-wrap:balance}
+#altu .altu-tile .detail{opacity:0;transform:translateY(8px);pointer-events:none;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:hidden}
+#altu .altu-tile .d{font-size:16.5px;line-height:1.4;margin:0;opacity:.96;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;text-wrap:pretty}
+#altu .altu-tile .f{font-size:14.5px;line-height:1.35;margin:0;padding-top:9px;border-top:1px solid color-mix(in srgb,currentColor 45%,transparent);opacity:.88}
+#altu .altu-tile .cta{font-family:var(--head);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+#altu .altu-tile:hover .m,#altu .altu-tile:focus-visible .m{opacity:0;transform:translateY(-8px)}
+#altu .altu-tile:hover .detail,#altu .altu-tile:focus-visible .detail{opacity:1;transform:none}
 #altu .altu-tile .go{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:25%;background:rgba(255,255,255,.88);color:#1c1c1c;display:grid;place-content:center;font-size:18px;line-height:1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .35s var(--ease),background .35s}
 #altu .altu-tile .go::before{content:"\2192"}
 #altu .altu-tile:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
@@ -35,8 +40,14 @@
 #altu .altu-foot{margin:28px 0 0;font-size:19px}
 #altu .altu-foot a{color:#2f575f;font-weight:600}
 @container (min-width:1250px){#altu .altu-tile{aspect-ratio:5/4}}
-@media(max-width:900px){#altu .altu-programs{grid-template-columns:repeat(2,1fr)}#altu .altu-tile .more{grid-template-rows:1fr;opacity:1}}
-@media(max-width:640px){#altu{font-size:18px}#altu .altu-programs{grid-template-columns:1fr;gap:14px}#altu .altu-tile{aspect-ratio:auto;min-height:420px}}
+@media(max-width:900px){#altu .altu-programs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){#altu{font-size:18px}#altu .altu-programs{grid-template-columns:1fr;gap:14px}
+  #altu .altu-tile{aspect-ratio:auto;min-height:440px}
+  #altu .altu-tile .body{top:auto;display:flex;flex-direction:column;gap:10px;padding-top:96px}
+  #altu .altu-tile .zone{position:static}
+  #altu .altu-tile .m,#altu .altu-tile .detail{position:static;opacity:1;transform:none}
+  #altu .altu-tile .detail{pointer-events:auto}}
+@media(hover:none){#altu .altu-programs{--x:0}#altu .altu-tile .m{display:block;-webkit-line-clamp:unset}}
 @media (prefers-reduced-motion:reduce){#altu *{transition:none!important}}
 </style>
 <div class="altu-pcont"><ul class="altu-programs" id="altu-list"></ul></div>
@@ -172,12 +183,24 @@
       var fg = String(r.tone||'').toLowerCase().indexOf('m')===0 ? '#1c1c1c' : '#ffffff', src = IMGS[r.title] || '';
       return '<li><a class="altu-tile" data-i="'+i+'" href="'+esc(safeUrl(r.link))+'" style="--tc:'+safeColor(r.color)+';--tf:'+fg+'">'+
         '<img src="'+esc(src)+'" alt="" loading="lazy"'+(src?'':' hidden')+' onerror="this.hidden=true">'+
-        '<span class="go" aria-hidden="true"></span><span class="body"><span class="t">'+esc(r.title)+'</span><span class="m">'+esc(r.question)+'</span>'+
-        '<span class="more"><span>'+(r.text?'<span class="d" style="display:block">'+esc(r.text)+'</span>':'')+(r.facts?'<span class="f" style="display:block">'+esc(r.facts)+'</span>':'')+
-        '<span class="f" style="display:block;border:0;font-family:var(--head);font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:1">'+esc(r.button||'Läs mer')+'</span></span></span></span></a></li>';
+        '<span class="go" aria-hidden="true"></span><span class="body"><span class="t">'+esc(r.title)+'</span><span class="zone"><span class="m">'+esc(r.question)+'</span>'+
+        '<span class="detail">'+(r.text?'<span class="d">'+esc(r.text)+'</span>':'')+(r.facts?'<span class="f">'+esc(r.facts)+'</span>':'')+
+        '<span class="cta">'+esc(r.button||'Läs mer')+' \u2192</span></span></span></span></a></li>';
     }).join('');
-    gradTiles();
+    gradTiles(); fit();
   }
+  /* Alla rubriker får samma storlek: den största som gör att den längsta ryms på en rad */
+  function fit(){
+    var ts = list.querySelectorAll('.altu-tile .t'); if(!ts.length) return;
+    var w = ts[0].parentNode.clientWidth, size = Math.max(14, Math.min(22, w * 0.064));
+    list.style.setProperty('--tfs', size + 'px');
+    for(var n=0; n<30 && size>11; n++){
+      var over = false; ts.forEach(function(t){ if(t.scrollWidth > t.clientWidth + 1) over = true; });
+      if(!over) break; size -= .5; list.style.setProperty('--tfs', size + 'px');
+    }
+  }
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(fit, 120); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   function withGrad(fn){
     if(window.ALTGrad) return fn();
     var s = document.querySelector('script[data-altg]');
