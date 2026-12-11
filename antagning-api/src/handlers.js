@@ -65,7 +65,7 @@ async function oppetUtbud() {
   }
   return utbudCache.data.filter((u) => arOppet(u));
 }
-export function tomUtbudCache() { utbudCache = { tid: 0, data: null }; katalogCache = { tid: 0, data: null }; }
+export function tomUtbudCache() { utbudCache = { tid: 0, data: null }; katalogCache = { tid: 0, data: null }; kursplanCache = { tid: 0, data: null }; }
 
 // ---------- Kurskatalogen (öppen för alla, inga personuppgifter) ----------
 let katalogCache = { tid: 0, data: null };
@@ -88,20 +88,93 @@ export async function hamtaKursoversikt(request, context) {
   try {
     const pdf = await lagring().kursoversiktPdf();
     if (!pdf) return fel(404, 'Ingen kursöversikt är uppladdad.');
-    const namn = pdf.namn.replace(/[^\w.\- ]/g, '_');
-    return {
-      status: 200, body: pdf.data,
-      headers: {
-        'content-type': 'application/pdf',
-        'content-disposition': `inline; filename="${namn}"; filename*=UTF-8''${encodeURIComponent(pdf.namn)}`,
-        'cache-control': 'public, max-age=3600',
-        'last-modified': new Date(pdf.andrad).toUTCString(),
-      },
-    };
+    return pdfSvar(pdf);
   } catch (e) {
     context?.error?.(e);
     return fel(500, 'Kunde inte hämta kursöversikten just nu.');
   }
+}
+
+// ---------- Kursplaner (öppna PDF:er) ----------
+// Listan har samma form som Drive-API:ts files-svar, så att blocken kan byta källa utan att ändra sin tolkning.
+let kursplanCache = { tid: 0, data: null };
+export async function hamtaKursplaner(request, context) {
+  try {
+    if (!kursplanCache.data || Date.now() - kursplanCache.tid > 5 * 60 * 1000) {
+      const filer = (await lagring().kursplaner()).map((f) => ({ id: `sp:${f.id}`, name: f.namn, mimeType: 'application/pdf', mapp: f.mapp, andrad: f.andrad }));
+      kursplanCache = { tid: Date.now(), data: { files: filer } };
+    }
+    return { status: 200, jsonBody: kursplanCache.data, headers: { 'cache-control': 'public, max-age=300' } };
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, 'Kunde inte hämta kursplanerna just nu.');
+  }
+}
+
+export async function hamtaKursplan(request, context) {
+  try {
+    const id = String(request.params?.id || '').replace(/^sp:/, '').replace(/\.pdf$/i, '');
+    const pdf = await lagring().kursplanPdf(id);
+    if (!pdf) return fel(404, 'Kursplanen finns inte.');
+    return pdfSvar(pdf);
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, 'Kunde inte hämta kursplanen just nu.');
+  }
+}
+
+// Engångsflytt (drift): kopierar kursplanerna från en Drive-mapp som går att läsa med en API-nyckel.
+// Filer som redan finns i SharePoint med samma namn och mapp hoppas över.
+export async function kopieraKursplanerHttp(request, context) {
+  try {
+    const { driveMapp, nyckel } = await request.json();
+    if (!/^[\w-]{10,80}$/.test(driveMapp || '') || !/^[\w-]{20,60}$/.test(nyckel || '')) return fel(400, 'driveMapp och nyckel krävs.');
+    const lista = async (mapp) => {
+      const ut = []; let sida = '';
+      do {
+        const q = encodeURIComponent(`'${mapp}' in parents and trashed=false`);
+        const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&key=${nyckel}&pageSize=1000&fields=nextPageToken,files(id,name,mimeType)${sida ? `&pageToken=${sida}` : ''}`);
+        if (!r.ok) throw new Error(`Drive svarade ${r.status}`);
+        const d = await r.json(); ut.push(...(d.files || [])); sida = d.nextPageToken || '';
+      } while (sida);
+      return ut;
+    };
+    const rot = await lista(driveMapp);
+    const filer = rot.filter((f) => /\.pdf$/i.test(f.name)).map((f) => ({ ...f, mapp: '' }));
+    for (const fo of rot.filter((f) => f.mimeType === 'application/vnd.google-apps.folder')) {
+      for (const f of await lista(fo.id)) if (/\.pdf$/i.test(f.name)) filer.push({ ...f, mapp: fo.name.normalize('NFC') });
+    }
+    const finns = new Set((await lagring().kursplaner()).map((f) => `${f.mapp}/${f.namn.normalize('NFC')}`));
+    let kopierade = 0, fanns = 0; const fel_ = [];
+    for (const f of filer) {
+      const namn = f.name.normalize('NFC');
+      if (finns.has(`${f.mapp}/${namn}`)) { fanns++; continue; }
+      try {
+        const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=${nyckel}`);
+        if (!r.ok) throw new Error(`Drive svarade ${r.status}`);
+        await lagring().sparaKursplan(f.mapp, namn, Buffer.from(await r.arrayBuffer()));
+        kopierade++;
+      } catch (e) { fel_.push(`${namn}: ${e.message}`); }
+    }
+    kursplanCache = { tid: 0, data: null };
+    return svar(200, { iDrive: filer.length, kopierade, fanns, fel: fel_ });
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, String(e.message || e));
+  }
+}
+
+function pdfSvar(pdf) {
+  const namn = pdf.namn.replace(/[^\w.\- ]/g, '_');
+  return {
+    status: 200, body: pdf.data,
+    headers: {
+      'content-type': 'application/pdf',
+      'content-disposition': `inline; filename="${namn}"; filename*=UTF-8''${encodeURIComponent(pdf.namn)}`,
+      'cache-control': 'public, max-age=3600',
+      'last-modified': new Date(pdf.andrad).toUTCString(),
+    },
+  };
 }
 
 // Läser in kursoversikt.json (från den schemalagda tolkningen av PDF:en) i listan Kurser.

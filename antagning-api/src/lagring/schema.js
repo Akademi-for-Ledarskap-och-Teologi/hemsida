@@ -105,7 +105,7 @@ LISTOR.katalogtexter = {
 
 export const BIBLIOTEK = {
   dokument: { displayName: 'Ansokningsdokument', description: 'Dokument som sökande laddat upp. En mapp per ansökan.' },
-  katalogdata: { displayName: 'Katalogdata', description: 'Kurskatalogens underlag. Lägg kursöversikten (PDF) i mappen Kursoversikt – den nyaste visas på hemsidan och läses in i listan Kurser.' },
+  katalogdata: { displayName: 'Katalogdata', description: 'Kurskatalogens underlag. Lägg kursöversikten (PDF) i mappen Kursoversikt – den nyaste visas på hemsidan och läses in i listan Kurser. Kursplanerna (PDF, filnamnet börjar med kurskoden) ligger i mappen Kursplaner, gärna i undermappar per ämne.' },
 };
 // Mappar och filer i Katalogdata
-export const KATALOG = { pdfMapp: 'Kursoversikt', importfil: 'kursoversikt.json', inlastaMapp: 'Inlasta' };
+export const KATALOG = { pdfMapp: 'Kursoversikt', importfil: 'kursoversikt.json', inlastaMapp: 'Inlasta', kursplanMapp: 'Kursplaner' };

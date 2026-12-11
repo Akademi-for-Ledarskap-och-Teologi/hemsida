@@ -3,6 +3,8 @@ import { app } from '@azure/functions';
 import * as h from './handlers.js';
 
 app.http('katalog', { route: 'katalog', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKatalog });
+app.http('kursplaner', { route: 'kursplaner', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKursplaner });
+app.http('kursplan', { route: 'kursplaner/{id}', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKursplan });
 app.http('kursoversikt', { route: 'katalog/kursoversikt.pdf', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKursoversikt });
 app.http('utbud', { route: 'utbud', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaUtbud });
 app.http('mina-ansokningar', { route: 'ansokningar', methods: ['GET'], authLevel: 'anonymous', handler: h.minaAnsokningar });
@@ -15,6 +17,7 @@ app.http('dokument', { route: 'ansokningar/{id}/dokument', methods: ['POST'], au
 // Bara med Function Appens admin-nyckel (master key)
 app.http('installera', { route: 'drift/installera', methods: ['POST'], authLevel: 'admin', handler: h.installera });
 
+app.http('kopiera-kursplaner', { route: 'drift/kopiera-kursplaner', methods: ['POST'], authLevel: 'admin', handler: h.kopieraKursplanerHttp });
 app.http('las-in-kursoversikt', { route: 'drift/las-in-kursoversikt', methods: ['POST'], authLevel: 'admin', handler: h.lasInKursoversiktHttp });
 
 // Varje kvart: läs in en ny kursöversikt om den schemalagda tolkningen lagt en kursoversikt.json i Katalogdata

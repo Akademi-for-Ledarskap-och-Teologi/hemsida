@@ -181,3 +181,34 @@ test('kursöversikten skickas som PDF', async () => {
   assert.equal(r.headers['content-type'], 'application/pdf');
   assert.match(r.headers['content-disposition'], /H%C3%B6gskolekurser/);
 });
+
+test('kursplanerna listas i Drive-format och PDF:en lämnas ut', async () => {
+  lag._katalog.kursplaner = [
+    { id: 'ABC123DEF456', namn: 'BI101P Bibel, tro och tolkning 26-27.pdf', mapp: 'Bibelvetenskap', andrad: '2026-12-01T10:00:00Z', data: Buffer.from('%PDF-1') },
+  ];
+  const lista = await h.hamtaKursplaner({});
+  assert.equal(lista.status, 200);
+  assert.deepEqual(lista.jsonBody.files, [{ id: 'sp:ABC123DEF456', name: 'BI101P Bibel, tro och tolkning 26-27.pdf', mimeType: 'application/pdf', mapp: 'Bibelvetenskap', andrad: '2026-12-01T10:00:00Z' }]);
+  const pdf = await h.hamtaKursplan({ params: { id: 'sp:ABC123DEF456' } });
+  assert.equal(pdf.status, 200);
+  assert.equal(pdf.headers['content-type'], 'application/pdf');
+  assert.equal(String(pdf.body), '%PDF-1');
+  assert.equal((await h.hamtaKursplan({ params: { id: 'finnsinte' } })).status, 404);
+});
+
+test('kursplaner kopieras från Drive och befintliga hoppas över', async () => {
+  const riktig = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('alt=media')) return new Response('%PDF-x');
+    if (decodeURIComponent(u).includes("'rot_rot_rot'")) return Response.json({ files: [{ id: 'a', name: 'AA101P Teologin 26–27.pdf', mimeType: 'application/pdf' }, { id: 'm', name: 'Diakoni', mimeType: 'application/vnd.google-apps.folder' }] });
+    return Response.json({ files: [{ id: 'b', name: 'RR147H Diakoni 26–27.pdf', mimeType: 'application/pdf' }] });
+  };
+  try {
+    const anrop = () => h.kopieraKursplanerHttp({ json: async () => ({ driveMapp: 'rot_rot_rot', nyckel: 'nyckel_nyckel_nyckel_123' }) });
+    const r1 = await anrop();
+    assert.deepEqual(r1.jsonBody, { iDrive: 2, kopierade: 2, fanns: 0, fel: [] });
+    assert.deepEqual((await h.hamtaKursplaner({})).jsonBody.files.map((f) => [f.mapp, f.name]), [['', 'AA101P Teologin 26–27.pdf'], ['Diakoni', 'RR147H Diakoni 26–27.pdf']]);
+    assert.equal((await anrop()).jsonBody.fanns, 2);
+  } finally { globalThis.fetch = riktig; }
+});
