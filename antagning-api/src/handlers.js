@@ -65,7 +65,81 @@ async function oppetUtbud() {
   }
   return utbudCache.data.filter((u) => arOppet(u));
 }
-export function tomUtbudCache() { utbudCache = { tid: 0, data: null }; }
+export function tomUtbudCache() { utbudCache = { tid: 0, data: null }; katalogCache = { tid: 0, data: null }; }
+
+// ---------- Kurskatalogen (öppen för alla, inga personuppgifter) ----------
+let katalogCache = { tid: 0, data: null };
+export async function hamtaKatalog(request, context) {
+  try {
+    if (!katalogCache.data || Date.now() - katalogCache.tid > 5 * 60 * 1000) {
+      const [{ kurser, texter }, pdf] = await Promise.all([lagring().katalog(), lagring().kursoversiktInfo()]);
+      katalogCache = { tid: Date.now(), data: { kurser, texter, kursoversikt: pdf && { namn: pdf.namn, andrad: pdf.andrad } } };
+    }
+    // Det som går att söka just nu, så att katalogen kan visa "Sökbar nu"
+    const sokbart = (await oppetUtbud()).map(({ kurskod, utbildning, termin, studieort, namn, stanger }) => ({ kurskod, utbildning, termin, studieort, namn, stanger }));
+    return { status: 200, jsonBody: { ...katalogCache.data, sokbart }, headers: { 'cache-control': 'public, max-age=300' } };
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, 'Kunde inte hämta kurskatalogen just nu.');
+  }
+}
+
+export async function hamtaKursoversikt(request, context) {
+  try {
+    const pdf = await lagring().kursoversiktPdf();
+    if (!pdf) return fel(404, 'Ingen kursöversikt är uppladdad.');
+    const namn = pdf.namn.replace(/[^\w.\- ]/g, '_');
+    return {
+      status: 200, body: pdf.data,
+      headers: {
+        'content-type': 'application/pdf',
+        'content-disposition': `inline; filename="${namn}"; filename*=UTF-8''${encodeURIComponent(pdf.namn)}`,
+        'cache-control': 'public, max-age=3600',
+        'last-modified': new Date(pdf.andrad).toUTCString(),
+      },
+    };
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, 'Kunde inte hämta kursöversikten just nu.');
+  }
+}
+
+// Läser in kursoversikt.json (från den schemalagda tolkningen av PDF:en) i listan Kurser.
+// Samma spärrar som förut: för få kurser eller trasig fil skriver inget.
+export async function lasInKursoversikt(context) {
+  const fil = await lagring().lasImportfil();
+  if (!fil) return { inlast: 0 };
+  let rader;
+  try {
+    const d = JSON.parse(fil.innehall);
+    rader = Array.isArray(d) ? d : d.rader;
+    if (!Array.isArray(rader)) throw new Error('saknar rader');
+  } catch (e) {
+    await lagring().arkiveraImportfil(fil.id, `TRASIG-${stampel()}.json`);
+    throw new Error(`kursoversikt.json gick inte att läsa: ${e.message}`);
+  }
+  if (/^kurskod/i.test(String(rader[0]?.[0] || ''))) rader = rader.slice(1);
+  rader = rader.filter((r) => Array.isArray(r) && /[A-Z]{2}\d{2,3}/i.test(String(r[0] || ''))).map((r) => r.slice(0, 11).map((x) => String(x ?? '')));
+  if (rader.length < 30) {
+    await lagring().arkiveraImportfil(fil.id, `FOR-FA-KURSER-${stampel()}.json`);
+    throw new Error(`kursoversikt.json har bara ${rader.length} kurser – listan Kurser lämnades orörd`);
+  }
+  await lagring().ersattKurser(rader);
+  await lagring().arkiveraImportfil(fil.id, `kursoversikt-${stampel()}.json`);
+  katalogCache = { tid: 0, data: null };
+  context?.log?.(`Läste in ${rader.length} kurser från kursöversikten`);
+  return { inlast: rader.length };
+}
+const stampel = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+
+export async function lasInKursoversiktHttp(request, context) {
+  try {
+    return svar(200, await lasInKursoversikt(context));
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, String(e.message || e));
+  }
+}
 
 export async function hamtaUtbud(request, context) {
   try {

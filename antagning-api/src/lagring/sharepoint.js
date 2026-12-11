@@ -3,7 +3,8 @@
 // verktyget till en annan webbplats (appen behöver då skrivrätt där, se instruktionen).
 import { graph, laddaUpp, GraphFel } from '../graph.js';
 import { config } from '../config.js';
-import { LISTOR, BIBLIOTEK } from './schema.js';
+import { LISTOR, BIBLIOTEK, KURS_KOLUMNER, TEXT_KOLUMNER, KATALOG } from './schema.js';
+import { readFile } from 'node:fs/promises';
 import { utbudFranFalt, ansokanFranFalt, faltFranAnsokan } from './modell.js';
 
 const site = () => `/sites/${config.spSiteId}`;
@@ -19,11 +20,35 @@ async function listId(nyckel) {
   return lista.id;
 }
 
-async function driveId() {
-  if (cache.has('drive')) return cache.get('drive');
-  const d = await graph('GET', `${site()}/lists/${await listId('dokument')}/drive?$select=id`);
-  cache.set('drive', d.id);
+async function driveId(nyckel = 'dokument') {
+  if (cache.has(`drive:${nyckel}`)) return cache.get(`drive:${nyckel}`);
+  const d = await graph('GET', `${site()}/lists/${await listId(nyckel)}/drive?$select=id`);
+  cache.set(`drive:${nyckel}`, d.id);
   return d.id;
+}
+
+// Upp till 20 anrop i ett. Kastar om något av dem misslyckas.
+async function batch(anrop) {
+  for (let i = 0; i < anrop.length; i += 20) {
+    // dependsOn gör att anropen körs i tur och ordning, så raderna får samma ordning som i underlaget
+    const del = anrop.slice(i, i + 20).map((a, j) => ({ id: String(j), ...(j ? { dependsOn: [String(j - 1)] } : {}), ...a, ...(a.body ? { headers: { 'content-type': 'application/json' } } : {}) }));
+    const svar = await graph('POST', '/$batch', { json: { requests: del } });
+    const fel = svar.responses.filter((r) => r.status >= 300);
+    if (fel.length) throw new GraphFel(fel[0].status, JSON.stringify(fel[0].body));
+  }
+}
+
+const tillRad = (f, kolumner) => kolumner.map(([n]) => (f[n] == null ? '' : String(f[n])));
+const tillFalt = (rad, kolumner) => Object.fromEntries(kolumner.map(([n], i) => [n, String(rad[i] ?? '')]));
+const iOrdning = (a, b) => Number(a.id) - Number(b.id);
+
+async function hittaFil(nyckel, sokvag, select = 'id,name,lastModifiedDateTime') {
+  try {
+    return await graph('GET', `/drives/${await driveId(nyckel)}/root:/${sokvag}?$select=${select}`);
+  } catch (e) {
+    if (e instanceof GraphFel && e.status === 404) return null;
+    throw e;
+  }
 }
 
 async function allaRader(nyckel, filter) {
@@ -110,6 +135,53 @@ export const sharepoint = {
     return { id: f.id, namn: f.name, storlek: f.size, skapad: f.createdDateTime, typ };
   },
 
+  // ---------- Kurskatalogen ----------
+  // Raderna kommer som listor i samma kolumnordning som de gamla Google-arken.
+  async katalog() {
+    const [k, t] = await Promise.all([allaRader('kurser'), allaRader('katalogtexter')]);
+    return { kurser: k.sort(iOrdning).map((r) => tillRad(r.fields, KURS_KOLUMNER)), texter: t.sort(iOrdning).map((r) => tillRad(r.fields, TEXT_KOLUMNER)) };
+  },
+
+  // Byter ut alla rader i listan Kurser (en ny kursöversikt ersätter den gamla)
+  async ersattKurser(rader) {
+    const lista = await listId('kurser');
+    const gamla = await allaRader('kurser');
+    await batch(gamla.map((r) => ({ method: 'DELETE', url: `${site()}/lists/${lista}/items/${r.id}` })));
+    await batch(rader.map((rad) => ({ method: 'POST', url: `${site()}/lists/${lista}/items`, body: { fields: tillFalt(rad, KURS_KOLUMNER) } })));
+  },
+
+  // Den senast ändrade PDF:en i Katalogdata/Kursoversikt (utan innehåll)
+  async kursoversiktInfo() {
+    const mapp = await hittaFil('katalogdata', KATALOG.pdfMapp, 'id');
+    if (!mapp) return null;
+    const filer = (await graph('GET', `/drives/${await driveId('katalogdata')}/items/${mapp.id}/children?$select=id,name,lastModifiedDateTime,file&$top=200`)).value
+      .filter((f) => f.file && /\.pdf$/i.test(f.name))
+      .sort((a, b) => b.lastModifiedDateTime.localeCompare(a.lastModifiedDateTime));
+    return filer.length ? { id: filer[0].id, namn: filer[0].name, andrad: filer[0].lastModifiedDateTime } : null;
+  },
+
+  async kursoversiktPdf() {
+    const info = await this.kursoversiktInfo();
+    if (!info) return null;
+    const res = await graph('GET', `/drives/${await driveId('katalogdata')}/items/${info.id}/content`, { raw: true });
+    return { namn: info.namn, andrad: info.andrad, data: Buffer.from(await res.arrayBuffer()) };
+  },
+
+  // kursoversikt.json som den schemalagda inläsningen lägger i Katalogdata
+  async lasImportfil() {
+    const fil = await hittaFil('katalogdata', KATALOG.importfil);
+    if (!fil) return null;
+    const res = await graph('GET', `/drives/${await driveId('katalogdata')}/items/${fil.id}/content`, { raw: true });
+    return { id: fil.id, innehall: await res.text() };
+  },
+
+  async arkiveraImportfil(id, nyttNamn) {
+    const mapp = await hittaFil('katalogdata', KATALOG.inlastaMapp, 'id');
+    await graph('PATCH', `/drives/${await driveId('katalogdata')}/items/${id}`, {
+      json: { name: nyttNamn, ...(mapp ? { parentReference: { id: mapp.id } } : {}), '@microsoft.graph.conflictBehavior': 'rename' },
+    });
+  },
+
   // Skapar listor, kolumner och bibliotek som saknas. Säker att köra flera gånger.
   async installera() {
     const logg = [];
@@ -126,6 +198,13 @@ export const sharepoint = {
         await graph('POST', `${site()}/lists/${lista.id}/columns`, { json: kol });
         logg.push(`La till kolumnen ${def.displayName}.${kol.name}`);
       }
+      if (def.titel) {
+        const t = (await graph('GET', `${site()}/lists/${lista.id}/columns?$filter=name eq 'Title'&$select=id,displayName`)).value[0];
+        if (t && t.displayName !== def.titel) {
+          await graph('PATCH', `${site()}/lists/${lista.id}/columns/${t.id}`, { json: { displayName: def.titel } });
+          logg.push(`Döpte om Title till ${def.titel} i ${def.displayName}`);
+        }
+      }
       cache.set(nyckel, lista.id);
     }
     for (const [nyckel, def] of Object.entries(BIBLIOTEK)) {
@@ -135,6 +214,27 @@ export const sharepoint = {
         logg.push(`Skapade biblioteket ${def.displayName}`);
       }
       cache.set(nyckel, bibl.id);
+    }
+    // Mappar för kursöversikten
+    for (const namn of [KATALOG.pdfMapp, KATALOG.inlastaMapp]) {
+      if (await hittaFil('katalogdata', namn, 'id')) continue;
+      await graph('POST', `/drives/${await driveId('katalogdata')}/root/children`, { json: { name: namn, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' } });
+      logg.push(`Skapade mappen Katalogdata/${namn}`);
+    }
+    // Katalogtexterna från Google-arket, första gången.
+    // (Lades de in i fel ordning av en tidigare version läggs de in på nytt.)
+    const start = JSON.parse(await readFile(new URL('../../data/katalogtexter-start.json', import.meta.url), 'utf8'));
+    const texter = (await allaRader('katalogtexter')).sort(iOrdning);
+    const lista = await listId('katalogtexter');
+    const felOrdning = texter.length === start.length && texter[0].fields.Title !== start[0][0]
+      && start.every((rad) => texter.some((r) => r.fields.Title === rad[0] && r.fields.Programnamn === rad[1]));
+    if (felOrdning) {
+      await batch(texter.map((r) => ({ method: 'DELETE', url: `${site()}/lists/${lista}/items/${r.id}` })));
+      logg.push('Tog bort katalogtexter i fel ordning');
+    }
+    if (!texter.length || felOrdning) {
+      await batch(start.map((rad) => ({ method: 'POST', url: `${site()}/lists/${lista}/items`, body: { fields: tillFalt(rad, TEXT_KOLUMNER) } })));
+      logg.push(`La in ${start.length} katalogtexter`);
     }
     // Äldre ansökningar som saknar länk till sin dokumentmapp
     for (const r of await allaRader('ansokningar')) {
