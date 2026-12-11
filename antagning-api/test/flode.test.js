@@ -236,9 +236,9 @@ test('för få kurser eller trasig fil lämnar listan Kurser orörd', async () =
 test('listan Kurser följer filerna i mappen Kursplaner', async () => {
   const plan = (namn) => ({ id: namn, namn, mapp: '', andrad: igar, data: Buffer.from('%PDF') });
   lag._katalog.kurser = [kursrad(1), kursrad(2), [...kursrad(3).slice(0, 9), 'Nej', 'dold för hand'], [...kursrad(4).slice(0, 9), 'Nej', '']];
-  lag._katalog.kursplaner = [plan('AA101P Kurs 1 26-27.pdf'), plan('AA103P Kurs 3 26-27.pdf'), plan('AA104P Kurs 4 25-26.pdf'), plan('BI201P Ny kurs i mappen 26-27.pdf'), plan('BI201P Ny kurs i mappen 25-26.pdf')];
+  lag._katalog.kursplaner = [plan('AA101P Kurs 1 26-27.pdf'), plan('AA103P Kurs 3 26-27.pdf'), plan('AA104P Kurs 4 25-26.pdf'), plan('BI201P Ny kurs i mappen 26-27.pdf'), plan('BI201P Ny kurs i mappen 25-26.pdf'), plan('FL03 Ledaren 26-27.pdf')];
   const r = await h.synkaKurserMedKursplaner();
-  assert.deepEqual(r, { dolda: 1, visade: 0, nya: 1, kursplaner: 4 });
+  assert.deepEqual(r, { dolda: 1, visade: 0, nya: 1, kursplaner: 5 });
   const k = lag._katalog.kurser;
   assert.equal(k[0][9], 'Ja', 'har kursplan – orörd');
   assert.equal(k[1][9], 'Nej', 'saknar kursplan – dold');
@@ -250,10 +250,10 @@ test('listan Kurser följer filerna i mappen Kursplaner', async () => {
   assert.equal(k[4][9], 'Ja');
   // kursplanen kommer tillbaka -> raden visas igen, och en ny körning ändrar inget
   lag._katalog.kursplaner.push(plan('AA102P Kurs 2 26-27.pdf'));
-  assert.deepEqual(await h.synkaKurserMedKursplaner(), { dolda: 0, visade: 1, nya: 0, kursplaner: 5 });
+  assert.deepEqual(await h.synkaKurserMedKursplaner(), { dolda: 0, visade: 1, nya: 0, kursplaner: 6 });
   assert.equal(k[1][9], 'Nej'.replace('Nej', 'Ja'));
   assert.equal(k[1][10], '');
-  assert.deepEqual(await h.synkaKurserMedKursplaner(), { dolda: 0, visade: 0, nya: 0, kursplaner: 5 });
+  assert.deepEqual(await h.synkaKurserMedKursplaner(), { dolda: 0, visade: 0, nya: 0, kursplaner: 6 });
 });
 
 test('synken rör inget när mappen är tom eller skulle dölja för många', async () => {
