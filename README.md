@@ -33,7 +33,7 @@ En ändring som sparas (committas) här syns på hemsidan efter 1–2 minuter.
 | `bibellasningskalkylator` | /vanliga-fragor | Bibelläsningskalkylatorn på /vanliga-fragor |
 | `ips-publikationer` | /ips-publikationer | Publikationslistan på /ips-publikationer |
 | `uppsatser` | /uppsatser | Uppsatsarkivet på /uppsatser |
-| `utbildning` | /utbildning | Korten för alla program under rubriken och videon. Klick går till programsidan. Texterna från SharePoint-listan *Utbildningstexter* |
+| `utbildning` | /utbildning | Korten för alla program under rubriken och videon (samma rutor som kurskatalogen). Klick går till programsidan. Texterna från SharePoint-listan *Utbildningstexter* |
 | `forskning` | /forskning | Forskningssidan under Squarespace-toppen – texten från SharePoint-listan *Forskningstexter*, PDF:erna från Webbfiler › Forskning |
 | `kurskatalog` | /kurskatalog (opublicerad) | Kurskatalogen med studieplan |
 | `ansokan` | /testansokan (opublicerad) | Ny ansökningsguide, ska ersätta /ansokan |
@@ -75,8 +75,9 @@ Innehållet ändras där – inte här. Svarar inte backend visar blocken texten
 
 Korten på /utbildning (ett per program) ändras i SharePoint-listan **Utbildningstexter** (webbplatsen Hemsida).
 En rad per program: Ordning (lägst först), Synlig (Ja/Nej), Rubrik, Fråga på kortet, Beskrivning, Faktarad, Färg (hex),
-Textfärg (Ljus/Mörk), Bild (filnamn i Webbfiler › Gradientbilder eller en bildlänk), Länk till programsidan, Knapptext och
-Länk till kursplaner. Ändra inte kolumnen *Program-ID*. Rubriken och videon högst upp ligger kvar i Squarespace.
+Textfärg (Ljus/Mörk), Länk till programsidan, Knapptext och Länk till kursplaner.
+**Bilderna** väljs i listan *Gradientbilder* (Block = `utbildning`, Ruta = programmets rubrik, t.ex. `Pastorsprogrammet`) och styrs
+precis som på de andra sidorna: bild, gradientfärg, läge och zoom, och `#bildfokus`. Finns ingen rad där används kurskatalogens bild för samma program. Ändra inte kolumnen *Program-ID*. Rubriken och videon högst upp ligger kvar i Squarespace.
 Listan skapas och fylls med startdata av `POST /api/drift/installera-webb`. Svarar backend inte visas texterna som står i `block/utbildning.html`.
 Squarespace-blocket är bara `<div data-alt-block="utbildning"></div>` och laddaren.
 
