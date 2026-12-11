@@ -16,6 +16,8 @@ export const config = {
   get spSiteId() { return krav('SP_SITE_ID'); },
   // Webbplatsen Hemsida (hemsidans innehåll). Utan egen inställning används SP_SITE_ID.
   get spWebbSiteId() { return process.env.SP_WEBB_SITE_ID || krav('SP_SITE_ID'); },
+  // Key Vault med Instagram-nyckeln (hemligheten ig-token)
+  get keyVaultUrl() { return krav('KEY_VAULT_URL'); },
   get avsandare() { return process.env.MAIL_FROM || 'antagning@altutbildning.se'; },
 
   // Inloggning för sökande (Entra External ID)
