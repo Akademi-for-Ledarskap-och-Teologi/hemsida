@@ -1,9 +1,12 @@
 /* =====================================================================
    ALT – Gradientbilder (gemensamt för alla kodblock)
 
-   Bilderna i rutorna styrs från Google Drive:
-     Mapp:      ALT / Gradientbilder
-     Kalkylark: "Gradientbilder – koppling till block", flik "Koppling"
+   Bilderna i rutorna styrs från SharePoint-webbplatsen Hemsida
+   (altutbildning.sharepoint.com/sites/Hemsida):
+     Mapp:   Webbfiler / Gradientbilder
+     Lista:  Gradientbilder
+   (Förr Google Drive: mappen ALT / Gradientbilder och arket "Gradientbilder –
+   koppling till block". De läses bara om backend inte svarar.)
        Block | Ruta | Bild | Gradientfärg | Sidled ruta | Höjdled ruta |
        Sidled stor ruta | Höjdled stor ruta | Zoom ruta | Zoom stor ruta | Kommentar
 
@@ -30,6 +33,7 @@
   var TAB    = 'Koppling';
   var KEY    = 'AIzaSyAEunCE3KQD22E1s5goQSIj6G29QB_-Npc';
   var CACHE  = 'alt-grad-v1';
+  var API    = 'https://alt-antagning-api.azurewebsites.net/api/webb/gradientbilder';
 
   var DATA = null, subs = [], started = false;
 
@@ -97,10 +101,17 @@
     try { DATA = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch (e) {}
     if (DATA) setTimeout(notify, 0);
     if (!window.fetch) return;
-    var sheet = fetch('https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(TAB))
-      .then(function(r){ if (!r.ok) throw new Error('Sheet ' + r.status); return r.text(); }).then(parseCSV);
-    var drive = driveList().catch(function(){ return []; });   // utan Drive fungerar fortfarande bildlänkar
-    Promise.all([sheet, drive]).then(function(res){
+    /* Hemsidans backend (SharePoint-webbplatsen Hemsida: listan Gradientbilder och Webbfiler/Gradientbilder).
+       Där är bildnamnen redan utbytta mot adresser. Google-arket och Drive är reserv. */
+    var api = fetch(API).then(function(r){ if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
+      .then(function(d){ if (!d.rader || d.rader.length < 2) throw new Error('tom lista'); return [d.rader, []]; });
+    api.catch(function(e){
+      console.warn('[ALT] Gradientbilder: backend svarade inte, läser Google-arket:', e);
+      var sheet = fetch('https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(TAB))
+        .then(function(r){ if (!r.ok) throw new Error('Sheet ' + r.status); return r.text(); }).then(parseCSV);
+      var drive = driveList().catch(function(){ return []; });   // utan Drive fungerar fortfarande bildlänkar
+      return Promise.all([sheet, drive]);
+    }).then(function(res){
       var files = {};
       res[1].forEach(function(f){
         if (!/^image\//.test(f.mimeType || '')) return;

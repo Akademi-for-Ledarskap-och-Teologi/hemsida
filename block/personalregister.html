@@ -202,7 +202,16 @@
   }
 
   /* ---------- Hämta data ---------- */
+  /* Hemsidans backend (SharePoint-webbplatsen Hemsida, listan Personal och Webbfiler/Personalbilder).
+     Google-arket och Drive-mappen används bara som reserv om backend inte svarar. */
+  var WEBB_API='https://alt-antagning-api.azurewebsites.net/api/webb';
+  var fromApi=false;
   function getSheet(){
+    return fetch(WEBB_API+'/personal').then(function(r){ if(!r.ok) throw new Error('api '+r.status); return r.json(); })
+      .then(function(d){ if(!d.rader||d.rader.length<2) throw new Error('tom lista'); fromApi=true; return d.rader; })
+      .catch(function(e){ console.warn('[Personalregister] Backend svarade inte, läser Google-arket:',e); return getGoogleSheet(); });
+  }
+  function getGoogleSheet(){
     var url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(SHEET_TAB);
     return fetch(url).then(function(r){ if(!r.ok) throw new Error('sheet '+r.status); return r.text(); }).then(parseCSV);
   }
@@ -250,15 +259,16 @@
     var nf=files.map(function(f){return {id:f.id,name:f.name,key:normName(f.name)};});
     people.forEach(function(p){
       if(!p.img) return;                                        // manuell "Bild"-kolumn: filnamn eller Drive-ID
+      if(/^https?:\/\//i.test(p.img)){ p.photoUrl=p.img; return; }   // från backend: färdig bildadress
       var hit=nf.filter(function(f){return f.name===p.img||f.id===p.img||f.key===normName(p.img);})[0];
       p.photo=hit?hit.id:(/^[\w-]{20,}$/.test(p.img)?p.img:null);
       if(hit) hit.used=true;
     });
     var pairs=[];
-    people.forEach(function(p,pi){ if(p.photo) return; nf.forEach(function(f,fi){ if(f.used) return; var s=score(p.key,f.key); if(s) pairs.push([s,pi,fi]); }); });
+    people.forEach(function(p,pi){ if(p.photo||p.photoUrl) return; nf.forEach(function(f,fi){ if(f.used) return; var s=score(p.key,f.key); if(s) pairs.push([s,pi,fi]); }); });
     pairs.sort(function(a,b){return b[0]-a[0];});
     pairs.forEach(function(x){ var p=people[x[1]],f=nf[x[2]]; if(p.photo||f.used) return; p.photo=f.id; f.used=true; });
-    var missing=people.filter(function(p){return !p.photo;}).map(function(p){return p.name;});
+    var missing=people.filter(function(p){return !p.photo&&!p.photoUrl;}).map(function(p){return p.name;});
     var unused=nf.filter(function(f){return !f.used;}).map(function(f){return f.name;});
     if(missing.length) console.info('[Personalregister] Saknar bild:',missing.join(', '));
     if(unused.length) console.info('[Personalregister] Bilder utan matchning:',unused.join(', '));
@@ -275,7 +285,9 @@
   /* ---------- Rendera ---------- */
   function card(e){
     var p=e.p, img;
-    if(p.photo){
+    if(p.photoUrl){
+      img='<img src="'+esc(p.photoUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">';
+    } else if(p.photo){
       var src='https://lh3.googleusercontent.com/d/'+p.photo+'=w'+IMG_WIDTH;
       var alt='https://drive.google.com/thumbnail?id='+p.photo+'&sz=w'+IMG_WIDTH;
       img='<img src="'+src+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\''+alt+'\'}">';
@@ -365,7 +377,7 @@
   });
   qEl.addEventListener('input',function(){ state.q=qEl.value; apply(); });
 
-  Promise.all([getSheet(),getImages()]).then(function(r){ render(build(r[0],r[1])); })
+  getSheet().then(function(rows){ return (fromApi?Promise.resolve([]):getImages()).then(function(files){ return [rows,files]; }); }).then(function(r){ render(build(r[0],r[1])); })
     .catch(function(e){
       console.error('[Personalregister]',e);
       out.innerHTML='<div class="empty">Personalregistret kunde inte laddas just nu. Kontakta oss på <a href="mailto:info@altutbildning.se">info@altutbildning.se</a>.</div>';

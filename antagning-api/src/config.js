@@ -14,6 +14,8 @@ export const config = {
   get miClientId() { return krav('MI_CLIENT_ID'); },
   // Byt SharePoint-webbplats genom att ändra bara den här inställningen
   get spSiteId() { return krav('SP_SITE_ID'); },
+  // Webbplatsen Hemsida (hemsidans innehåll). Utan egen inställning används SP_SITE_ID.
+  get spWebbSiteId() { return process.env.SP_WEBB_SITE_ID || krav('SP_SITE_ID'); },
   get avsandare() { return process.env.MAIL_FROM || 'antagning@altutbildning.se'; },
 
   // Inloggning för sökande (Entra External ID)

@@ -1,6 +1,7 @@
 // Kopplar anropen till Azure Functions. Logiken finns i handlers.js.
 import { app } from '@azure/functions';
 import * as h from './handlers.js';
+import * as w from './webb/handlers.js';
 
 app.http('katalog', { route: 'katalog', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKatalog });
 app.http('kursplaner', { route: 'kursplaner', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKursplaner });
@@ -14,6 +15,13 @@ app.http('skicka-in', { route: 'ansokningar/{id}/skicka', methods: ['POST'], aut
 app.http('aterta', { route: 'ansokningar/{id}/aterta', methods: ['POST'], authLevel: 'anonymous', handler: h.aterta });
 app.http('svara', { route: 'ansokningar/{id}/svar', methods: ['POST'], authLevel: 'anonymous', handler: h.svaraPaErbjudande });
 app.http('dokument', { route: 'ansokningar/{id}/dokument', methods: ['POST'], authLevel: 'anonymous', handler: h.laddaUppDokument });
+
+// Hemsidans innehåll (SharePoint-webbplatsen Hemsida)
+app.http('webb-ips', { route: 'webb/ips', methods: ['GET'], authLevel: 'anonymous', handler: w.hamtaIps });
+app.http('webb-filer', { route: 'webb/filer/{mapp}', methods: ['GET'], authLevel: 'anonymous', handler: w.hamtaFiler });
+app.http('webb-fil', { route: 'webb/fil/{id}', methods: ['GET'], authLevel: 'anonymous', handler: w.hamtaFil });
+app.http('webb-lista', { route: 'webb/{lista}', methods: ['GET'], authLevel: 'anonymous', handler: w.hamtaLista });
+app.http('installera-webb', { route: 'drift/installera-webb', methods: ['POST'], authLevel: 'admin', handler: w.installeraWebb });
 
 // Bara med Function Appens admin-nyckel (master key)
 app.http('installera', { route: 'drift/installera', methods: ['POST'], authLevel: 'admin', handler: h.installera });
