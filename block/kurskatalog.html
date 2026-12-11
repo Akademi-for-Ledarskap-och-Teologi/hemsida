@@ -245,6 +245,7 @@
 #altk .altk-tags{display:flex;flex-wrap:wrap;gap:6px}
 #altk .altk-tag{font-size:14px;line-height:1.3;border-radius:6px;padding:4px 10px;background:var(--bg)}
 #altk .altk-tag.p{background:color-mix(in srgb,var(--accent) 22%,#fff)}
+#altk .altk-tag.s{background:#dcebdc;color:#2c5a36;font-weight:600}
 #altk .altk-msgs{display:grid;gap:6px}
 #altk .altk-msg{position:relative;font-size:16px;line-height:1.35;border-radius:12px;padding:9px 12px 9px 30px}
 #altk .altk-msg::before{content:"";position:absolute;left:12px;top:16px;width:8px;height:8px;border-radius:50%}
@@ -563,6 +564,34 @@ linkFl();
    senaste PDF:en i Drive-mappen KURSÖVERSIKT HEMSIDA. Det som står där går före
    uppgifterna i COURSES ovan, som bara är reserv om arket inte går att nå. */
 var OV_SHEET = '1bwXx8vTtZfG_3_Q0JOiqFnMaanOICUZf8XubbAgE4iw', OV_KEY = 'altk-ov', OV_ROWS = null;
+
+/* ---------- ALT:s backend (SharePoint-webbplatsen Antagning) ----------
+   Kurser (listan Kurser), programtexter (listan Katalogtexter), kursöversikten (PDF)
+   och det som går att söka just nu hämtas härifrån i ett enda anrop. Google-arken
+   ovan används bara som reserv om backend inte svarar. */
+var KATALOG_API = 'https://alt-antagning-api.azurewebsites.net/api/katalog';
+var SOKBART = {};   // kurskod -> rader ur utbudet som går att söka nu
+var katalogP = null;
+function katalogData(){
+  if (!katalogP) katalogP = !window.fetch ? Promise.reject(new Error('ingen fetch')) :
+    fetch(KATALOG_API).then(function(r){ if (!r.ok) throw new Error('API ' + r.status); return r.json(); });
+  return katalogP;
+}
+function syncSokbart(){
+  katalogData().then(function(d){
+    var m = {};
+    (d.sokbart || []).forEach(function(u){ var k = String(u.kurskod || '').toUpperCase(); if (k) (m[k] = m[k] || []).push(u); });
+    SOKBART = m;
+    if (d.kursoversikt) {
+      var yr = String(d.kursoversikt.namn).match(/(20\d\d)\s*[-–\/+ ]\s*(20)?(\d\d)/);
+      LINKS.kursutbud = KATALOG_API + '/kursoversikt.pdf';
+      LINKS.kursutbudText = 'Kursöversikt ' + (yr ? yr[1] + '/' + yr[3] + ' ' : '') + '(PDF)';
+      LINKS.kursutbudApi = 1;
+    }
+    renderList(); renderPlan();
+  }).catch(function(){});
+}
+function sokbarFor(c){ for (var i = 0; i < c.codes.length; i++) { var u = SOKBART[c.codes[i]]; if (u) return u; } return null; }
 var DAYTEXT = { 'onsdag':'O', 'torsdag':'T', 'fredag':'F', 'onsdag em + fredag fm':'L', 'onsdag em, ojämna veckor':'Ou',
   'onsdag em, jämna veckor':'Oj', 'onsdag fm':'Ofm', 'ingen fast dag':'' };
 function rebuildCourses(){
@@ -594,16 +623,20 @@ function applyOverview(rows){
 }
 function syncOverview(){
   try { applyOverview(JSON.parse(localStorage.getItem(OV_KEY) || 'null')); } catch (e) {}
-  if (!window.fetch) return;
-  fetch('https://www.googleapis.com/drive/v3/files/' + OV_SHEET + '/export?mimeType=text/csv&key=' + DRIVE_KEY)
-    .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.text(); })
-    .then(function(csv){
-      var rows = parseCSV(csv).slice(1).filter(function(r){ return /[A-Z]{2}\d{3}/i.test(r[0] || ''); });
-      if (rows.length < 5) return;   // tomt eller trasigt ark: behåll det vi har
-      try { localStorage.setItem(OV_KEY, JSON.stringify(rows)); } catch (e) {}
-      applyOverview(rows);
-    })
-    .catch(function(){ /* behåll uppgifterna i koden */ });
+  function spara(rows){
+    rows = rows.filter(function(r){ return /[A-Z]{2}\d{3}/i.test(r[0] || ''); });
+    if (rows.length < 5) throw new Error('för få kurser');   // tomt eller trasigt: behåll det vi har
+    try { localStorage.setItem(OV_KEY, JSON.stringify(rows)); } catch (e) {}
+    applyOverview(rows);
+  }
+  katalogData().then(function(d){ spara(d.kurser || []); }).catch(function(){
+    /* Reserv: Google-arket (används tills allt ligger i SharePoint) */
+    if (!window.fetch) return;
+    fetch('https://www.googleapis.com/drive/v3/files/' + OV_SHEET + '/export?mimeType=text/csv&key=' + DRIVE_KEY)
+      .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.text(); })
+      .then(function(csv){ spara(parseCSV(csv).slice(1)); })
+      .catch(function(){ /* behåll uppgifterna i koden */ });
+  });
 }
 /* Programmens kurser: "Kurskoder" är kurskoder och/eller samlingsorden
    "ledarkurser", "avancerad nivå" och "alla högskolekurser". */
@@ -828,7 +861,9 @@ function card(c, plan){
   else if (a.alt) btn = '<button type="button" class="altk-btn dark" data-act="swap" data-id="' + c.id + '">Byt till denna</button>';
   else btn = '<button type="button" class="altk-btn" data-act="add" data-id="' + c.id + '">+ Lägg till</button>';
 
-  var tags = '<span class="altk-tag" title="' + esc(FORMER[c.t][1]) + '">' + FORMER[c.t][0] + '</span>' +
+  var sok = sokbarFor(c);
+  var tags = (sok ? '<span class="altk-tag s" title="Ansökan är öppen – logga in på ansökningssidan">Sökbar nu · ' + esc(sok.map(function(u){ return u.termin; }).filter(function(t, i, a){ return t && a.indexOf(t) === i; }).join(', ') || 'öppen') + '</span>' : '') +
+    '<span class="altk-tag" title="' + esc(FORMER[c.t][1]) + '">' + FORMER[c.t][0] + '</span>' +
     '<span class="altk-tag">' + (c.niva === 'A' ? 'Avancerad nivå' : c.niva === 'F' ? 'Folkhögskola' : 'Grundnivå') + '</span>' +
     c.amnen.map(function(k){ return '<span class="altk-tag">' + AMNEN[k][0] + '</span>'; }).join('') +
     progTags(c);
@@ -1069,16 +1104,19 @@ function applyTexts(rows){
 }
 function syncTexts(){
   try { applyTexts(JSON.parse(localStorage.getItem(TX_KEY) || 'null')); } catch (e) {}
-  if (!window.fetch) return;
-  fetch('https://www.googleapis.com/drive/v3/files/' + TEXT_SHEET + '/export?mimeType=text/csv&key=' + DRIVE_KEY)
-    .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.text(); })
-    .then(function(csv){
-      var rows = parseCSV(csv).slice(1).filter(function(r){ return (r[0] || '').trim() || (r[1] || '').trim(); });
-      if (!rows.length) return;
-      try { localStorage.setItem(TX_KEY, JSON.stringify(rows)); } catch (e) {}
-      applyTexts(rows);
-    })
-    .catch(function(){ /* behåll texterna i koden */ });
+  function spara(rows){
+    rows = rows.filter(function(r){ return (r[0] || '').trim() || (r[1] || '').trim(); });
+    if (!rows.length) throw new Error('inga texter');
+    try { localStorage.setItem(TX_KEY, JSON.stringify(rows)); } catch (e) {}
+    applyTexts(rows);
+  }
+  katalogData().then(function(d){ spara(d.texter || []); }).catch(function(){
+    if (!window.fetch) return;
+    fetch('https://www.googleapis.com/drive/v3/files/' + TEXT_SHEET + '/export?mimeType=text/csv&key=' + DRIVE_KEY)
+      .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.text(); })
+      .then(function(csv){ spara(parseCSV(csv).slice(1)); })
+      .catch(function(){ /* behåll texterna i koden */ });
+  });
 }
 
 /* ---------- Kursplaner från Google Drive ---------- */
@@ -1167,7 +1205,7 @@ function syncKursutbud(){
       var href = a.getAttribute('href'); if (!/^https?:/.test(href)) href = location.origin + (href.charAt(0) === '/' ? '' : '/') + href;
       var yr = (href + ' ' + a.textContent).match(/(20\d\d)\s*[-–\/]\s*(20)?(\d\d)/);
       var text = 'Kursöversikt ' + (yr ? yr[1] + '/' + yr[3] + ' ' : '') + '(PDF)';
-      if (href === LINKS.kursutbud && text === LINKS.kursutbudText) return;
+      if (LINKS.kursutbudApi || (href === LINKS.kursutbud && text === LINKS.kursutbudText)) return;
       LINKS.kursutbud = href; LINKS.kursutbudText = text;
       try { localStorage.setItem('altk-ku', JSON.stringify({ url:href, text:text })); } catch (e) {}
       renderPlan();
@@ -1233,7 +1271,7 @@ function kursInfo(el){
 renderPrograms(); renderFilters(); syncImages();
 $('.altk-prior').value = String(state.prior); $('.altk-ort').value = state.ort;
 render();
-syncTexts(); syncOverview(); syncKursplaner(); syncKursutbud();
+syncTexts(); syncOverview(); syncKursplaner(); syncKursutbud(); syncSokbart();
 withGrad(function(){ ALTGrad.get(GB, function(){ gradTiles(); shownProg = null; renderDetail(); }); });
 withKurs(function(){ ALTKurs.bind(root, '.altk-card[data-id]', kursInfo); });
 })();

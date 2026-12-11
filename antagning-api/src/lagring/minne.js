@@ -7,11 +7,19 @@ export function skapaMinneslagring() {
   const utbud = [];
   const ansokningar = new Map();
   const dokument = new Map();
+  const katalog = { kurser: [], texter: [], pdf: null, importfil: null, arkiv: [] };
   const kopia = (o) => structuredClone(o);
   const ut = (id) => ansokanFranFalt(id, kopia(ansokningar.get(id).falt), ansokningar.get(id).andrad);
 
   return {
     _utbud: utbud,
+    _katalog: katalog,
+    async katalog() { return kopia({ kurser: katalog.kurser, texter: katalog.texter }); },
+    async ersattKurser(rader) { katalog.kurser = kopia(rader); },
+    async kursoversiktPdf() { return katalog.pdf; },
+    async kursoversiktInfo() { return katalog.pdf && { namn: katalog.pdf.namn, andrad: katalog.pdf.andrad }; },
+    async lasImportfil() { return katalog.importfil ? { id: 'imp', innehall: katalog.importfil } : null; },
+    async arkiveraImportfil(id, namn) { katalog.arkiv.push(namn); katalog.importfil = null; },
     async listaUtbud() { return kopia(utbud); },
     async listaAnsokningar(uid) { return (await this.allaAnsokningar()).filter((a) => a.anvandarId === uid); },
     async allaAnsokningar() { return [...ansokningar.keys()].map((id) => ut(id)); },

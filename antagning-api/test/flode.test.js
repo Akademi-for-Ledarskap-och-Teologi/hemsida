@@ -140,3 +140,44 @@ test('max tre utkast', async () => {
   for (let i = 0; i < 3; i++) assert.equal((await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: {} }))).status, 201);
   assert.equal((await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: {} }))).status, 409);
 });
+
+// ---------- Kurskatalogen ----------
+const kursrad = (i) => [`AA${100 + i}P`, `Kurs ${i}`, 'Grund', 'HT1', '35', '44', 'Onsdag', '7,5', 'Halvfart', 'Ja', ''];
+
+test('katalogen är öppen och visar bara sökbart utbud', async () => {
+  lag._katalog.kurser = [kursrad(1)];
+  lag._katalog.texter = [['INTRO', 'Kurskatalog']];
+  const r = await h.hamtaKatalog({});
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.jsonBody.kurser, [kursrad(1)]);
+  assert.deepEqual(r.jsonBody.sokbart.map((u) => u.kurskod), ['AA101P', 'BI101P', 'Z']);
+  assert.ok(!('publicerad' in r.jsonBody.sokbart[0]));
+});
+
+test('kursoversikt.json läses in, rubrikraden hoppas över och filen arkiveras', async () => {
+  const rader = [['Kurskoder', 'Kursnamn'], ...Array.from({ length: 40 }, (_, i) => kursrad(i))];
+  lag._katalog.importfil = JSON.stringify(rader);
+  assert.deepEqual(await h.lasInKursoversikt(), { inlast: 40 });
+  assert.equal(lag._katalog.kurser.length, 40);
+  assert.match(lag._katalog.arkiv[0], /^kursoversikt-/);
+  assert.deepEqual(await h.lasInKursoversikt(), { inlast: 0 }, 'ingen fil – inget händer');
+});
+
+test('för få kurser eller trasig fil lämnar listan Kurser orörd', async () => {
+  lag._katalog.kurser = [kursrad(1)];
+  lag._katalog.importfil = JSON.stringify([kursrad(2)]);
+  await assert.rejects(h.lasInKursoversikt(), /bara 1 kurser/);
+  lag._katalog.importfil = '{trasig';
+  await assert.rejects(h.lasInKursoversikt(), /gick inte att läsa/);
+  assert.deepEqual(lag._katalog.kurser, [kursrad(1)]);
+  assert.equal(lag._katalog.arkiv.length, 2);
+});
+
+test('kursöversikten skickas som PDF', async () => {
+  assert.equal((await h.hamtaKursoversikt({})).status, 404);
+  lag._katalog.pdf = { namn: 'Högskolekurser 2026-2027.pdf', andrad: igar, data: Buffer.from('%PDF') };
+  const r = await h.hamtaKursoversikt({});
+  assert.equal(r.status, 200);
+  assert.equal(r.headers['content-type'], 'application/pdf');
+  assert.match(r.headers['content-disposition'], /H%C3%B6gskolekurser/);
+});

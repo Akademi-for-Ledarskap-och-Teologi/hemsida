@@ -72,4 +72,40 @@ export const LISTOR = {
   },
 };
 
-export const BIBLIOTEK = { dokument: { displayName: 'Ansokningsdokument', description: 'Dokument som sökande laddat upp. En mapp per ansökan.' } };
+// ---------- Kurskatalogen ----------
+// Kolumnordningen är densamma som i de gamla Google-arken, så att katalogen kan
+// läsa raderna som förut. Title (visas som Rubrik) är första kolumnen.
+export const KURS_KOLUMNER = [
+  ['Title', 'Kurskoder'], ['Kursnamn', 'Kursnamn'], ['Niva', 'Nivå'], ['Block', 'Block'],
+  ['FranVecka', 'Från vecka'], ['TillVecka', 'Till vecka'], ['Veckodag', 'Veckodag'], ['Hp', 'hp'],
+  ['Studietakt', 'Studietakt'], ['Anvands', 'Används'], ['Kommentar', 'Kommentar'],
+];
+export const TEXT_KOLUMNER = [
+  ['Title', 'ID (ändra inte)'], ['Programnamn', 'Programnamn'], ['Inledningsfraga', 'Inledningsfråga'],
+  ['Rubrik1', 'Rubrik text 1'], ['Text1', 'Text 1'], ['Rubrik2', 'Rubrik text 2'], ['Text2', 'Text 2'],
+  ['Faktarad', 'Faktarad'], ['Farg', 'Färg'], ['Textfarg', 'Textfärg'], ['Bild', 'Bild (länk)'],
+  ['Lank1', 'Länk 1'], ['Lanktext1', 'Länktext 1'], ['Lank2', 'Länk 2'], ['Lanktext2', 'Länktext 2'],
+  ['Knapptext', 'Knapptext (lägg till i planen)'], ['Kurskoder', 'Kurskoder'],
+];
+const LANGA = ['Inledningsfraga', 'Text1', 'Text2', 'Kommentar'];
+const kolumn = ([name, displayName]) => (LANGA.includes(name) ? lang(name, displayName) : text(name, displayName));
+
+LISTOR.kurser = {
+  displayName: 'Kurser',
+  titel: 'Kurskoder',
+  description: 'Kurskatalogens kurser: block, veckor, veckodag, hp och studietakt. Fylls i automatiskt från kursöversikten (PDF) i biblioteket Katalogdata. Rättningar för hand skrivs över nästa gång en ny översikt läses in. Sätt Används = Nej för att dölja en rad.',
+  columns: KURS_KOLUMNER.slice(1).map(kolumn),
+};
+LISTOR.katalogtexter = {
+  displayName: 'Katalogtexter',
+  titel: 'ID (ändra inte)',
+  description: 'Texter, färger, bilder och länkar för programmen i kurskatalogen. Tomma fält betyder att katalogens standardtext används. Raden INTRO är katalogens rubrik.',
+  columns: TEXT_KOLUMNER.slice(1).map(kolumn),
+};
+
+export const BIBLIOTEK = {
+  dokument: { displayName: 'Ansokningsdokument', description: 'Dokument som sökande laddat upp. En mapp per ansökan.' },
+  katalogdata: { displayName: 'Katalogdata', description: 'Kurskatalogens underlag. Lägg kursöversikten (PDF) i mappen Kursoversikt – den nyaste visas på hemsidan och läses in i listan Kurser.' },
+};
+// Mappar och filer i Katalogdata
+export const KATALOG = { pdfMapp: 'Kursoversikt', importfil: 'kursoversikt.json', inlastaMapp: 'Inlasta' };
