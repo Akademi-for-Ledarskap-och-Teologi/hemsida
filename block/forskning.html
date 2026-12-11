@@ -492,7 +492,7 @@
   /* Hemsidans backend (SharePoint-webbplatsen Hemsida: listan Forskningstexter och Webbfiler/Forskning).
      Google-arket och Drive-mapparna används bara som reserv om backend inte svarar. */
   var WEBB_API = 'https://alt-antagning-api.azurewebsites.net/api/webb';
-  var API_MAPP = { 'forskningsstrategi':'strategi', 'forskningsrapporter':'rapport', 'övriga pdf:er':'ovrigt' };
+  var API_MAPP = { 'forskningsstrategi':'strategi', 'forskningsrapporter':'rapport', 'övriga pdf-filer':'ovrigt', 'övriga pdf:er':'ovrigt' };
   function apiJson(path){ return fetch(WEBB_API + path).then(function(r){ if(!r.ok) throw new Error('api ' + r.status); return r.json(); }); }
   function getSheet(){
     return apiJson('/forskning').then(function(d){ if(!d.rader || d.rader.length < 2) throw new Error('tom lista'); return textsFrom(d.rader); })

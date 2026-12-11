@@ -16,7 +16,7 @@ export const MAPPAR = {
   ips: 'IPS-publikationer',
 };
 export const UNDERMAPPAR = {
-  forskning: ['Forskningsstrategi', 'Forskningsrapporter', 'Övriga PDF:er'],
+  forskning: ['Forskningsstrategi', 'Forskningsrapporter', 'Övriga PDF-filer'],
   ips: ['IPS-Rapporter', 'Skrifter utgivna av Insamlingsstiftelsen för Pingstforskning'],
 };
 
