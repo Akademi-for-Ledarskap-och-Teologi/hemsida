@@ -30,7 +30,8 @@ async function driveId(nyckel = 'dokument') {
 // Upp till 20 anrop i ett. Kastar om något av dem misslyckas.
 async function batch(anrop) {
   for (let i = 0; i < anrop.length; i += 20) {
-    const del = anrop.slice(i, i + 20).map((a, j) => ({ id: String(j), ...a, ...(a.body ? { headers: { 'content-type': 'application/json' } } : {}) }));
+    // dependsOn gör att anropen körs i tur och ordning, så raderna får samma ordning som i underlaget
+    const del = anrop.slice(i, i + 20).map((a, j) => ({ id: String(j), ...(j ? { dependsOn: [String(j - 1)] } : {}), ...a, ...(a.body ? { headers: { 'content-type': 'application/json' } } : {}) }));
     const svar = await graph('POST', '/$batch', { json: { requests: del } });
     const fel = svar.responses.filter((r) => r.status >= 300);
     if (fel.length) throw new GraphFel(fel[0].status, JSON.stringify(fel[0].body));
@@ -220,10 +221,18 @@ export const sharepoint = {
       await graph('POST', `/drives/${await driveId('katalogdata')}/root/children`, { json: { name: namn, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' } });
       logg.push(`Skapade mappen Katalogdata/${namn}`);
     }
-    // Katalogtexterna från Google-arket, första gången
-    if (!(await allaRader('katalogtexter')).length) {
-      const start = JSON.parse(await readFile(new URL('../../data/katalogtexter-start.json', import.meta.url), 'utf8'));
-      const lista = await listId('katalogtexter');
+    // Katalogtexterna från Google-arket, första gången.
+    // (Lades de in i fel ordning av en tidigare version läggs de in på nytt.)
+    const start = JSON.parse(await readFile(new URL('../../data/katalogtexter-start.json', import.meta.url), 'utf8'));
+    const texter = (await allaRader('katalogtexter')).sort(iOrdning);
+    const lista = await listId('katalogtexter');
+    const felOrdning = texter.length === start.length && texter[0].fields.Title !== start[0][0]
+      && start.every((rad) => texter.some((r) => r.fields.Title === rad[0] && r.fields.Programnamn === rad[1]));
+    if (felOrdning) {
+      await batch(texter.map((r) => ({ method: 'DELETE', url: `${site()}/lists/${lista}/items/${r.id}` })));
+      logg.push('Tog bort katalogtexter i fel ordning');
+    }
+    if (!texter.length || felOrdning) {
       await batch(start.map((rad) => ({ method: 'POST', url: `${site()}/lists/${lista}/items`, body: { fields: tillFalt(rad, TEXT_KOLUMNER) } })));
       logg.push(`La in ${start.length} katalogtexter`);
     }
