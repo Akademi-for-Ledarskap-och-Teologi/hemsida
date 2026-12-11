@@ -380,6 +380,10 @@ var LINKS = {
    som sidan /kursplaner. Inga PDF-länkar är inbyggda i koden. */
 var DRIVE_KEY = 'AIzaSyAEunCE3KQD22E1s5goQSIj6G29QB_-Npc'; // projekt alt-hemsida-kursplaner (begränsad till altutbildning.se)
 var DRIVE_FOLDER = '1-zFMbyd_e1Odf_ps7N1qdqigWWG2nH0Z';
+/* Kursplanerna ligger i SharePoint (Antagning › Katalogdata › Kursplaner) och hämtas via ALT:s API.
+   Svarar inte API:t läses Drive-mappen ovan som reserv. Id:n från SharePoint börjar med "sp:". */
+var KP_API = 'https://alt-antagning-api.azurewebsites.net/api/kursplaner';
+function kpHref(id){ return String(id).indexOf('sp:') === 0 ? KP_API + '/' + String(id).slice(3) : 'https://drive.google.com/file/d/' + id + '/view'; }
 var KURSPLAN = {};
 
 var COURSES = [
@@ -869,7 +873,7 @@ function card(c, plan){
     progTags(c);
 
   var pdfs = c.codes.filter(function(k){ return kpId(k); }).map(function(k, i, arr){
-    return '<a class="pdf" href="https://drive.google.com/file/d/' + kpId(k) + '/view" target="_blank" rel="noopener">Kursplan' + (arr.length > 1 ? ' ' + k : '') + '</a>';
+    return '<a class="pdf" href="' + kpHref(kpId(k)) + '" target="_blank" rel="noopener">Kursplan' + (arr.length > 1 ? ' ' + k : '') + '</a>';
   }).join('');
 
   return '<article class="altk-card' + (inPlan ? ' in' : '') + '" data-id="' + esc(c.id) + '" style="--c:' + c.color + '">' +
@@ -1123,6 +1127,10 @@ function syncTexts(){
 function kpId(k){ return KURSPLAN[k] || KURSPLAN[k + 'S'] || ''; }   // ledarkurserna heter t.ex. FL03S i Drive
 var KP_KEY = 'altk-kp';
 function driveList(folderId, pageToken){
+  if (folderId === DRIVE_FOLDER && !pageToken && !driveList.reserv) return fetch(KP_API)
+    .then(function(r){ if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
+    .then(function(d){ if (!d.files || !d.files.length) throw new Error('tomt'); return d.files; })
+    .catch(function(){ driveList.reserv = true; return driveList(folderId); });
   var q = encodeURIComponent("'" + folderId + "' in parents and trashed=false");
   var url = 'https://www.googleapis.com/drive/v3/files?q=' + q + '&key=' + DRIVE_KEY +
     '&pageSize=1000&orderBy=name&fields=nextPageToken,files(id,name,mimeType)' + (pageToken ? '&pageToken=' + pageToken : '');

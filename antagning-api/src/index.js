@@ -3,6 +3,8 @@ import { app } from '@azure/functions';
 import * as h from './handlers.js';
 
 app.http('katalog', { route: 'katalog', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKatalog });
+app.http('kursplaner', { route: 'kursplaner', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKursplaner });
+app.http('kursplan', { route: 'kursplaner/{id}', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKursplan });
 app.http('kursoversikt', { route: 'katalog/kursoversikt.pdf', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKursoversikt });
 app.http('utbud', { route: 'utbud', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaUtbud });
 app.http('mina-ansokningar', { route: 'ansokningar', methods: ['GET'], authLevel: 'anonymous', handler: h.minaAnsokningar });

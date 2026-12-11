@@ -101,8 +101,13 @@ diakoniterminen, missionsterminen, ansokan, kurskatalog och bibellasningskalkyla
 
 Klickar man på en kursruta i teologiaret, pastorsprogram, teologiprogram, diakoniterminen,
 missionsterminen eller kurskatalogen öppnas en ruta med kursens uppgifter, knapp till kursplanen
-och texten under **Innehåll och arbetsformer**. Texten läses direkt ur kursplanens PDF i Drive-mappen
-*KURSPLANER HEMSIDA* (samma som länkarna "Kursplan ↓"), så den uppdateras när kursplanen byts ut.
+och texten under **Innehåll och arbetsformer**. Texten läses direkt ur kursplanens PDF (samma som länkarna
+"Kursplan ↓"), så den uppdateras när kursplanen byts ut.
+
+**Kursplanerna ligger i SharePoint:** Antagning › Katalogdata › *Kursplaner* (undermappar = ämnen på /kursplaner).
+Filnamnet ska börja med kurskoden och sluta med läsåret, t.ex. `BI101P Bibel, tro och tolkning 26–27.pdf`.
+Blocken hämtar listan och PDF:erna via `https://alt-antagning-api.azurewebsites.net/api/kursplaner`.
+Svarar inte API:t används Drive-mappen *KURSPLANER HEMSIDA* som reserv.
 Koden ligger i `kursinfo.js`. Texten sparas i besökarens webbläsare; byts en kursplan ut får den
 ett nytt Drive-id och läses då om automatiskt. Hittas ingen sådan rubrik i PDF:en visas bara knappen till kursplanen.
 

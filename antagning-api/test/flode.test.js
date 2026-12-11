@@ -181,3 +181,18 @@ test('kursöversikten skickas som PDF', async () => {
   assert.equal(r.headers['content-type'], 'application/pdf');
   assert.match(r.headers['content-disposition'], /H%C3%B6gskolekurser/);
 });
+
+test('kursplanerna listas i Drive-format och PDF:en lämnas ut', async () => {
+  lag._katalog.kursplaner = [
+    { id: 'ABC123DEF456', namn: 'BI101P Bibel, tro och tolkning 26-27.pdf', mapp: 'Bibelvetenskap', andrad: '2026-12-01T10:00:00Z', data: Buffer.from('%PDF-1') },
+  ];
+  const lista = await h.hamtaKursplaner({});
+  assert.equal(lista.status, 200);
+  assert.deepEqual(lista.jsonBody.files, [{ id: 'sp:ABC123DEF456', name: 'BI101P Bibel, tro och tolkning 26-27.pdf', mimeType: 'application/pdf', mapp: 'Bibelvetenskap', andrad: '2026-12-01T10:00:00Z' }]);
+  const pdf = await h.hamtaKursplan({ params: { id: 'sp:ABC123DEF456' } });
+  assert.equal(pdf.status, 200);
+  assert.equal(pdf.headers['content-type'], 'application/pdf');
+  assert.equal(String(pdf.body), '%PDF-1');
+  assert.equal((await h.hamtaKursplan({ params: { id: 'finnsinte' } })).status, 404);
+});
+

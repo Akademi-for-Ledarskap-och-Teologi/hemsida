@@ -167,6 +167,43 @@ export const sharepoint = {
     return { namn: info.namn, andrad: info.andrad, data: Buffer.from(await res.arrayBuffer()) };
   },
 
+  // Alla kursplaner (PDF) i Katalogdata/Kursplaner, ett lager undermappar (mappnamnet = ämne)
+  async kursplaner() {
+    const mapp = await hittaFil('katalogdata', KATALOG.kursplanMapp, 'id');
+    if (!mapp) return [];
+    const drive = await driveId('katalogdata');
+    const barn = async (id) => {
+      const ut = [];
+      let url = `/drives/${drive}/items/${id}/children?$select=id,name,lastModifiedDateTime,file,folder&$top=999`;
+      while (url) { const s = await graph('GET', url); ut.push(...s.value); url = s['@odata.nextLink']; }
+      return ut;
+    };
+    const rot = await barn(mapp.id);
+    const ut = rot.filter((f) => f.file && /\.pdf$/i.test(f.name)).map((f) => ({ id: f.id, namn: f.name, mapp: '', andrad: f.lastModifiedDateTime }));
+    for (const fo of rot.filter((f) => f.folder)) {
+      for (const f of await barn(fo.id)) {
+        if (f.file && /\.pdf$/i.test(f.name)) ut.push({ id: f.id, namn: f.name, mapp: fo.name, andrad: f.lastModifiedDateTime });
+      }
+    }
+    return ut.sort((a, b) => a.namn.localeCompare(b.namn, 'sv'));
+  },
+
+  // En kursplan – bara filer som ligger under Katalogdata/Kursplaner lämnas ut
+  async kursplanPdf(id) {
+    if (!/^[A-Z0-9]{10,64}$/i.test(id)) return null;
+    let f;
+    try {
+      f = await graph('GET', `/drives/${await driveId('katalogdata')}/items/${id}?$select=id,name,lastModifiedDateTime,file,parentReference`);
+    } catch (e) {
+      if (e instanceof GraphFel && (e.status === 404 || e.status === 400)) return null;
+      throw e;
+    }
+    const sokvag = decodeURIComponent(f.parentReference?.path || '');
+    if (!f.file || !/\.pdf$/i.test(f.name) || !new RegExp(`root:/${KATALOG.kursplanMapp}(/|$)`).test(sokvag)) return null;
+    const res = await graph('GET', `/drives/${await driveId('katalogdata')}/items/${f.id}/content`, { raw: true });
+    return { namn: f.name, andrad: f.lastModifiedDateTime, data: Buffer.from(await res.arrayBuffer()) };
+  },
+
   // kursoversikt.json som den schemalagda inläsningen lägger i Katalogdata
   async lasImportfil() {
     const fil = await hittaFil('katalogdata', KATALOG.importfil);
@@ -216,7 +253,7 @@ export const sharepoint = {
       cache.set(nyckel, bibl.id);
     }
     // Mappar för kursöversikten
-    for (const namn of [KATALOG.pdfMapp, KATALOG.inlastaMapp]) {
+    for (const namn of [KATALOG.pdfMapp, KATALOG.inlastaMapp, KATALOG.kursplanMapp]) {
       if (await hittaFil('katalogdata', namn, 'id')) continue;
       await graph('POST', `/drives/${await driveId('katalogdata')}/root/children`, { json: { name: namn, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' } });
       logg.push(`Skapade mappen Katalogdata/${namn}`);

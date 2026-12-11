@@ -5,8 +5,9 @@
 
    Klickar man på en kursruta öppnas en ruta med kursens uppgifter, en knapp
    till kursplanen och texten under "Innehåll och arbetsformer", som läses
-   direkt ur kursplanens PDF i Drive-mappen "KURSPLANER HEMSIDA".
-   Byts en kursplan ut i Drive syns den nya texten automatiskt.
+   direkt ur kursplanens PDF (SharePoint: Antagning › Katalogdata › Kursplaner,
+   med Drive-mappen "KURSPLANER HEMSIDA" som reserv).
+   Byts en kursplan ut syns den nya texten automatiskt.
 
    Blocken anropar:
      ALTKurs.bind(root, '.kort-klass', function(kortet){ return info; })
@@ -31,7 +32,13 @@
     if (!libP) libP = import(PDFJS + 'pdf.min.mjs').then(function(m){ m.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; return m; });
     return libP;
   }
-  function pdfUrl(id){ return window.ALTKURS_PDF_URL ? window.ALTKURS_PDF_URL(id) : 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media&key=' + KEY; }
+  var KP_API = 'https://alt-antagning-api.azurewebsites.net/api/kursplaner';
+  function pdfUrl(id){
+    if (window.ALTKURS_PDF_URL) return window.ALTKURS_PDF_URL(id);
+    id = String(id);
+    if (id.indexOf('sp:') === 0) return KP_API + '/' + encodeURIComponent(id.slice(3));   // SharePoint
+    return 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media&key=' + KEY;
+  }
 
   /* Rader i läsordning: textbitar med samma höjd på sidan blir en rad (rubriken i vänsterspalten hamnar först). */
   function pageLines(content){
@@ -207,7 +214,7 @@
           '</div>' +
         '</div>' +
         '<div class="altkm-ft">' +
-          (pdfs.length ? pdfs.map(function(p){ return '<a class="altkm-b" href="https://drive.google.com/file/d/' + encodeURIComponent(p.id) + '/view" target="_blank" rel="noopener">' + esc(p.label || 'Kursplan') + ' ↓</a>'; }).join('')
+          (pdfs.length ? pdfs.map(function(p){ return '<a class="altkm-b" href="' + esc(viewUrl(p.id)) + '" target="_blank" rel="noopener">' + esc(p.label || 'Kursplan') + ' ↓</a>'; }).join('')
                        : '<a class="altkm-b" href="' + esc(info.fallback || 'https://altutbildning.se/kursplaner') + '">Kursplaner →</a>') +
           '<button type="button" class="altkm-b line" data-x>Stäng</button>' +
         '</div>' +
@@ -251,8 +258,15 @@
     mark(); new MutationObserver(mark).observe(root, { childList:true, subtree:true });
   }
 
-  /* Drive-id ur en kursplanslänk */
-  function idFrom(href){ var m = String(href || '').match(/\/d\/([^\/?#]+)/); return m ? m[1] : null; }
+  /* Länk till kursplanen för besökaren */
+  function viewUrl(id){ id = String(id); return id.indexOf('sp:') === 0 ? KP_API + '/' + encodeURIComponent(id.slice(3)) : 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view'; }
+
+  /* Kursplanens id ur en kursplanslänk: SharePoint (via API:t) ger "sp:<id>", Drive ger Drive-id:t */
+  function idFrom(href){
+    href = String(href || '');
+    var s = href.match(/\/api\/kursplaner\/([^\/?#]+)/); if (s) return 'sp:' + decodeURIComponent(s[1]);
+    var m = href.match(/\/d\/([^\/?#]+)/); return m ? m[1] : null;
+  }
 
   window.ALTKurs = { bind:bind, show:show, idFrom:idFrom, innehall:innehall, _extract:extract, _lines:pageLines };
   document.dispatchEvent(new Event('altkurs-ready'));

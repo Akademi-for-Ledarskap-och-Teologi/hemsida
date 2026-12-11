@@ -167,6 +167,8 @@
   /* ================= CONFIG – ändra här ================= */
   var API_KEY   = "AIzaSyAGar9HX_-g7r35VPXiu-xL1s-dyOrvNH8"; // projekt: alt-hemsida-kursplaner (begränsad till Drive API + altutbildning.se)
   var FOLDER_ID = "1-zFMbyd_e1Odf_ps7N1qdqigWWG2nH0Z";       // KURSPLANER HEMSIDA
+  var KP_API = "https://alt-antagning-api.azurewebsites.net/api/kursplaner";
+  function kpHref(id){ return String(id).indexOf("sp:")===0 ? KP_API+"/"+String(id).slice(3) : "https://drive.google.com/file/d/"+id+"/view"; }
   // Ämne utifrån kurskodens två första bokstäver (för PDF:er direkt i huvudmappen).
   // Ligger PDF:en i en undermapp används undermappens namn som ämne i stället.
   var PREFIX = {
@@ -231,7 +233,7 @@
     var level = fl || !code ? "" : (/^[A-Z]{2}[45]\d\d/.test(code) ? "avancerad" : "grund");
     return { code:code, title:title, level:level, year:year, fl:fl,
       category: category || PREFIX[code.slice(0,2)] || "Övriga kurser",
-      url: "https://drive.google.com/file/d/"+file.id+"/view" };
+      url: kpHref(file.id) };
   }
 
   /* ================= Rendering ================= */
@@ -273,13 +275,22 @@
   }
 
   /* ================= Hämta data ================= */
-  list(FOLDER_ID).then(function(items){
-    var folders = items.filter(function(f){ return f.mimeType==="application/vnd.google-apps.folder"; });
-    items.forEach(function(f){ if(/\.pdf$/i.test(f.name)) all.push(parse(f)); });
-    return Promise.all(folders.map(function(fo){
-      return list(fo.id).then(function(fs){ fs.forEach(function(f){ if(/\.pdf$/i.test(f.name)) all.push(parse(f, fo.name.normalize("NFC"))); }); });
-    }));
-  }).then(function(){
+  function fromDrive(){
+    return list(FOLDER_ID).then(function(items){
+      var folders = items.filter(function(f){ return f.mimeType==="application/vnd.google-apps.folder"; });
+      items.forEach(function(f){ if(/\.pdf$/i.test(f.name)) all.push(parse(f)); });
+      return Promise.all(folders.map(function(fo){
+        return list(fo.id).then(function(fs){ fs.forEach(function(f){ if(/\.pdf$/i.test(f.name)) all.push(parse(f, fo.name.normalize("NFC"))); }); });
+      }));
+    });
+  }
+  /* Kursplanerna ligger i SharePoint (Antagning › Katalogdata › Kursplaner) och hämtas via ALT:s API.
+     Mappnamnet blir ämnet. Svarar inte API:t läses Drive-mappen som reserv. */
+  fetch(KP_API).then(function(r){ if(!r.ok) throw new Error("API svarade "+r.status); return r.json(); })
+  .then(function(d){
+    if(!d.files || !d.files.length) throw new Error("Inga kursplaner i SharePoint");
+    d.files.forEach(function(f){ all.push(parse(f, f.mapp ? f.mapp.normalize("NFC") : "")); });
+  }).catch(function(){ all = []; return fromDrive(); }).then(function(){
     var years = all.map(function(k){ return k.year; }).filter(Boolean)
       .filter(function(y,i,a){ return a.indexOf(y)===i; }).sort().reverse();
     if(years.length > 1){

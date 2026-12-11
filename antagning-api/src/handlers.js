@@ -65,7 +65,7 @@ async function oppetUtbud() {
   }
   return utbudCache.data.filter((u) => arOppet(u));
 }
-export function tomUtbudCache() { utbudCache = { tid: 0, data: null }; katalogCache = { tid: 0, data: null }; }
+export function tomUtbudCache() { utbudCache = { tid: 0, data: null }; katalogCache = { tid: 0, data: null }; kursplanCache = { tid: 0, data: null }; }
 
 // ---------- Kurskatalogen (öppen för alla, inga personuppgifter) ----------
 let katalogCache = { tid: 0, data: null };
@@ -88,20 +88,52 @@ export async function hamtaKursoversikt(request, context) {
   try {
     const pdf = await lagring().kursoversiktPdf();
     if (!pdf) return fel(404, 'Ingen kursöversikt är uppladdad.');
-    const namn = pdf.namn.replace(/[^\w.\- ]/g, '_');
-    return {
-      status: 200, body: pdf.data,
-      headers: {
-        'content-type': 'application/pdf',
-        'content-disposition': `inline; filename="${namn}"; filename*=UTF-8''${encodeURIComponent(pdf.namn)}`,
-        'cache-control': 'public, max-age=3600',
-        'last-modified': new Date(pdf.andrad).toUTCString(),
-      },
-    };
+    return pdfSvar(pdf);
   } catch (e) {
     context?.error?.(e);
     return fel(500, 'Kunde inte hämta kursöversikten just nu.');
   }
+}
+
+// ---------- Kursplaner (öppna PDF:er) ----------
+// Listan har samma form som Drive-API:ts files-svar, så att blocken kan byta källa utan att ändra sin tolkning.
+let kursplanCache = { tid: 0, data: null };
+export async function hamtaKursplaner(request, context) {
+  try {
+    if (!kursplanCache.data || Date.now() - kursplanCache.tid > 5 * 60 * 1000) {
+      const filer = (await lagring().kursplaner()).map((f) => ({ id: `sp:${f.id}`, name: f.namn, mimeType: 'application/pdf', mapp: f.mapp, andrad: f.andrad }));
+      kursplanCache = { tid: Date.now(), data: { files: filer } };
+    }
+    return { status: 200, jsonBody: kursplanCache.data, headers: { 'cache-control': 'public, max-age=300' } };
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, 'Kunde inte hämta kursplanerna just nu.');
+  }
+}
+
+export async function hamtaKursplan(request, context) {
+  try {
+    const id = String(request.params?.id || '').replace(/^sp:/, '').replace(/\.pdf$/i, '');
+    const pdf = await lagring().kursplanPdf(id);
+    if (!pdf) return fel(404, 'Kursplanen finns inte.');
+    return pdfSvar(pdf);
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, 'Kunde inte hämta kursplanen just nu.');
+  }
+}
+
+function pdfSvar(pdf) {
+  const namn = pdf.namn.replace(/[^\w.\- ]/g, '_');
+  return {
+    status: 200, body: pdf.data,
+    headers: {
+      'content-type': 'application/pdf',
+      'content-disposition': `inline; filename="${namn}"; filename*=UTF-8''${encodeURIComponent(pdf.namn)}`,
+      'cache-control': 'public, max-age=3600',
+      'last-modified': new Date(pdf.andrad).toUTCString(),
+    },
+  };
 }
 
 // Läser in kursoversikt.json (från den schemalagda tolkningen av PDF:en) i listan Kurser.
