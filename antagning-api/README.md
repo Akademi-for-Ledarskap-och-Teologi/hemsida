@@ -29,6 +29,8 @@ identiteten `id-alt-antagning` via en federerad autentiseringsuppgift på appreg
 | GET | `/api/webb/personal`, `/api/webb/forskning`, `/api/webb/kontakt`, `/api/webb/gradientbilder` | Hemsidans listor på webbplatsen Hemsida, som rader med rubrikrad (samma form som de gamla Google-arken). Bildnamn byts mot adresser. |
 | GET | `/api/webb/filer/uppsatser`, `/api/webb/filer/forskning` | PDF:erna i Webbfiler/Uppsatser och Webbfiler/Forskning (Drive-format, `description` = kolumnen Rubrik) |
 | GET | `/api/webb/fil/{id}?w=700` | En fil i Webbfiler. `w` ger en nedskalad bild, `ladda=1` laddar ner. |
+| GET | `/api/instagram` | Startsidans Instagramflöde (samma format som gamla Apps Script-webbappen), cache 30 min |
+| POST | `/api/drift/instagram-fornya` | (master key) Förnya/kontrollera Instagram-nyckeln nu; görs annars måndagar 05:00 UTC |
 | GET | `/api/webb/ips` | IPS-publikationerna: PDF:erna i Webbfiler/IPS-publikationer med uppgifterna ur listan IPS-publikationer |
 | POST | `/api/drift/installera-webb` | Skapar listor, bibliotek och mappar på Hemsida och fyller tomma listor från de gamla Google-arken. Master key. |
 | POST | `/api/drift/installera` | Skapar listor och bibliotek i SharePoint. Kräver Function Appens master key. |
@@ -46,7 +48,7 @@ dokumentmappar (namngivna med ett ansökningsnummer) som inte längre hör till 
 ## Appinställningar
 
 `TENANT_ID`, `BACKEND_APP_ID`, `MI_CLIENT_ID`, `SP_SITE_ID` (ALT:s Microsoft 365 och webbplatsen),
-`CIAM_TENANT_ID`, `CIAM_CLIENT_ID` (inloggning för sökande), `SP_WEBB_SITE_ID` (webbplatsen Hemsida för hemsidans innehåll), valfritt `MAIL_FROM` och `ANSOKAN_LANK` (länken i mejlen; står på /testansokan tills sidan ersätter /ansokan).
+`CIAM_TENANT_ID`, `CIAM_CLIENT_ID` (inloggning för sökande), `SP_WEBB_SITE_ID` (webbplatsen Hemsida för hemsidans innehåll), `KEY_VAULT_URL` (Key Vault med Instagram-nyckeln `ig-token`; identiteten behöver rollen Key Vault Secrets Officer), valfritt `IG_VARNA_TILL` (vem som mejlas när nyckeln behöver bytas; annars antagning@), valfritt `MAIL_FROM` och `ANSOKAN_LANK` (länken i mejlen; står på /testansokan tills sidan ersätter /ansokan).
 Byt SharePoint-webbplats genom att ge appen skrivrätt på den nya (se instruktionen) och ändra `SP_SITE_ID`.
 
 ## Test och driftsättning

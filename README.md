@@ -120,5 +120,6 @@ under organisationens *People*, så har den full åtkomst.
 
 | Fil | Används av | Vad den gör |
 |---|---|---|
-| `apps-script/instagram.gs` | `startsida` (`CONFIG.instagramUrl`) | Hämtar de senaste inläggen från @altutbildning och förnyar Instagram-token varje vecka. Token ligger i skriptegenskapen `IG_TOKEN`, aldrig i koden. |
+| `antagning-api` `/api/instagram` | `startsida` (`CONFIG.instagramUrl`) | Hämtar de senaste inläggen från @altutbildning. Nyckeln ligger i Key Vault (hemligheten `ig-token`) och förnyas varje måndag. |
+| `apps-script/instagram.gs` | `startsida` (`CONFIG.instagramReserv`) | Det gamla Apps Script-flödet, reserv tills Azure-flödet är verifierat. |
 

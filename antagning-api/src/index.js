@@ -2,6 +2,7 @@
 import { app } from '@azure/functions';
 import * as h from './handlers.js';
 import * as w from './webb/handlers.js';
+import * as ig from './instagram.js';
 
 app.http('katalog', { route: 'katalog', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKatalog });
 app.http('kursplaner', { route: 'kursplaner', methods: ['GET'], authLevel: 'anonymous', handler: h.hamtaKursplaner });
@@ -52,4 +53,15 @@ app.timer('rensa', {
     context.log('Rensning', JSON.stringify(await h.rensa(context)));
   },
 });
+// Instagramflödet på startsidan
+app.http('instagram', { route: 'instagram', methods: ['GET'], authLevel: 'anonymous', handler: ig.hamtaInstagram });
+app.http('instagram-fornya', { route: 'drift/instagram-fornya', methods: ['POST'], authLevel: 'admin', handler: ig.fornyaHttp });
+// Måndagar 05:00 (UTC): förnya eller kontrollera Instagram-nyckeln
+app.timer('instagram-nyckel', {
+  schedule: '0 0 5 * * 1',
+  handler: async (timer, context) => {
+    try { context.log(await ig.fornyaToken(context)); } catch (e) { context.error(e); }
+  },
+});
+
 app.http('rensa-nu', { route: 'drift/rensa', methods: ['POST'], authLevel: 'admin', handler: h.rensaHttp });

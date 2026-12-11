@@ -391,8 +391,10 @@ var CONFIG = {
   ],
   learnUrl: "/teologiaret",               // vart "Läs grekiska hos oss" leder
   indexUrl: "https://akademi-for-ledarskap-och-teologi.github.io/hemsida/sokindex.json",
-  // Instagram: webbappens URL från Apps Script-projektet (apps-script/instagram.gs). Tom = bara rubrik och följ-knapp.
-  instagramUrl: "https://script.google.com/macros/s/AKfycbwIEGchz496UavMbinRIlHaOb5YMZFUlFK4OidgM0X9XmBK0TTHYuS9RV70I9LxSEQS/exec",
+  // Instagram: backendens flöde (antagning-api, nyckeln i Key Vault). Tom = bara rubrik och följ-knapp.
+  instagramUrl: "https://alt-antagning-api.azurewebsites.net/api/instagram",
+  // Reserv tills Azure-flödet är verifierat: det gamla Apps Script-projektet (apps-script/instagram.gs)
+  instagramReserv: "https://script.google.com/macros/s/AKfycbwIEGchz496UavMbinRIlHaOb5YMZFUlFK4OidgM0X9XmBK0TTHYuS9RV70I9LxSEQS/exec",
   instagramCount: 8,
   gradBlock: "startsida",
   wordRuta: "Dagens grekiska ord",       // raden i Gradientbilder-arket för ordkortet
@@ -805,7 +807,8 @@ var IG_ICON={reel:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',vid
 function loadInstagram(){
   var grid=$("ig"); if(!CONFIG.instagramUrl||!grid) return;
   if(!grid.children.length){ grid.hidden=false; grid.innerHTML=new Array(CONFIG.instagramCount+1).join('<li><span class="ig-post skel"></span></li>'); }
-  fetch(CONFIG.instagramUrl,{redirect:"follow"}).then(function(r){ return r.json(); }).then(function(d){
+  function hamtaIg(url){ return fetch(url,{redirect:"follow"}).then(function(r){ return r.json(); }).then(function(d){ if(!d||!d.inlagg||!d.inlagg.length) throw new Error("tomt"); return d; }); }
+  hamtaIg(CONFIG.instagramUrl).catch(function(){ return CONFIG.instagramReserv ? hamtaIg(CONFIG.instagramReserv) : null; }).then(function(d){
     var list=(d&&d.inlagg||[]).slice(0,CONFIG.instagramCount);
     if(!list.length){ grid.hidden=true; grid.innerHTML=""; return; }
     grid.hidden=false;
