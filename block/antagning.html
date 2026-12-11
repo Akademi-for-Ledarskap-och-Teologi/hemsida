@@ -598,8 +598,9 @@
       return '<li class="app" style="--tc:' + c[0] + ';--tf:' + c[1] + '">' + ARCHES +
         '<div>' + chip(a.status) + '</div><h4>' + esc(p ? p.name : "Ny ansökan") + '</h4>' +
         '<p>' + (a.termin ? esc(a.termin) + " · " : "") + 'Nr ' + esc(a.id) + '<br>' + (a.inskickad ? "Inskickad " + esc(datum(a.inskickad)) : "Senast sparad " + esc(datum(a.andrad))) +
+        (a.kanSvara ? '<br><b>Du har fått en plats. Svara på erbjudandet.</b>' : a.svar ? '<br>' + esc(a.svar) : "") +
         (a.raderas ? '<br><span style="color:var(--muted)">Tas bort ' + esc(datum(a.raderas)) + ' om den inte skickas in</span>' : "") + '</p>' +
-        '<div class="row"><span></span><button type="button" class="pill" data-act="oppna" data-id="' + esc(a.id) + '">' + (a.kanAndras ? "Fortsätt" : "Visa") + ' <span class="arr">→</span></button></div></li>';
+        '<div class="row"><span></span><button type="button" class="pill" data-act="oppna" data-id="' + esc(a.id) + '">' + (a.kanAndras ? "Fortsätt" : a.kanSvara ? "Tacka ja" : "Visa") + ' <span class="arr">→</span></button></div></li>';
     }).join("") +
       '<li style="display:flex"><button type="button" class="app app--new" data-act="ny" style="width:100%"' + (fullt ? " disabled" : "") + '><span class="plus" aria-hidden="true">+</span><h4>Ny ansökan</h4><p style="color:var(--muted)">' +
       (fullt ? "Du har tre ansökningar igång. Skicka in, ta bort eller vänta på besked innan du startar en ny." : plan ? "Med kurserna från din studieplan." : "Välj utbildning och kurser.") + '</p></button></li></ul>';
@@ -624,6 +625,14 @@
 
     if(a.status === "Komplettering begärs") html += '<div class="note note--warn"><b>Komplettera</b><span class="msg">' + esc(a.meddelande || "Antagningen behöver fler uppgifter. Gör ändringarna och skicka in igen.") + '</span></div>';
     else if(a.meddelande) html += '<div class="note note--theme"><b>Besked</b><span class="msg">' + esc(a.meddelande) + '</span></div>';
+
+    /* Antagen: tacka ja eller nej */
+    if(a.kanSvara) html += '<section class="panel"><div class="panel__head"><div><h3>Grattis, du är antagen!</h3><p>Tacka ja så att vi vet att du tar platsen. Vill du inte ha den kan du tacka nej, så går den till någon annan.</p></div></div>' +
+      '<div class="send"><button type="button" class="pill pill--theme" data-act="svar" data-svar="ja">Tacka ja till platsen <span class="arr">→</span></button>' +
+      '<button type="button" class="textlink" data-act="svar" data-svar="nej">Tacka nej</button></div></section>';
+    else if(a.svar) html += '<div class="note note--theme"><b>Ditt svar</b><span class="msg">' + esc(a.svar) + (a.svarDatum ? " " + esc(datum(a.svarDatum)) : "") +
+      (a.svar === "Tackat ja" ? ". Du får information om registrering, Ladok och itslearning på mejlen." : ". Tack för att du meddelade oss.") +
+      ' Vill du ändra något, mejla <a href="mailto:antagning@altutbildning.se">antagning@altutbildning.se</a>.</span></div>';
 
     if(kan){
       html += '<section class="panel"><div class="panel__head"><div><h3><span class="num">1</span>Utbildning</h3><p>Vad vill du söka?</p></div></div>' +
@@ -806,6 +815,14 @@
       spara(lasFormular()).then(function(){ return api("POST", "/ansokningar/" + a.id + "/skicka"); })
         .then(function(ny){ ersatt(ny); visaAnsokan(ny); toast("Tack! Din ansökan är inskickad. En bekräftelse kommer på mejlen."); })
         .catch(function(e){ b.disabled = false; if(e.message) toast(e.message, true); });
+    }
+    else if(act === "svar" && a) {
+      var ja = b.getAttribute("data-svar") === "ja";
+      if(!confirm(ja ? "Tacka ja till platsen?" : "Tacka nej till platsen? Den går då till någon annan och du kan inte ångra det här.")) return;
+      b.disabled = true;
+      api("POST", "/ansokningar/" + a.id + "/svar", { svar: ja ? "ja" : "nej" })
+        .then(function(ny){ ersatt(ny); visaAnsokan(ny, true); toast(ja ? "Välkommen till ALT! Vi har fått ditt svar." : "Vi har fått ditt svar. Tack!"); })
+        .catch(function(e){ b.disabled = false; toast(e.message, true); });
     }
     else if(act === "aterta" && a) {
       if(!confirm((a.status === "Utkast" ? "Ta bort den påbörjade ansökan?" : "Återkalla ansökan?") + " Den raderas helt, med uppladdade dokument, och går inte att återställa.")) return;

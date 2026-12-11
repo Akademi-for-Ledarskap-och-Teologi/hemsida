@@ -58,7 +58,7 @@ function ruta(etikett, innehall, farg) {
 </td></tr></table>`;
 }
 
-// m: { etikett, rubrik, ingress, stycken[], meddelande?, meddelandeEtikett?, accent? }
+// m: { etikett, rubrik, ingress, stycken[], meddelande?, meddelandeEtikett?, accent?, knapp? }
 export function mall(a, m) {
   const [prog, farg, text] = PROGRAM[a.utbildning] || ['Akademi för Ledarskap och Teologi', INK, '#ffffff'];
   const val = (a.val || '').split('\n').filter(Boolean)
@@ -91,7 +91,7 @@ export function mall(a, m) {
 ${m.stycken.map((s) => `<p style="margin:0 0 14px">${s}</p>`).join('\n')}
 ${m.meddelande ? ruta(m.meddelandeEtikett || 'Meddelande från antagningen', fritext(m.meddelande), markering) : ''}
 ${ruta(`Din ansökan &middot; nr ${esc(a.id)}`, `<strong style="font-weight:600">${esc(prog)}</strong>${a.termin ? ` &middot; ${esc(a.termin)}` : ''}${val ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px">${val}</table>` : ''}`, farg)}
-${knapp('Logga in och se din ansökan', LANK)}
+${knapp(m.knapp || 'Logga in och se din ansökan', LANK)}
 <p style="margin:26px 0 0;font-size:16px;color:${MUTED}">Frågor? Svara på det här mejlet eller skriv till <a href="mailto:antagning@altutbildning.se" style="color:${INK}">antagning@altutbildning.se</a>.</p>
 <p style="margin:22px 0 0">Varma hälsningar<br><strong style="font-weight:600">Antagningen på ALT</strong></p>
 </td></tr>
@@ -123,8 +123,11 @@ export const MEJL = {
   Antagen: (a) => ['Du är antagen till ALT', mall(a, {
     etikett: 'Besked om antagning', rubrik: 'Grattis, du är antagen!',
     ingress: 'Vi är glada att kunna välkomna dig till ALT.',
-    stycken: ['Inom kort får du information om registrering, Ladok och itslearning. Vi ser fram emot att träffa dig!'],
-    meddelande: a.meddelande,
+    stycken: [
+      '<strong style="font-weight:600">Logga in och tacka ja till din plats</strong> så snart du kan. Där kan du också tacka nej om du inte vill ha den.',
+      'När du tackat ja får du information om registrering, Ladok och itslearning. Vi ser fram emot att träffa dig!',
+    ],
+    meddelande: a.meddelande, knapp: 'Logga in och tacka ja',
   })],
   Reserv: (a) => ['Besked om din ansökan till ALT', mall(a, {
     etikett: 'Besked om antagning', rubrik: 'Du är reserv',
@@ -146,32 +149,52 @@ export async function skicka(typ, a) {
   await skickare(a.epost, amne, html);
 }
 
-// Till personalen (antagningens brevlåda) när en sökande själv återkallar en inskickad ansökan.
-// Ansökan och dokumenten är redan raderade, så mejlet är det enda spåret av den.
-export function aterkallad(a, antalDokument = 0) {
-  const rad = (k, v) => (v ? `<tr><td style="padding:4px 16px 4px 0;color:${MUTED};vertical-align:top">${k}</td><td style="padding:4px 0">${v}</td></tr>` : '');
-  const prog = (PROGRAM[a.utbildning] || [a.utbildning || ''])[0];
-  const datum = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', dateStyle: 'long', timeStyle: 'short' }) : '');
-  const amne = `Ansökan nr ${a.id} återkallad av sökanden`;
-  const html = `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>${esc(amne)}</title></head>
+// Korta mejl till personalen (antagningens egen brevlåda)
+function personalMejl(a, { etikett, rubrik, text, rader }) {
+  const rad = ([k, v]) => (v ? `<tr><td style="padding:4px 16px 4px 0;color:${MUTED};vertical-align:top">${k}</td><td style="padding:4px 0">${v}</td></tr>` : '');
+  return `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>${esc(rubrik)}</title></head>
 <body style="margin:0;padding:24px;background:${BG};font-family:${BODY};font-size:17px;line-height:1.5;color:${INK}">
 <div style="max-width:600px;margin:0 auto;background:${CARD};border-radius:16px;padding:28px 32px">
-<div style="font-family:${HEAD};font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:${ACCENT}">Ansökan återkallad</div>
-<h1 style="margin:8px 0 14px;font-family:${HEAD};font-weight:400;font-size:24px;text-transform:uppercase">Nr ${esc(a.id)} · ${esc(`${a.fornamn} ${a.efternamn}`.trim())}</h1>
-<p style="margin:0 0 16px">Sökanden har själv återkallat ansökan. Den och ${antalDokument} uppladdade dokument är raderade från SharePoint (de ligger i webbplatsens papperskorg i 93 dagar).</p>
+<div style="font-family:${HEAD};font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:${ACCENT}">${esc(etikett)}</div>
+<h1 style="margin:8px 0 14px;font-family:${HEAD};font-weight:400;font-size:24px;text-transform:uppercase">Nr ${esc(a.id)} · ${esc(`${a.fornamn} ${a.efternamn ?? ''}`.trim())}</h1>
+<p style="margin:0 0 16px">${text}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font-size:16px">
-${rad('Status före', esc(a.status))}
-${rad('E-post', esc(a.epost))}
-${rad('Utbildning', esc(prog))}
-${rad('Termin', esc(a.termin))}
-${rad('Sökt', fritext(a.val))}
-${rad('Inskickad', esc(datum(a.inskickad)))}
-${rad('Återkallad', esc(datum(new Date().toISOString())))}
+${rader.map(rad).join('\n')}
 </table></div></body></html>`;
-  return [amne, html];
+}
+const tid = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', dateStyle: 'long', timeStyle: 'short' }) : '');
+const program = (a) => (PROGRAM[a.utbildning] || [a.utbildning || ''])[0];
+
+// När en sökande själv återkallar en inskickad ansökan.
+// Ansökan och dokumenten är redan raderade, så mejlet är det enda spåret av den.
+export function aterkallad(a, antalDokument = 0) {
+  const amne = `Ansökan nr ${a.id} återkallad av sökanden`;
+  return [amne, personalMejl(a, {
+    etikett: 'Ansökan återkallad', rubrik: amne,
+    text: `Sökanden har själv återkallat ansökan. Den och ${antalDokument} uppladdade dokument är raderade från SharePoint (de ligger i webbplatsens papperskorg i 93 dagar).`,
+    rader: [['Status före', esc(a.status)], ['E-post', esc(a.epost)], ['Utbildning', esc(program(a))], ['Termin', esc(a.termin)],
+      ['Sökt', fritext(a.val)], ['Inskickad', esc(tid(a.inskickad))], ['Återkallad', esc(tid(new Date().toISOString()))]],
+  })];
 }
 
 export async function meddelaPersonalen(a, antalDokument) {
   const [amne, html] = aterkallad(a, antalDokument);
+  await skickare(config.avsandare, amne, html);
+}
+
+// När en antagen tackar ja eller nej
+export function svarat(a) {
+  const ja = a.svar === 'Tackat ja';
+  const amne = `${a.svar}: nr ${a.id} ${`${a.fornamn} ${a.efternamn ?? ''}`.trim()}`;
+  return [amne, personalMejl(a, {
+    etikett: a.svar, rubrik: amne,
+    text: ja ? 'Den antagna har tackat ja till sin plats.' : 'Den antagna har tackat nej till sin plats. Platsen kan gå till en reserv.',
+    rader: [['E-post', esc(a.epost)], ['Telefon', esc(a.telefon)], ['Utbildning', esc(program(a))], ['Termin', esc(a.termin)],
+      ['Antagen till', fritext(a.val)], ['Svarade', esc(tid(a.svarDatum))]],
+  })];
+}
+
+export async function meddelaSvar(a) {
+  const [amne, html] = svarat(a);
   await skickare(config.avsandare, amne, html);
 }

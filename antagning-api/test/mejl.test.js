@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MEJL, aterkallad } from '../src/mejl.js';
+import { MEJL, aterkallad, svarat } from '../src/mejl.js';
 
 const a = { id: '7', fornamn: 'Anna <b>', utbildning: 'pastor', termin: 'HT 2027', val: 'Pastorsprogrammet år 1\nAA101P Bibelkunskap', meddelande: 'Skicka betyg\nTack' };
 
@@ -29,4 +29,12 @@ test('mejlet om återkallad ansökan escapar och visar valen', () => {
   assert.ok(!html.includes('Anna <b>'));
   assert.match(html, /AA101P Bibelkunskap/);
   assert.match(html, /2 uppladdade dokument/);
+});
+
+test('antagningsmejlet ber om svar, personalmejlet om svaret escapar', () => {
+  assert.match(MEJL.Antagen(a)[1], /Logga in och tacka ja/);
+  const [amne, html] = svarat({ ...a, efternamn: 'Ek', svar: 'Tackat nej', svarDatum: '2026-12-11T09:00:00Z' });
+  assert.equal(amne, 'Tackat nej: nr 7 Anna <b> Ek');
+  assert.ok(!html.includes('Anna <b>'));
+  assert.match(html, /reserv/);
 });
