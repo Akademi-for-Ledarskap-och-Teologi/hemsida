@@ -1,0 +1,173 @@
+<!-- =====================================================================
+     ALT – /utbildning: ett kort per program, klick går till programsidan.
+     Texterna hämtas från SharePoint-listan Utbildningstexter (webbplatsen Hemsida)
+     via backend. Svarar inte backend visas texterna i DEFAULTS nedan.
+     ===================================================================== -->
+<div id="alt-utb" class="altu">
+<style>
+#alt-utb{--bg:#e5e3dc;--ink:#1c1c1c;font-family:'EB Garamond',Garamond,Georgia,serif;color:var(--ink);max-width:1200px;margin:0 auto;padding:8px 16px 56px}
+#alt-utb *{box-sizing:border-box}
+#alt-utb .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+#alt-utb a.card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:440px;border-radius:6px;overflow:hidden;text-decoration:none;color:#fff;background:var(--c);isolation:isolate;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+#alt-utb a.card.dark{color:#1c1c1c}
+#alt-utb a.card .img{position:absolute;inset:0;background-size:cover;background-position:center;z-index:-2;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#alt-utb a.card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 15%,var(--c) 82%);opacity:.96}
+#alt-utb a.card:hover,#alt-utb a.card:focus-visible{transform:translateY(-4px);box-shadow:0 18px 40px rgba(28,28,28,.22)}
+#alt-utb a.card:hover .img{transform:scale(1.05)}
+#alt-utb a.card:focus-visible{outline:3px solid #1c1c1c;outline-offset:3px}
+#alt-utb .in{padding:26px 24px 24px}
+#alt-utb h3{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:400;font-size:1.75rem;line-height:1.05;margin:0 0 10px;letter-spacing:-.01em}
+#alt-utb .q{font-size:1.2rem;line-height:1.3;margin:0 0 10px;font-style:italic}
+#alt-utb .t{font-size:1.05rem;line-height:1.45;margin:0 0 14px;opacity:.95;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#alt-utb .f{font-size:.92rem;margin:0 0 16px;opacity:.85;border-top:1px solid currentColor;padding-top:10px}
+#alt-utb .go{display:inline-flex;gap:8px;align-items:center;font-family:'Archivo Black','Arial Black',sans-serif;font-size:.85rem;letter-spacing:.02em}
+#alt-utb .go span{transition:transform .3s}
+#alt-utb a.card:hover .go span{transform:translateX(6px)}
+#alt-utb .more{margin:26px 0 0;font-size:1.05rem}
+#alt-utb .more a{color:#2f575f;font-weight:600}
+#alt-utb .msg{padding:40px;text-align:center}
+@media (prefers-reduced-motion:reduce){#alt-utb *{transition:none!important}}
+</style>
+<div class="grid" id="altu-grid" aria-live="polite"></div>
+<p class="more">Vill du se vilka kurser som ingår? <a href="https://altutbildning.se/kursplaner">Gå till kursplanerna</a>.</p>
+<script>
+(function(){
+  var API_URL = 'https://alt-antagning-api.azurewebsites.net/api/webb/utbildning';
+  var KEYS = ['id','order','visible','title','question','text','facts','color','tone','image','link','button','courses'];
+  var DEFAULTS = [
+ {
+  "id": "TA",
+  "order": 1,
+  "visible": "Ja",
+  "title": "Teologiåret",
+  "question": "Är du nyfiken på att stanna upp och tänka djupare kring de stora frågorna i livet?",
+  "text": "Teologiåret ger dig möjlighet att prova på teologiska studier i en miljö som kombinerar akademisk reflektion med personlig fördjupning. Kan läsas i Göteborg, Jönköping, Malmö, Stockholm och Örebro och omfattar 60 hp.",
+  "facts": "60 hp · Göteborg, Jönköping, Malmö, Stockholm, Örebro",
+  "color": "#2f575f",
+  "tone": "Ljus",
+  "image": "https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/acd91f40-fa2f-404e-8299-a738fe0c6950/DSC04094.jpg",
+  "link": "https://altutbildning.se/teologiaret",
+  "button": "Läs om Teologiåret",
+  "courses": "https://altutbildning.se/kursplaner"
+ },
+ {
+  "id": "PP",
+  "order": 2,
+  "visible": "Ja",
+  "title": "Pastorsprogrammet",
+  "question": "Är du redo att utforska din kallelse för tjänst i Guds rike?",
+  "text": "Pastorsprogrammet ger dig redskapen du behöver för att gå in i en församlingstjänst, genom teologi i kombination med ledarskap. Läses på våra fem orter eller i hybridform, ger en kandidatexamen i teologi och har ett skräddarsytt tvåårigt förlopp för dig som redan har en utbildning.",
+  "facts": "2–4 år · kandidatexamen · på plats eller hybrid",
+  "color": "#c07a63",
+  "tone": "Ljus",
+  "image": "https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/bbc6e113-7616-424e-9019-886f24b6da2e/Arches+-+2.jpg",
+  "link": "https://altutbildning.se/pastorsprogram",
+  "button": "Läs om Pastorsprogrammet",
+  "courses": "https://altutbildning.se/kursplaner"
+ },
+ {
+  "id": "TP",
+  "order": 3,
+  "visible": "Ja",
+  "title": "Teologiprogrammet",
+  "question": "Vad är det som formar våra djupaste övertygelser?",
+  "text": "Teologi är ett reflekterande och kritiskt utforskande av frågor om mening, sanning och hopp, med fokus på den kristna traditionens texter, tankevärldar och praktiker. Teologiprogrammet kan läsas på våra fem orter och ger dig en kandidatexamen i teologi.",
+  "facts": "Kandidatexamen i teologi · 5 orter",
+  "color": "#303636",
+  "tone": "Ljus",
+  "image": "https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/acd91f40-fa2f-404e-8299-a738fe0c6950/DSC04094.jpg",
+  "link": "https://altutbildning.se/teologiprogram",
+  "button": "Läs om Teologiprogrammet",
+  "courses": "https://altutbildning.se/kursplaner"
+ },
+ {
+  "id": "DT",
+  "order": 4,
+  "visible": "Ja",
+  "title": "Diakoniterminen",
+  "question": "Längtar du efter att stödja människor i olika typer av utsatthet?",
+  "text": "Diakoniterminen vänder sig till dig som vill ha en utbildning inom socialt arbete och diakoni med teologisk fördjupning och reflektion. Här tränas du att se de sociala uppgifterna och livet i samhället i ett kristet perspektiv.",
+  "facts": "Hösttermin · hybrid · 25–100 %",
+  "color": "#a6b6a1",
+  "tone": "Mörk",
+  "image": "https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/372f6162-4fea-4831-968b-76507330e295/unsplash-image-nF8xhLMmg0c.jpg",
+  "link": "https://altutbildning.se/diakoniterminen",
+  "button": "Läs om Diakoniterminen",
+  "courses": "https://altutbildning.se/kursplaner"
+ },
+ {
+  "id": "MT",
+  "order": 5,
+  "visible": "Ja",
+  "title": "Missionsterminen",
+  "question": "Vill du arbeta interkulturellt utomlands eller i Sverige?",
+  "text": "Missionsterminen vill stärka den teoretiska kunskapen om kultur och omvärld och fördjupa reflektionen kring din egen roll och tjänst i interkulturella sammanhang, i Sverige eller utomlands.",
+  "facts": "Vårtermin · hybrid · 25–100 %",
+  "color": "#c8a24a",
+  "tone": "Ljus",
+  "image": "https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/3fdddcb2-83a7-42e9-beef-f61654c1ead0/DSC01665.jpg",
+  "link": "https://altutbildning.se/missionsterminen",
+  "button": "Läs om Missionsterminen",
+  "courses": "https://altutbildning.se/kursplaner"
+ },
+ {
+  "id": "MA",
+  "order": 6,
+  "visible": "Ja",
+  "title": "Masterprogrammet",
+  "question": "Vad innebär det att tänka teologiskt på avancerad nivå?",
+  "text": "Masterprogrammet i teologi riktar sig till dig som vill fördjupa din teologiska kompetens och utveckla ett moget, analytiskt och reflekterat förhållningssätt till den kristna traditionen i dialog med samtida frågor.",
+  "facts": "1–2 år · magister eller master · distans",
+  "color": "#303636",
+  "tone": "Ljus",
+  "image": "https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/1774513755858-KA5RKGEVLH5FSOJBDWL1/unsplash-image-hHL08lF7Ikc.jpg",
+  "link": "https://altutbildning.se/masterprogram",
+  "button": "Läs om Masterprogrammet",
+  "courses": "https://altutbildning.se/kursplaner"
+ },
+ {
+  "id": "FK",
+  "order": 7,
+  "visible": "Ja",
+  "title": "Fristående kurser",
+  "question": "Vill du fördjupa dig i teologins värld?",
+  "text": "Vi erbjuder en rad fristående kurser som kan läsas på plats, i hybridform eller på distans, för dig som vill reflektera djupare över livets stora frågor om Gud, människa och skapelse.",
+  "facts": "På plats, hybrid eller distans",
+  "color": "#c5c2a0",
+  "tone": "Mörk",
+  "image": "https://images.squarespace-cdn.com/content/v1/66daca81e2a9864d9d033ae4/fd9cf3d1-1b1e-40f8-b341-d20f4d0dbf89/ALT+Dagarna+HT2639+-+stor.jpeg",
+  "link": "https://altutbildning.se/fristende-kurser",
+  "button": "Läs om fristående kurser",
+  "courses": "https://altutbildning.se/kursplaner"
+ }
+];
+  var grid = document.getElementById('altu-grid');
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function safeUrl(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)||u.charAt(0)==='/'?u:'#'}
+  function safeColor(c){c=String(c||'').trim();var m=c.match(/#[0-9a-fA-F]{6}/);return m?m[0]:'#2f575f'}
+  function render(rows){
+    rows=rows.filter(function(r){return String(r.visible||'Ja').toLowerCase()!=='nej'})
+             .sort(function(a,b){return (+a.order||99)-(+b.order||99)});
+    if(!rows.length){rows=DEFAULTS}
+    grid.innerHTML=rows.map(function(r){
+      var dark=String(r.tone||'').toLowerCase().indexOf('m')===0?' dark':'';
+      return '<a class="card'+dark+'" style="--c:'+safeColor(r.color)+'" href="'+esc(safeUrl(r.link))+'">'+
+        '<div class="img" style="background-image:url(\''+esc(safeUrl(r.image))+'\')" role="img" aria-hidden="true"></div>'+
+        '<div class="in"><h3>'+esc(r.title)+'</h3><p class="q">'+esc(r.question)+'</p><p class="t">'+esc(r.text)+'</p>'+
+        (r.facts?'<p class="f">'+esc(r.facts)+'</p>':'')+
+        '<span class="go">'+esc(r.button||'Läs mer')+' <span aria-hidden="true">→</span></span></div></a>';
+    }).join('');
+  }
+  render(DEFAULTS);
+  if(!API_URL) return;
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var to=setTimeout(function(){ctl&&ctl.abort()},6000);
+  fetch(API_URL,{signal:ctl?ctl.signal:undefined}).then(function(r){return r.json()})
+    .then(function(d){clearTimeout(to);
+      var raw=(d&&d.rader)||[]; if(raw.length<2) return;
+      var rows=raw.slice(1).filter(function(r){return r[0]}).map(function(r){var o={};KEYS.forEach(function(k,i){o[k]=(r[i]||'').trim()});return o});
+      if(rows.length) render(rows)})
+    .catch(function(){/* behåll standardtexterna */});
+})();
+</script>
+</div>

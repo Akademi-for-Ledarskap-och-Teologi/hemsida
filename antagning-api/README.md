@@ -26,7 +26,7 @@ identiteten `id-alt-antagning` via en federerad autentiseringsuppgift på appreg
 | POST | `/api/ansokningar/{id}/svar` | Antagen sökande tackar ja eller nej (`{"svar":"ja"}` eller `{"svar":"nej"}`); sparas i kolumnen Svar, antagning@ får mejl |
 | POST | `/api/ansokningar/{id}/aterta` | Ta bort utkast eller återkalla: ansökan och dess dokument raderas helt |
 | POST | `/api/ansokningar/{id}/dokument?typ=betyg&filnamn=x.pdf` | Ladda upp (PDF/JPG/PNG, högst 10 MB, typen kontrolleras på innehållet) |
-| GET | `/api/webb/personal`, `/api/webb/forskning`, `/api/webb/kontakt`, `/api/webb/gradientbilder` | Hemsidans listor på webbplatsen Hemsida, som rader med rubrikrad (samma form som de gamla Google-arken). Bildnamn byts mot adresser. |
+| GET | `/api/webb/personal`, `/api/webb/utbildning`, `/api/webb/forskning`, `/api/webb/kontakt`, `/api/webb/gradientbilder` | Hemsidans listor på webbplatsen Hemsida, som rader med rubrikrad (samma form som de gamla Google-arken). Bildnamn byts mot adresser. |
 | GET | `/api/webb/filer/uppsatser`, `/api/webb/filer/forskning` | PDF:erna i Webbfiler/Uppsatser och Webbfiler/Forskning (samma format som förut, `description` = kolumnen Rubrik) |
 | GET | `/api/webb/fil/{id}?w=700` | En fil i Webbfiler. `w` ger en nedskalad bild, `ladda=1` laddar ner. |
 | GET | `/api/instagram` | Startsidans Instagramflöde (samma JSON-format som förut), cache 30 min |

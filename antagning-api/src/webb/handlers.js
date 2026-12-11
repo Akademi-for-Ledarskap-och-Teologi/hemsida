@@ -48,7 +48,7 @@ export function bildEfterNamn(rader, kol, filer) {
   });
 }
 
-const LISTNAMN = { personal: 'personal', forskning: 'forskningstexter', kontakt: 'kontakt', gradientbilder: 'gradientbilder' };
+const LISTNAMN = { personal: 'personal', forskning: 'forskningstexter', kontakt: 'kontakt', gradientbilder: 'gradientbilder', utbildning: 'utbildningstexter' };
 
 export async function hamtaLista(request, context) {
   const nyckel = LISTNAMN[request.params?.lista];
@@ -63,6 +63,7 @@ export async function hamtaLista(request, context) {
         rader = lankaBilder(bildEfterNamn(rader, kol, bilder), kol, namnKarta(bilder), bas, 700);
       }
       if (nyckel === 'gradientbilder') rader = lankaBilder(rader, 2, namnKarta(await webb.filer(MAPPAR.gradientbilder)), bas, 2000);
+      if (nyckel === 'utbildningstexter') rader = lankaBilder(rader, rader[0].indexOf('Bild (filnamn i mappen Gradientbilder, eller bildlänk)'), namnKarta(await webb.filer(MAPPAR.gradientbilder)), bas, 1200);
       return { rader };
     });
     return ok(data);

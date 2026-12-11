@@ -114,6 +114,13 @@ export const webb = {
         await graph('PATCH', `${site()}/lists/${l.id}/columns/${titel.id}`, { json: { displayName: lista.kolumner[0][1] } });
         logg.push(`Döpte om Title till ${lista.kolumner[0][1]} i ${lista.displayName}`);
       }
+      if (lista.start) {
+        const antal = (await graph('GET', `${site()}/lists/${l.id}/items?$top=1`)).value.length;
+        if (!antal) {
+          for (const rad of lista.start) await graph('POST', `${site()}/lists/${l.id}/items`, { json: { fields: Object.fromEntries(lista.kolumner.map(([n], i) => [n, rad[i]])) } });
+          logg.push(`La in startdata i ${lista.displayName}`);
+        }
+      }
     }
     let bibl = hitta(BIBLIOTEK.displayName);
     if (!bibl) {

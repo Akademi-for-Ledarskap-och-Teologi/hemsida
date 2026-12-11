@@ -33,6 +33,7 @@ En ändring som sparas (committas) här syns på hemsidan efter 1–2 minuter.
 | `bibellasningskalkylator` | /vanliga-fragor | Bibelläsningskalkylatorn på /vanliga-fragor |
 | `ips-publikationer` | /ips-publikationer | Publikationslistan på /ips-publikationer |
 | `uppsatser` | /uppsatser | Uppsatsarkivet på /uppsatser |
+| `utbildning` | /utbildning | Korten för alla program under rubriken och videon. Klick går till programsidan. Texterna från SharePoint-listan *Utbildningstexter* |
 | `forskning` | /forskning | Forskningssidan under Squarespace-toppen – texten från SharePoint-listan *Forskningstexter*, PDF:erna från Webbfiler › Forskning |
 | `kurskatalog` | /kurskatalog (opublicerad) | Kurskatalogen med studieplan |
 | `ansokan` | /testansokan (opublicerad) | Ny ansökningsguide, ska ersätta /ansokan |
@@ -61,7 +62,7 @@ Gick något fel? Öppna filens **History**, välj den tidigare versionen och åt
 Allt innehåll som går att ändra ligger i Microsoft 365 och hämtas via ALT:s backend
 (`antagning-api`, `https://alt-antagning-api.azurewebsites.net`). Ingenting hämtas längre från Google.
 
-- **SharePoint Hemsida** (`/sites/Hemsida`): listorna *Personal*, *Forskningstexter*, *Kontaktsidan*,
+- **SharePoint Hemsida** (`/sites/Hemsida`): listorna *Personal*, *Utbildningstexter*, *Forskningstexter*, *Kontaktsidan*,
   *Gradientbilder* och *IPS-publikationer*, och biblioteket *Webbfiler* (Personalbilder, Gradientbilder,
   Uppsatser, Forskning, IPS-publikationer).
 - **SharePoint Antagning** (`/sites/antagning`): kurskatalogen (*Kurser*, *Katalogtexter*), kursöversikten och
@@ -69,6 +70,15 @@ Allt innehåll som går att ändra ligger i Microsoft 365 och hämtas via ALT:s 
 - **Key Vault** `kv-alt-antagning`: Instagram-nyckeln.
 
 Innehållet ändras där – inte här. Svarar inte backend visar blocken texten som står i koden.
+
+## Utbildningssidan
+
+Korten på /utbildning (ett per program) ändras i SharePoint-listan **Utbildningstexter** (webbplatsen Hemsida).
+En rad per program: Ordning (lägst först), Synlig (Ja/Nej), Rubrik, Fråga på kortet, Beskrivning, Faktarad, Färg (hex),
+Textfärg (Ljus/Mörk), Bild (filnamn i Webbfiler › Gradientbilder eller en bildlänk), Länk till programsidan, Knapptext och
+Länk till kursplaner. Ändra inte kolumnen *Program-ID*. Rubriken och videon högst upp ligger kvar i Squarespace.
+Listan skapas och fylls med startdata av `POST /api/drift/installera-webb`. Svarar backend inte visas texterna som står i `block/utbildning.html`.
+Squarespace-blocket är bara `<div data-alt-block="utbildning"></div>` och laddaren.
 
 ## Forskningssidan
 
