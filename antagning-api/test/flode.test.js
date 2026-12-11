@@ -333,3 +333,14 @@ test('samma utbildning och termin går inte att söka två gånger', async () =>
   // En annan sökande påverkas inte
   assert.equal((await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: { utbildning: 'teologi', valIds: ['1'] } }))).status, 201);
 });
+
+test('utbudet läses in från Excel-filen och går att söka', async () => {
+  const ht26 = JSON.parse((await import('node:fs')).readFileSync(new URL('./utbud-ht26.json', import.meta.url), 'utf8'));
+  lag._utbudsfiler.push({ id: 'x', namn: '2 Utbud och instruktioner ht26.xlsx', values: ht26 });
+  const r = await h.lasInUtbud();
+  assert.ok(r.nya > 40);
+  assert.equal((await h.lasInUtbud()).nya, 0, 'andra gången ändras inget');
+  const rad = (await lag.listaUtbud()).find((u) => u.kurskod === 'AA101P-Ö');
+  assert.equal(rad.kalla, '2 Utbud och instruktioner ht26.xlsx');
+  assert.equal(rad.termin, 'HT 2026');
+});

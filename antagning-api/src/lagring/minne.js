@@ -29,6 +29,13 @@ export function skapaMinneslagring() {
     async lasImportfil() { return katalog.importfil ? { id: 'imp', innehall: katalog.importfil } : null; },
     async arkiveraImportfil(id, namn) { katalog.arkiv.push(namn); katalog.importfil = null; },
     async listaUtbud() { return kopia(utbud); },
+    _utbudsfiler: [],
+    async utbudsfiler() { return kopia(this._utbudsfiler); },
+    async skrivUtbud({ nya, uppdatera, dolj }) {
+      for (const u of nya) utbud.push({ ...kopia(u), id: `u${nasta++}` });
+      for (const { id, andringar } of uppdatera) Object.assign(utbud.find((u) => u.id === id), kopia(andringar));
+      for (const id of dolj) utbud.find((u) => u.id === id).publicerad = false;
+    },
     async listaAnsokningar(uid) { return (await this.allaAnsokningar()).filter((a) => a.anvandarId === uid); },
     async allaAnsokningar() { return [...ansokningar.keys()].map((id) => ut(id)); },
     async hamtaAnsokan(id) { return ansokningar.has(id) ? ut(id) : null; },

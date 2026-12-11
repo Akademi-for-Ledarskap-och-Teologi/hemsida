@@ -5,7 +5,7 @@ import { graph, laddaUpp, GraphFel } from '../graph.js';
 import { config } from '../config.js';
 import { LISTOR, BIBLIOTEK, KURS_KOLUMNER, TEXT_KOLUMNER, KATALOG } from './schema.js';
 import { readFile } from 'node:fs/promises';
-import { utbudFranFalt, ansokanFranFalt, faltFranAnsokan } from './modell.js';
+import { utbudFranFalt, faltFranUtbud, ansokanFranFalt, faltFranAnsokan } from './modell.js';
 
 const site = () => `/sites/${config.spSiteId}`;
 const cache = new Map();
@@ -67,6 +67,36 @@ const odataStrang = (s) => `'${String(s).replace(/'/g, "''")}'`;
 export const sharepoint = {
   async listaUtbud() {
     return (await allaRader('utbud')).map((r) => utbudFranFalt(r.id, r.fields));
+  },
+
+  // Excel-filerna i Katalogdata/Utbud, med första fliken (eller den som heter "...sökbara...") som text
+  async utbudsfiler() {
+    const d = await driveId('katalogdata');
+    let barn;
+    try {
+      barn = (await graph('GET', `/drives/${d}/root:/${KATALOG.utbudMapp}:/children?$select=id,name,lastModifiedDateTime,file&$top=200`)).value;
+    } catch (e) {
+      if (e instanceof GraphFel && e.status === 404) return [];
+      throw e;
+    }
+    const filer = [];
+    for (const f of barn.filter((x) => x.file && /\.xlsx$/i.test(x.name) && !x.name.startsWith('~$'))) {
+      const blad = (await graph('GET', `/drives/${d}/items/${f.id}/workbook/worksheets?$select=id,name,position`)).value
+        .sort((a, b) => a.position - b.position);
+      const ark = blad.find((b) => /sökbara/i.test(b.name)) || blad[0];
+      const omr = await graph('GET', `/drives/${d}/items/${f.id}/workbook/worksheets/${encodeURIComponent(ark.id)}/usedRange(valuesOnly=true)?$select=text`);
+      filer.push({ id: f.id, namn: f.name, andrad: f.lastModifiedDateTime, values: omr.text });
+    }
+    return filer;
+  },
+
+  async skrivUtbud({ nya, uppdatera, dolj }) {
+    const lista = await listId('utbud');
+    await batch([
+      ...nya.map((u) => ({ method: 'POST', url: `${site()}/lists/${lista}/items`, body: { fields: faltFranUtbud(u) } })),
+      ...uppdatera.map((u) => ({ method: 'PATCH', url: `${site()}/lists/${lista}/items/${u.id}/fields`, body: faltFranUtbud(u.andringar) })),
+      ...dolj.map((id) => ({ method: 'PATCH', url: `${site()}/lists/${lista}/items/${id}/fields`, body: { Publicerad: false } })),
+    ]);
   },
 
   async listaAnsokningar(anvandarId) {
@@ -299,7 +329,7 @@ export const sharepoint = {
       cache.set(nyckel, bibl.id);
     }
     // Mappar för kursöversikten
-    for (const namn of [KATALOG.pdfMapp, KATALOG.inlastaMapp, KATALOG.kursplanMapp]) {
+    for (const namn of [KATALOG.pdfMapp, KATALOG.inlastaMapp, KATALOG.kursplanMapp, KATALOG.utbudMapp]) {
       if (await hittaFil('katalogdata', namn, 'id')) continue;
       await graph('POST', `/drives/${await driveId('katalogdata')}/root/children`, { json: { name: namn, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' } });
       logg.push(`Skapade mappen Katalogdata/${namn}`);
