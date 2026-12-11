@@ -43,7 +43,7 @@ export function planeraSynk(rader, planer) {
   for (const r of rader) {
     const rk = kodiRad(r.f[0]);
     rk.forEach((k) => { tackta.add(k); tackta.add(k.replace(/S$/, '')); });
-    if (!rk.length) continue;
+    if (!rk.length || rk.every((k) => /^FL/.test(k))) continue;
     const ok = rk.some(harPlan);
     const nej = /^nej/i.test(String(r.f[9] || '').trim());
     const kommentar = String(r.f[10] || '');
@@ -58,6 +58,7 @@ export function planeraSynk(rader, planer) {
   }
   const nya = [];
   for (const [kod, p] of [...koder].sort((a, b) => a[0].localeCompare(b[0]))) {
+    if (/^FL/.test(kod)) continue; // ledarkurserna (folkhögskola) hanteras av kurskatalogen och ligger inte i listan
     if (tackta.has(kod) || tackta.has(kod.replace(/S$/, ''))) continue;
     nya.push([kod, p.titel, '', '', '', '', '', '', '', 'Ja', 'Ny kurs från kursplanen. Fyll i nivå, block, veckor och hp.']);
   }
