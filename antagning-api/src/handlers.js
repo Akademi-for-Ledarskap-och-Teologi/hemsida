@@ -9,7 +9,7 @@ import { config } from './config.js';
 
 const UTBILDNINGAR = ['teologi', 'pastor', 'diakoni', 'mission', 'master', 'fristaende'];
 const svar = (status, jsonBody) => ({ status, jsonBody, headers: { 'cache-control': 'no-store' } });
-const fel = (status, meddelande, falt) => svar(status, { fel: meddelande, ...(falt ? { falt } : {}) });
+const fel = (status, meddelande, falt, extra) => svar(status, { fel: meddelande, ...(falt ? { falt } : {}), ...extra });
 
 // ---------- Enkel spärr mot för många anrop (per sökande och instans) ----------
 const anrop = new Map();
@@ -225,6 +225,15 @@ async function lasFalt(body, nuvarande) {
   return f;
 }
 
+// Samma utbildning och termin får bara sökas en gång per inloggning
+const NAMN = { teologi: 'Teologiåret/Teologiprogrammet', pastor: 'Pastorsprogrammet', diakoni: 'Diakoniterminen', mission: 'Missionsterminen', master: 'Masterprogrammet', fristaende: 'fristående kurser' };
+function dubblett(befintliga, egenId, utbildning, termin) {
+  if (!utbildning || !termin) return null;
+  const d = befintliga.find((b) => b.id !== egenId && b.status !== 'Återtagen' && b.utbildning === utbildning && b.termin === termin);
+  if (!d) return null;
+  return fel(409, `Du har redan en ansökan till ${NAMN[utbildning] || utbildning} för ${termin} (nr ${d.id}). Fortsätt med den i stället.`, 'valIds', { befintlig: d.id });
+}
+
 export const minaAnsokningar = skyddad(async (request, context, anv) => {
   // Återtagna ansökningar från före raderingsregeln visas inte
   const lista = (await lagring().listaAnsokningar(anv.id)).filter((a) => a.status !== 'Återtagen');
@@ -239,6 +248,8 @@ export const skapaAnsokan = skyddad(async (request, context, anv) => {
   if (befintliga.filter(arAktiv).length >= MAX_AKTIVA) return fel(409, 'Du kan ha högst tre ansökningar igång samtidigt. Fortsätt med någon av dem, eller ta bort en du inte behöver.');
   const body = await request.json().catch(() => ({}));
   const f = await lasFalt({ fornamn: anv.fornamn, efternamn: anv.efternamn, ...body });
+  const dubbel = dubblett(befintliga, null, f.utbildning, f.termin);
+  if (dubbel) return dubbel;
   const a = await lagring().skapaAnsokan({ ...f, anvandarId: anv.id, epost: anv.epost, status: 'Utkast', mejladStatus: '' });
   return svar(201, publik(a, []));
 });
@@ -248,7 +259,12 @@ export const uppdateraAnsokan = skyddad(async (request, context, anv) => {
   if (!a) return fel(404, 'Ansökan finns inte.');
   if (!kanAndras(a)) return fel(409, 'Ansökan är inskickad och kan inte ändras. Mejla antagning@altutbildning.se om något behöver rättas.');
   const body = await request.json().catch(() => ({}));
-  const ny = await lagring().uppdateraAnsokan(a.id, await lasFalt(body, a));
+  const f = await lasFalt(body, a);
+  if ('utbildning' in f || 'termin' in f) {
+    const dubbel = dubblett(await lagring().listaAnsokningar(anv.id), a.id, f.utbildning ?? a.utbildning, f.termin ?? a.termin);
+    if (dubbel) return dubbel;
+  }
+  const ny = await lagring().uppdateraAnsokan(a.id, f);
   return svar(200, publik(ny, await lagring().listaDokument(a.id)));
 });
 

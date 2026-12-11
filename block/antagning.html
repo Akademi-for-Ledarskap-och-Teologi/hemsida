@@ -523,7 +523,7 @@
     }).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){
         if(r.status === 401){ auth.clear(); visaStart(); }
-        if(!r.ok){ var e = new Error(j.fel || "Något gick fel (" + r.status + ")."); e.falt = j.falt; throw e; }
+        if(!r.ok){ var e = new Error(j.fel || "Något gick fel (" + r.status + ")."); e.falt = j.falt; e.befintlig = j.befintlig; throw e; }
         return j;
       });
     });
@@ -760,6 +760,11 @@
     var a = hitta(S.aktiv); if(!a) return Promise.resolve();
     root.querySelectorAll(".field.is-error").forEach(function(el){ el.classList.remove("is-error"); });
     return api("PATCH", "/ansokningar/" + a.id, andr).then(ersatt).catch(function(e){
+      if(e.befintlig && hitta(e.befintlig)){
+        /* Samma utbildning och termin finns redan: erbjud att gå dit */
+        if(confirm(e.message + "\n\nVill du öppna den?")) visaAnsokan(hitta(e.befintlig));
+        throw e;
+      }
       if(e.falt){ var el = root.querySelector('[data-f="' + e.falt + '"]'); if(el) el.classList.add("is-error"); }
       toast(e.message, true); throw e;
     });
@@ -777,7 +782,11 @@
       }
       return api("POST", "/ansokningar", start);
     }).then(function(ny){ ny.dokument = []; ersatt(ny); visaAnsokan(ny); if(start.valIds) toast("Vi har fyllt i kurserna från din studieplan."); })
-      .catch(function(e){ if(b) b.disabled = false; toast(e.message, true); });
+      .catch(function(e){
+        if(b) b.disabled = false;
+        if(e.befintlig && hitta(e.befintlig)){ visaAnsokan(hitta(e.befintlig)); toast(e.message); return; }
+        toast(e.message, true);
+      });
   }
   /* "Till ansökan" i kurskatalogen: stanna på sidan och gå till inloggningen/ansökan */
   function tillAnsokan(){
@@ -803,6 +812,11 @@
     }
     else if(act === "path" && a) {
       if(a.utbildning === b.getAttribute("data-k")) return;
+      /* Finns redan en ansökan till samma utbildning för en termin som går att söka nu? */
+      var k = b.getAttribute("data-k");
+      var redan = S.apps.filter(function(x){ return x.id !== a.id && x.utbildning === k && x.termin &&
+        (S.utbud || []).some(function(u){ return u.utbildning === k && u.termin === x.termin; }); })[0];
+      if(redan && confirm("Du har redan en ansökan till " + PATHS[k].name + " för " + redan.termin + " (nr " + redan.id + "). Öppna den i stället?")){ visaAnsokan(redan); return; }
       spara({ utbildning:b.getAttribute("data-k"), valIds:[] }).then(function(ny){ visaAnsokan(ny, true); }).catch(function(){});
     }
     else if(act === "plan" && a) {

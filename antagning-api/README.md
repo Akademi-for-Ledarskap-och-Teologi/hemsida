@@ -32,6 +32,7 @@ Var tionde minut mejlar backend sökande vars status personalen ändrat till *Ko
 *Reserv* eller *Ej antagen* i SharePoint-listan Ansokningar.
 
 Regler för sökande: högst tre ansökningar igång samtidigt (allt som inte är *Antagen*, *Reserv* eller *Ej antagen*).
+Samma utbildning och termin går bara att söka en gång per inloggning (409 med `befintlig`, sidan erbjuder att öppna den ansökan).
 En ansökan som sökanden tar bort eller återkallar raderas helt, med dokumentmappen (den hamnar i webbplatsens papperskorg).
 Är den inskickad får antagning@ ett mejl med nummer, namn, e-post och vad som söktes.
 Varje natt kl. 03:15 UTC raderas utkast som inte skickats in inom 30 dagar från att de skapades, gamla rader med status Återtagen och
