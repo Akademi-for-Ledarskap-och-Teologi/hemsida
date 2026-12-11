@@ -2,9 +2,9 @@
 import { sokande, EjInloggad } from './auth.js';
 import { lagring } from './lagring/index.js';
 import { arOppet } from './lagring/modell.js';
-import { LASTA, MEJLSTATUSAR } from './lagring/schema.js';
+import { LASTA, MEJLSTATUSAR, MAX_AKTIVA, UTKAST_DAGAR } from './lagring/schema.js';
 import * as v from './validering.js';
-import { skicka } from './mejl.js';
+import { skicka, meddelaPersonalen } from './mejl.js';
 import { config } from './config.js';
 
 const UTBILDNINGAR = ['teologi', 'pastor', 'diakoni', 'mission', 'master', 'fristaende'];
@@ -44,11 +44,15 @@ function publik(a, dokument) {
     fornamn: a.fornamn, efternamn: a.efternamn, epost: a.epost, personnummer: a.personnummer, telefon: a.telefon,
     adress: a.adress, postnummer: a.postnummer, postort: a.postort, studieort: a.studieort, studietakt: a.studietakt,
     ovrigt: a.ovrigt, inskickad: a.inskickad, andrad: a.andrad,
+    raderas: a.status === 'Utkast' ? raderasDatum(a) : null,
     meddelande: a.status === 'Komplettering begärs' || LASTA.includes(a.status) ? a.meddelande : '',
     kanAndras: kanAndras(a), kanLaddaUpp: !LASTA.includes(a.status),
     ...(dokument ? { dokument } : {}),
   };
 }
+const DAG = 864e5;
+const raderasDatum = (a) => (a.skapad ? new Date(Date.parse(a.skapad) + UTKAST_DAGAR * DAG).toISOString() : null);
+const arAktiv = (a) => !LASTA.includes(a.status);
 const kanAndras = (a) => a.status === 'Utkast' || a.status === 'Komplettering begärs';
 
 async function egenAnsokan(id, anv) {
@@ -220,16 +224,17 @@ async function lasFalt(body, nuvarande) {
 }
 
 export const minaAnsokningar = skyddad(async (request, context, anv) => {
-  const lista = await lagring().listaAnsokningar(anv.id);
+  // Återtagna ansökningar från före raderingsregeln visas inte
+  const lista = (await lagring().listaAnsokningar(anv.id)).filter((a) => a.status !== 'Återtagen');
   const med = await Promise.all(lista.map(async (a) => publik(a, await lagring().listaDokument(a.id))));
   med.sort((a, b) => Number(b.id) - Number(a.id));
-  return svar(200, { anvandare: { epost: anv.epost, fornamn: anv.fornamn, efternamn: anv.efternamn }, ansokningar: med });
+  return svar(200, { anvandare: { epost: anv.epost, fornamn: anv.fornamn, efternamn: anv.efternamn }, ansokningar: med, maxAktiva: MAX_AKTIVA });
 });
 
 export const skapaAnsokan = skyddad(async (request, context, anv) => {
   if (!anv.epost) return fel(400, 'Inloggningen saknar e-postadress. Logga ut och in igen.');
   const befintliga = await lagring().listaAnsokningar(anv.id);
-  if (befintliga.filter((a) => a.status === 'Utkast').length >= 3) return fel(409, 'Du har redan tre påbörjade ansökningar. Fortsätt med någon av dem.');
+  if (befintliga.filter(arAktiv).length >= MAX_AKTIVA) return fel(409, 'Du kan ha högst tre ansökningar igång samtidigt. Fortsätt med någon av dem, eller ta bort en du inte behöver.');
   const body = await request.json().catch(() => ({}));
   const f = await lasFalt({ fornamn: anv.fornamn, efternamn: anv.efternamn, ...body });
   const a = await lagring().skapaAnsokan({ ...f, anvandarId: anv.id, epost: anv.epost, status: 'Utkast', mejladStatus: '' });
@@ -270,9 +275,58 @@ export const aterta = skyddad(async (request, context, anv) => {
   const a = await egenAnsokan(request.params.id, anv);
   if (!a) return fel(404, 'Ansökan finns inte.');
   if (LASTA.includes(a.status)) return fel(409, 'Ansökan är redan färdigbehandlad.');
-  const ny = await lagring().uppdateraAnsokan(a.id, { status: 'Återtagen' });
-  return svar(200, publik(ny, await lagring().listaDokument(a.id)));
+  // Återkallad eller borttagen ansökan raderas helt, med dokumenten
+  const antalDokument = (await lagring().listaDokument(a.id)).length;
+  await lagring().raderaAnsokan(a.id);
+  // Personalen får veta när en inskickad ansökan återkallas (utkast har de aldrig sett)
+  if (a.status !== 'Utkast') {
+    try { await meddelaPersonalen(a, antalDokument); } catch (e) { context?.warn?.('Mejl till antagningen om återkallad ansökan gick inte iväg', e); }
+  }
+  context?.log?.(`Ansökan ${a.id} (${a.status}) raderad av sökanden`);
+  return svar(200, { raderad: true, id: a.id });
 });
+
+// ---------- Rensning varje natt ----------
+// 1. Utkast som inte skickats in inom 30 dagar raderas.
+// 2. Rader med status Återtagen (från före raderingsregeln) raderas.
+// 3. Dokumentmappar som inte hör till någon ansökan längre raderas.
+export async function rensa(context, nu = new Date(), torr = false) {
+  const alla = await lagring().allaAnsokningar();
+  const bort = alla.filter((a) => a.status === 'Återtagen'
+    || (a.status === 'Utkast' && a.skapad && Date.parse(a.skapad) + UTKAST_DAGAR * DAG <= nu.getTime()));
+  const r = { utkast: 0, atertagna: 0, mappar: 0, ...(torr ? { ids: [] } : {}) };
+  for (const a of bort) {
+    if (torr) { r.ids.push(`ansökan ${a.id} (${a.status})`); r[a.status === 'Utkast' ? 'utkast' : 'atertagna']++; continue; }
+    try {
+      await lagring().raderaAnsokan(a.id);
+      r[a.status === 'Utkast' ? 'utkast' : 'atertagna']++;
+    } catch (e) {
+      context?.error?.(`Kunde inte radera ansökan ${a.id}`, e);
+    }
+  }
+  const kvar = new Set(alla.filter((a) => !bort.includes(a)).map((a) => a.id));
+  // Bara mappar som heter som ett ansökningsnummer, så att personalens egna mappar får vara
+  for (const namn of await lagring().listaDokumentmappar()) {
+    if (!/^\d{1,12}$/.test(namn) || kvar.has(namn)) continue;
+    if (torr) { r.ids.push(`mapp ${namn}`); r.mappar++; continue; }
+    try {
+      await lagring().raderaDokumentmapp(namn);
+      r.mappar++;
+    } catch (e) {
+      context?.error?.(`Kunde inte radera dokumentmapp ${namn}`, e);
+    }
+  }
+  return r;
+}
+
+export async function rensaHttp(request, context) {
+  try {
+    return svar(200, await rensa(context, new Date(), request.query.get('torr') === '1'));
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, String(e.message || e));
+  }
+}
 
 export const DOKUMENTTYPER = ['betyg', 'hogskola', 'funktion', 'cv', 'brev', 'personbevis', 'bibelskola', 'kandidat', 'ovrigt'];
 

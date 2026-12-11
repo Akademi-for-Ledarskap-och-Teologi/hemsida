@@ -35,3 +35,12 @@ app.timer('besked', {
     if (n) context.log(`Skickade ${n} besked`);
   },
 });
+
+// Varje natt 03:15 (UTC): radera gamla utkast, återtagna ansökningar och övergivna dokumentmappar
+app.timer('rensa', {
+  schedule: '0 15 3 * * *',
+  handler: async (timer, context) => {
+    context.log('Rensning', JSON.stringify(await h.rensa(context)));
+  },
+});
+app.http('rensa-nu', { route: 'drift/rensa', methods: ['POST'], authLevel: 'admin', handler: h.rensaHttp });

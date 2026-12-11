@@ -33,8 +33,8 @@ const FALT = {
   anvandarId: 'AnvandarId',
 };
 
-export function ansokanFranFalt(id, f, andrad) {
-  const a = { id: String(id), andrad: andrad || null };
+export function ansokanFranFalt(id, f, andrad, skapad) {
+  const a = { id: String(id), andrad: andrad || null, skapad: skapad || andrad || null };
   for (const [k, kol] of Object.entries(FALT)) a[k] = f[kol] ?? '';
   a.valIds = (f.ValIds || '').split(',').filter(Boolean);
   a.inskickad ||= null;

@@ -136,9 +136,69 @@ test('personnummer', () => {
   assert.equal(v.personnummer('19900161-0014').slice(0, 8), '19900161'); // samordningsnummer
 });
 
-test('max tre utkast', async () => {
-  for (let i = 0; i < 3; i++) assert.equal((await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: {} }))).status, 201);
+test('högst tre aktiva ansökningar, inskickade räknas också', async () => {
+  const ids = [];
+  for (let i = 0; i < 3; i++) {
+    const r = await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: {} }));
+    assert.equal(r.status, 201);
+    ids.push(r.jsonBody.id);
+  }
   assert.equal((await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: {} }))).status, 409);
+  await lag.uppdateraAnsokan(ids[0], { status: 'Inskickad' });
+  assert.equal((await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: {} }))).status, 409, 'inskickad är fortfarande aktiv');
+  await lag.uppdateraAnsokan(ids[0], { status: 'Ej antagen' });
+  assert.equal((await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: {} }))).status, 201, 'färdigbehandlad räknas inte');
+  assert.equal((await h.minaAnsokningar(req({ token: 'bo' }))).jsonBody.maxAktiva, 3);
+});
+
+test('återkallad ansökan raderas helt, med dokument', async () => {
+  const s = await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: KOMPLETT }));
+  const id = s.jsonBody.id;
+  await h.laddaUppDokument(req({ token: 'anna', method: 'POST', params: { id }, query: { typ: 'betyg' }, data: Buffer.from('%PDF-1.7') }));
+  assert.equal((await h.skickaIn(req({ token: 'anna', method: 'POST', params: { id } }))).status, 200);
+  assert.equal((await h.aterta(req({ token: 'bo', method: 'POST', params: { id } }))).status, 404, 'bara den egna');
+  const r = await h.aterta(req({ token: 'anna', method: 'POST', params: { id } }));
+  assert.equal(r.status, 200);
+  assert.deepEqual(mejl.at(-1), { till: 'antagning@altutbildning.se', amne: `Ansökan nr ${id} återkallad av sökanden` });
+  assert.equal(await lag.hamtaAnsokan(id), null);
+  assert.deepEqual(await lag.listaDokument(id), []);
+  assert.equal((await h.minaAnsokningar(req({ token: 'anna' }))).jsonBody.ansokningar.length, 0);
+});
+
+test('beslutad ansökan kan inte raderas av sökanden', async () => {
+  const s = await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }));
+  await lag.uppdateraAnsokan(s.jsonBody.id, { status: 'Antagen' });
+  assert.equal((await h.aterta(req({ token: 'anna', method: 'POST', params: { id: s.jsonBody.id } }))).status, 409);
+  assert.ok(await lag.hamtaAnsokan(s.jsonBody.id));
+});
+
+test('borttaget utkast mejlas inte till personalen', async () => {
+  const id = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }))).jsonBody.id;
+  assert.equal((await h.aterta(req({ token: 'anna', method: 'POST', params: { id } }))).status, 200);
+  assert.equal(mejl.length, 0);
+});
+
+test('nattlig rensning: gamla utkast, återtagna och övergivna mappar', async () => {
+  const gammal = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }))).jsonBody.id;
+  const ny = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }))).jsonBody.id;
+  const inskickad = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }))).jsonBody.id;
+  const forr = new Date(Date.now() - 31 * 864e5).toISOString();
+  lag._sattSkapad(gammal, forr);
+  lag._sattSkapad(inskickad, forr);
+  await lag.uppdateraAnsokan(inskickad, { status: 'Inskickad' });
+  const lista = (await h.minaAnsokningar(req({ token: 'anna' }))).jsonBody.ansokningar;
+  assert.ok(lista.find((a) => a.id === ny).raderas > new Date().toISOString());
+  assert.equal(lista.find((a) => a.id === inskickad).raderas, null);
+  lag._laggTillMapp('99');
+  lag._laggTillMapp('Personalens mapp');
+  const atertagen = (await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: {} }))).jsonBody.id;
+  await lag.uppdateraAnsokan(atertagen, { status: 'Återtagen' });
+  assert.deepEqual(await h.rensa(), { utkast: 1, atertagna: 1, mappar: 1 });
+  assert.equal(await lag.hamtaAnsokan(atertagen), null);
+  assert.deepEqual(await lag.listaDokumentmappar(), ['Personalens mapp']);
+  assert.equal(await lag.hamtaAnsokan(gammal), null);
+  assert.ok(await lag.hamtaAnsokan(ny));
+  assert.ok(await lag.hamtaAnsokan(inskickad));
 });
 
 // ---------- Kurskatalogen ----------

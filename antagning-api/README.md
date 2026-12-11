@@ -23,12 +23,18 @@ identiteten `id-alt-antagning` via en federerad autentiseringsuppgift på appreg
 | POST | `/api/ansokningar` | Ny ansökan (utkast) |
 | PATCH | `/api/ansokningar/{id}` | Spara ändringar (bara utkast och komplettering) |
 | POST | `/api/ansokningar/{id}/skicka` | Skicka in |
-| POST | `/api/ansokningar/{id}/aterta` | Ta bort utkast eller återkalla |
+| POST | `/api/ansokningar/{id}/aterta` | Ta bort utkast eller återkalla: ansökan och dess dokument raderas helt |
 | POST | `/api/ansokningar/{id}/dokument?typ=betyg&filnamn=x.pdf` | Ladda upp (PDF/JPG/PNG, högst 10 MB, typen kontrolleras på innehållet) |
 | POST | `/api/drift/installera` | Skapar listor och bibliotek i SharePoint. Kräver Function Appens master key. |
 
 Var tionde minut mejlar backend sökande vars status personalen ändrat till *Komplettering begärs*, *Antagen*,
 *Reserv* eller *Ej antagen* i SharePoint-listan Ansokningar.
+
+Regler för sökande: högst tre ansökningar igång samtidigt (allt som inte är *Antagen*, *Reserv* eller *Ej antagen*).
+En ansökan som sökanden tar bort eller återkallar raderas helt, med dokumentmappen (den hamnar i webbplatsens papperskorg).
+Är den inskickad får antagning@ ett mejl med nummer, namn, e-post och vad som söktes.
+Varje natt kl. 03:15 UTC raderas utkast som inte skickats in inom 30 dagar från att de skapades, gamla rader med status Återtagen och
+dokumentmappar (namngivna med ett ansökningsnummer) som inte längre hör till någon ansökan. Kör direkt med `POST /api/drift/rensa` (master key, `?torr=1` visar bara vad som skulle raderas).
 
 ## Appinställningar
 

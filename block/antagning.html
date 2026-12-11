@@ -113,6 +113,8 @@
 #alt-antagning .app .pill:hover{background:var(--tf,#fff);color:var(--tc,var(--ink));filter:brightness(.95)}
 #alt-antagning .app--new{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(28,28,28,.22);border:0;cursor:pointer;text-align:left;font:inherit;justify-content:center;align-items:flex-start}
 #alt-antagning .app--new:hover{background:#fff;box-shadow:inset 0 0 0 2px var(--ink),var(--shadow-lg)}
+#alt-antagning .app--new[disabled]{cursor:default;opacity:.6}
+#alt-antagning .app--new[disabled]:hover{background:transparent;box-shadow:inset 0 0 0 2px rgba(28,28,28,.22)}
 #alt-antagning .app--new .plus{width:52px;height:52px;border-radius:25%;background:var(--accent);color:#fff;display:grid;place-content:center;font-family:var(--head);font-size:26px;line-height:1}
 #alt-antagning .chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--head);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:9px;background:#fff;color:var(--ink);white-space:nowrap}
 #alt-antagning .chip i{width:8px;height:8px;border-radius:50%;background:#9a948d}
@@ -542,8 +544,10 @@
     return api("GET", "/utbud").then(function(u){ S.utbud = u; return u; });
   }
   function laddaMina(){
-    return api("GET", "/ansokningar").then(function(j){ S.me = j.anvandare; S.apps = j.ansokningar; return j; });
+    return api("GET", "/ansokningar").then(function(j){ S.me = j.anvandare; S.apps = j.ansokningar; S.maxAktiva = j.maxAktiva || 3; return j; });
   }
+  var LASTA = ["Antagen","Reserv","Ej antagen","Återtagen"];
+  function aktiva(){ return S.apps.filter(function(x){ return LASTA.indexOf(x.status) < 0; }).length; }
   function hitta(id){ for(var i=0;i<S.apps.length;i++) if(S.apps[i].id === id) return S.apps[i]; return null; }
 
   /* ================= Inloggningsrutan ================= */
@@ -586,17 +590,19 @@
   function visaLista(){
     S.aktiv = null; tema(); visaInloggning();
     var plan = studieplan().length;
-    var html = '<section class="panel"><div class="panel__head"><div><h3>Mina ansökningar</h3><p>Påbörjade ansökningar sparas här tills du skickar in dem.</p></div></div>';
+    var fullt = aktiva() >= (S.maxAktiva || 3);
+    var html = '<section class="panel"><div class="panel__head"><div><h3>Mina ansökningar</h3><p>Du kan ha högst tre ansökningar igång samtidigt. Påbörjade ansökningar som inte skickas in tas bort efter 30 dagar.</p></div></div>';
     if(plan) html += '<div class="note"><b>Studieplan</b><span>Du har ' + plan + (plan === 1 ? " kurs" : " kurser") + ' i din plan. De fylls i automatiskt när du startar en ny ansökan. <a href="#alt-katalog" data-act="katalog">Ändra planen ↓</a></span></div>';
     html += '<ul class="apps">' + S.apps.map(function(a){
       var p = PATHS[a.utbildning], c = p ? p.c : ["#1C1C1C","#fff"];
       return '<li class="app" style="--tc:' + c[0] + ';--tf:' + c[1] + '">' + ARCHES +
         '<div>' + chip(a.status) + '</div><h4>' + esc(p ? p.name : "Ny ansökan") + '</h4>' +
-        '<p>' + (a.termin ? esc(a.termin) + " · " : "") + 'Nr ' + esc(a.id) + '<br>' + (a.inskickad ? "Inskickad " + esc(datum(a.inskickad)) : "Senast sparad " + esc(datum(a.andrad))) + '</p>' +
+        '<p>' + (a.termin ? esc(a.termin) + " · " : "") + 'Nr ' + esc(a.id) + '<br>' + (a.inskickad ? "Inskickad " + esc(datum(a.inskickad)) : "Senast sparad " + esc(datum(a.andrad))) +
+        (a.raderas ? '<br><span style="color:var(--muted)">Tas bort ' + esc(datum(a.raderas)) + ' om den inte skickas in</span>' : "") + '</p>' +
         '<div class="row"><span></span><button type="button" class="pill" data-act="oppna" data-id="' + esc(a.id) + '">' + (a.kanAndras ? "Fortsätt" : "Visa") + ' <span class="arr">→</span></button></div></li>';
     }).join("") +
-      '<li style="display:flex"><button type="button" class="app app--new" data-act="ny" style="width:100%"><span class="plus" aria-hidden="true">+</span><h4>Ny ansökan</h4><p style="color:var(--muted)">' +
-      (plan ? "Med kurserna från din studieplan." : "Välj utbildning och kurser.") + '</p></button></li></ul>';
+      '<li style="display:flex"><button type="button" class="app app--new" data-act="ny" style="width:100%"' + (fullt ? " disabled" : "") + '><span class="plus" aria-hidden="true">+</span><h4>Ny ansökan</h4><p style="color:var(--muted)">' +
+      (fullt ? "Du har tre ansökningar igång. Skicka in, ta bort eller vänta på besked innan du startar en ny." : plan ? "Med kurserna från din studieplan." : "Välj utbildning och kurser.") + '</p></button></li></ul>';
     view.innerHTML = html + '</section>';
   }
 
@@ -646,7 +652,7 @@
 
     if(p) html += kostnader(p);
 
-    if(kan && a.utbildning) html += '<section class="panel"><div class="panel__head"><div><h3><span class="num">5</span>Skicka in</h3><p>Kontrollera uppgifterna. Efter att du skickat in kan du inte ändra dem, men du kan ladda upp dokument.</p></div></div>' +
+    if(kan && a.utbildning) html += '<section class="panel"><div class="panel__head"><div><h3><span class="num">5</span>Skicka in</h3><p>Kontrollera uppgifterna. Efter att du skickat in kan du inte ändra dem, men du kan ladda upp dokument.' + (a.raderas ? ' Skickar du inte in tas ansökan bort ' + esc(datum(a.raderas)) + '.' : "") + '</p></div></div>' +
       '<div class="send"><button type="button" class="pill pill--theme" data-act="skicka">' + (a.status === "Komplettering begärs" ? "Skicka in kompletteringen" : "Skicka in ansökan") + ' <span class="arr">→</span></button>' +
       '<button type="button" class="textlink" data-act="aterta">Ta bort ansökan</button></div></section>';
     else if(kan) html += '<p style="text-align:center;margin-bottom:24px"><button type="button" class="textlink" data-act="aterta">Ta bort ansökan</button></p>';
@@ -802,8 +808,9 @@
         .catch(function(e){ b.disabled = false; if(e.message) toast(e.message, true); });
     }
     else if(act === "aterta" && a) {
-      if(!confirm(a.status === "Utkast" ? "Ta bort den påbörjade ansökan?" : "Återkalla ansökan? Det går inte att ångra.")) return;
-      api("POST", "/ansokningar/" + a.id + "/aterta").then(function(){ return laddaMina(); }).then(visaLista).catch(function(e){ toast(e.message, true); });
+      if(!confirm((a.status === "Utkast" ? "Ta bort den påbörjade ansökan?" : "Återkalla ansökan?") + " Den raderas helt, med uppladdade dokument, och går inte att återställa.")) return;
+      var var_utkast = a.status === "Utkast";
+      api("POST", "/ansokningar/" + a.id + "/aterta").then(function(){ return laddaMina(); }).then(function(){ visaLista(); toast(var_utkast ? "Ansökan är borttagen." : "Ansökan är återkallad och borttagen."); }).catch(function(e){ toast(e.message, true); });
     }
   });
 

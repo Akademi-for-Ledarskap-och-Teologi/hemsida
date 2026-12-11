@@ -71,17 +71,17 @@ export const sharepoint = {
 
   async listaAnsokningar(anvandarId) {
     const rader = await allaRader('ansokningar', `fields/AnvandarId eq ${odataStrang(anvandarId)}`);
-    return rader.map((r) => ansokanFranFalt(r.id, r.fields, r.lastModifiedDateTime));
+    return rader.map((r) => ansokanFranFalt(r.id, r.fields, r.lastModifiedDateTime, r.createdDateTime));
   },
 
   async allaAnsokningar() {
-    return (await allaRader('ansokningar')).map((r) => ansokanFranFalt(r.id, r.fields, r.lastModifiedDateTime));
+    return (await allaRader('ansokningar')).map((r) => ansokanFranFalt(r.id, r.fields, r.lastModifiedDateTime, r.createdDateTime));
   },
 
   async hamtaAnsokan(id) {
     try {
       const r = await graph('GET', `${site()}/lists/${await listId('ansokningar')}/items/${encodeURIComponent(id)}?expand=fields`);
-      return ansokanFranFalt(r.id, r.fields, r.lastModifiedDateTime);
+      return ansokanFranFalt(r.id, r.fields, r.lastModifiedDateTime, r.createdDateTime);
     } catch (e) {
       if (e instanceof GraphFel && e.status === 404) return null;
       throw e;
@@ -116,6 +116,40 @@ export const sharepoint = {
   async uppdateraAnsokan(id, andringar) {
     await graph('PATCH', `${site()}/lists/${await listId('ansokningar')}/items/${encodeURIComponent(id)}/fields`, { json: faltFranAnsokan(andringar) });
     return this.hamtaAnsokan(id);
+  },
+
+  // Raderar ansökan helt: dokumentmappen och raden i listan (hamnar i webbplatsens papperskorg)
+  async raderaAnsokan(id) {
+    try {
+      await graph('DELETE', `/drives/${await driveId()}/root:/${encodeURIComponent(id)}`);
+    } catch (e) {
+      if (!(e instanceof GraphFel && e.status === 404)) throw e;
+    }
+    try {
+      await graph('DELETE', `${site()}/lists/${await listId('ansokningar')}/items/${encodeURIComponent(id)}`);
+    } catch (e) {
+      if (!(e instanceof GraphFel && e.status === 404)) throw e;
+    }
+  },
+
+  // Namnen på alla mappar i dokumentbiblioteket (en per ansökan, namnet är ansökans id)
+  async listaDokumentmappar() {
+    let url = `/drives/${await driveId()}/root/children?$select=name,folder&$top=999`;
+    const namn = [];
+    while (url) {
+      const svar = await graph('GET', url);
+      namn.push(...svar.value.filter((f) => f.folder).map((f) => f.name));
+      url = svar['@odata.nextLink'];
+    }
+    return namn;
+  },
+
+  async raderaDokumentmapp(namn) {
+    try {
+      await graph('DELETE', `/drives/${await driveId()}/root:/${encodeURIComponent(namn)}`);
+    } catch (e) {
+      if (!(e instanceof GraphFel && e.status === 404)) throw e;
+    }
   },
 
   async listaDokument(ansokanId) {
