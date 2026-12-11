@@ -204,12 +204,6 @@ export const sharepoint = {
     return { namn: f.name, andrad: f.lastModifiedDateTime, data: Buffer.from(await res.arrayBuffer()) };
   },
 
-  // Sparar en kursplan i Katalogdata/Kursplaner[/mapp] (byter ut en fil med samma namn)
-  async sparaKursplan(mapp, namn, data) {
-    const sokvag = [KATALOG.kursplanMapp, mapp, namn].filter(Boolean).map(encodeURIComponent).join('/');
-    await graph('PUT', `/drives/${await driveId('katalogdata')}/root:/${sokvag}:/content`, { body: data, headers: { 'content-type': 'application/pdf' } });
-  },
-
   // kursoversikt.json som den schemalagda inläsningen lägger i Katalogdata
   async lasImportfil() {
     const fil = await hittaFil('katalogdata', KATALOG.importfil);

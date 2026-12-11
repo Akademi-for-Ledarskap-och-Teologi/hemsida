@@ -123,47 +123,6 @@ export async function hamtaKursplan(request, context) {
   }
 }
 
-// Engångsflytt (drift): kopierar kursplanerna från en Drive-mapp som går att läsa med en API-nyckel.
-// Filer som redan finns i SharePoint med samma namn och mapp hoppas över.
-export async function kopieraKursplanerHttp(request, context) {
-  try {
-    const { driveMapp, nyckel } = await request.json();
-    if (!/^[\w-]{10,80}$/.test(driveMapp || '') || !/^[\w-]{20,60}$/.test(nyckel || '')) return fel(400, 'driveMapp och nyckel krävs.');
-    const lista = async (mapp) => {
-      const ut = []; let sida = '';
-      do {
-        const q = encodeURIComponent(`'${mapp}' in parents and trashed=false`);
-        const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&key=${nyckel}&pageSize=1000&fields=nextPageToken,files(id,name,mimeType)${sida ? `&pageToken=${sida}` : ''}`);
-        if (!r.ok) throw new Error(`Drive svarade ${r.status}`);
-        const d = await r.json(); ut.push(...(d.files || [])); sida = d.nextPageToken || '';
-      } while (sida);
-      return ut;
-    };
-    const rot = await lista(driveMapp);
-    const filer = rot.filter((f) => /\.pdf$/i.test(f.name)).map((f) => ({ ...f, mapp: '' }));
-    for (const fo of rot.filter((f) => f.mimeType === 'application/vnd.google-apps.folder')) {
-      for (const f of await lista(fo.id)) if (/\.pdf$/i.test(f.name)) filer.push({ ...f, mapp: fo.name.normalize('NFC') });
-    }
-    const finns = new Set((await lagring().kursplaner()).map((f) => `${f.mapp}/${f.namn.normalize('NFC')}`));
-    let kopierade = 0, fanns = 0; const fel_ = [];
-    for (const f of filer) {
-      const namn = f.name.normalize('NFC');
-      if (finns.has(`${f.mapp}/${namn}`)) { fanns++; continue; }
-      try {
-        const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=${nyckel}`);
-        if (!r.ok) throw new Error(`Drive svarade ${r.status}`);
-        await lagring().sparaKursplan(f.mapp, namn, Buffer.from(await r.arrayBuffer()));
-        kopierade++;
-      } catch (e) { fel_.push(`${namn}: ${e.message}`); }
-    }
-    kursplanCache = { tid: 0, data: null };
-    return svar(200, { iDrive: filer.length, kopierade, fanns, fel: fel_ });
-  } catch (e) {
-    context?.error?.(e);
-    return fel(500, String(e.message || e));
-  }
-}
-
 function pdfSvar(pdf) {
   const namn = pdf.namn.replace(/[^\w.\- ]/g, '_');
   return {

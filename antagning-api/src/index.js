@@ -17,7 +17,6 @@ app.http('dokument', { route: 'ansokningar/{id}/dokument', methods: ['POST'], au
 // Bara med Function Appens admin-nyckel (master key)
 app.http('installera', { route: 'drift/installera', methods: ['POST'], authLevel: 'admin', handler: h.installera });
 
-app.http('kopiera-kursplaner', { route: 'drift/kopiera-kursplaner', methods: ['POST'], authLevel: 'admin', handler: h.kopieraKursplanerHttp });
 app.http('las-in-kursoversikt', { route: 'drift/las-in-kursoversikt', methods: ['POST'], authLevel: 'admin', handler: h.lasInKursoversiktHttp });
 
 // Varje kvart: läs in en ny kursöversikt om den schemalagda tolkningen lagt en kursoversikt.json i Katalogdata

@@ -20,10 +20,6 @@ export function skapaMinneslagring() {
     async kursoversiktInfo() { return katalog.pdf && { namn: katalog.pdf.namn, andrad: katalog.pdf.andrad }; },
     async kursplaner() { return katalog.kursplaner.map(({ data, ...f }) => kopia(f)); },
     async kursplanPdf(id) { const f = katalog.kursplaner.find((k) => k.id === id); return f ? { namn: f.namn, andrad: f.andrad, data: f.data } : null; },
-    async sparaKursplan(mapp, namn, data) {
-      katalog.kursplaner = katalog.kursplaner.filter((k) => !(k.mapp === mapp && k.namn === namn));
-      katalog.kursplaner.push({ id: `kp${nasta++}`, namn, mapp, andrad: new Date().toISOString(), data });
-    },
     async lasImportfil() { return katalog.importfil ? { id: 'imp', innehall: katalog.importfil } : null; },
     async arkiveraImportfil(id, namn) { katalog.arkiv.push(namn); katalog.importfil = null; },
     async listaUtbud() { return kopia(utbud); },
