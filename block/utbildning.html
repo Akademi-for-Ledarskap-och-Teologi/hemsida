@@ -20,13 +20,13 @@
 #altu .altu-tile::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--tc) 0%,var(--tc) 34%,color-mix(in srgb,var(--tc) 55%,transparent) 58%,transparent 82%)}
 #altu{--tfs:22px}
 /* Rubriken ligger alltid på samma höjd i alla rutor, på en rad, och krymper (lika mycket i alla) tills den ryms */
-#altu .altu-tile .body{position:absolute;left:0;right:0;bottom:0;top:34%;padding:0 24px 26px;display:grid;grid-template-rows:auto 1fr;gap:10px;align-content:start}
-#altu .altu-tile .t{display:block;font-family:var(--head);font-size:var(--tfs);line-height:1.1;text-transform:uppercase;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;hyphens:none;-webkit-hyphens:none;word-break:normal;overflow-wrap:normal;align-self:end;min-height:1.1em}
-#altu .altu-tile .zone{position:relative;min-height:0}
-#altu .altu-tile .m,#altu .altu-tile .detail{position:absolute;left:0;right:0;top:0;transition:opacity .4s var(--ease),transform .45s var(--ease)}
-#altu .altu-tile .m{font-size:18px;line-height:1.35;opacity:.95;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;text-wrap:balance}
-#altu .altu-tile .detail{opacity:0;transform:translateY(8px);pointer-events:none;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:hidden}
-#altu .altu-tile .d{font-size:16.5px;line-height:1.4;margin:0;opacity:.96;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;text-wrap:pretty}
+#altu .altu-tile .body{position:absolute;left:0;right:0;bottom:0;top:20%;padding:0 24px 24px;display:grid;grid-template-rows:auto 1fr;gap:10px;align-content:start}
+#altu .altu-tile .t{display:block;font-family:var(--head);font-size:var(--tfs);line-height:1.3;padding-top:.1em;text-transform:uppercase;letter-spacing:-.005em;white-space:nowrap;overflow:visible;hyphens:none;-webkit-hyphens:none;word-break:normal;overflow-wrap:normal;align-self:start}
+#altu .altu-tile .zone{display:grid;align-content:start;min-height:0}
+#altu .altu-tile .m,#altu .altu-tile .detail{grid-area:1/1;transition:opacity .4s var(--ease),transform .45s var(--ease)}
+#altu .altu-tile .m{font-size:18px;line-height:1.35;opacity:.95;text-wrap:balance}
+#altu .altu-tile .detail{opacity:0;transform:translateY(8px);pointer-events:none;display:flex;flex-direction:column;gap:10px}
+#altu .altu-tile .d{font-size:16.5px;line-height:1.4;margin:0;opacity:.96;text-wrap:pretty}
 #altu .altu-tile .f{font-size:14.5px;line-height:1.35;margin:0;padding-top:9px;border-top:1px solid color-mix(in srgb,currentColor 45%,transparent);opacity:.88}
 #altu .altu-tile .cta{font-family:var(--head);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0}
 #altu .altu-tile:hover .m,#altu .altu-tile:focus-visible .m{opacity:0;transform:translateY(-8px)}
@@ -44,10 +44,10 @@
 @media(max-width:640px){#altu{font-size:18px}#altu .altu-programs{grid-template-columns:1fr;gap:14px}
   #altu .altu-tile{aspect-ratio:auto;min-height:440px}
   #altu .altu-tile .body{top:auto;display:flex;flex-direction:column;gap:10px;padding-top:96px}
-  #altu .altu-tile .zone{position:static}
-  #altu .altu-tile .m,#altu .altu-tile .detail{position:static;opacity:1;transform:none}
+  #altu .altu-tile .zone{display:flex;flex-direction:column;gap:10px}
+  #altu .altu-tile .m,#altu .altu-tile .detail{opacity:1;transform:none}
   #altu .altu-tile .detail{pointer-events:auto}}
-@media(hover:none){#altu .altu-programs{--x:0}#altu .altu-tile .m{display:block;-webkit-line-clamp:unset}}
+@media(hover:none){#altu .altu-programs{--x:0}#altu .altu-tile .zone{display:flex;flex-direction:column;gap:10px}#altu .altu-tile .m,#altu .altu-tile .detail{opacity:1;transform:none;pointer-events:auto}}
 @media (prefers-reduced-motion:reduce){#altu *{transition:none!important}}
 </style>
 <div class="altu-pcont"><ul class="altu-programs" id="altu-list"></ul></div>
