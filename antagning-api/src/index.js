@@ -29,6 +29,16 @@ app.http('installera', { route: 'drift/installera', methods: ['POST'], authLevel
 
 app.http('las-in-kursoversikt', { route: 'drift/las-in-kursoversikt', methods: ['POST'], authLevel: 'admin', handler: h.lasInKursoversiktHttp });
 
+app.http('synka-kurser', { route: 'drift/synka-kurser', methods: ['POST'], authLevel: 'admin', handler: h.synkaKurserHttp });
+
+// Varje kvart: listan Kurser följer filerna i Katalogdata › Kursplaner
+app.timer('kurser-mot-kursplaner', {
+  schedule: '0 8,23,38,53 * * * *',
+  handler: async (timer, context) => {
+    try { await h.synkaKurserMedKursplaner(context); } catch (e) { context.error(e); }
+  },
+});
+
 // Varje kvart: läs in en ny kursöversikt om den schemalagda tolkningen lagt en kursoversikt.json i Katalogdata
 app.timer('kursoversikt-inlasning', {
   schedule: '0 5,20,35,50 * * * *',

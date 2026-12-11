@@ -233,6 +233,37 @@ test('för få kurser eller trasig fil lämnar listan Kurser orörd', async () =
   assert.equal(lag._katalog.arkiv.length, 2);
 });
 
+test('listan Kurser följer filerna i mappen Kursplaner', async () => {
+  const plan = (namn) => ({ id: namn, namn, mapp: '', andrad: igar, data: Buffer.from('%PDF') });
+  lag._katalog.kurser = [kursrad(1), kursrad(2), [...kursrad(3).slice(0, 9), 'Nej', 'dold för hand'], [...kursrad(4).slice(0, 9), 'Nej', '']];
+  lag._katalog.kursplaner = [plan('AA101P Kurs 1 26-27.pdf'), plan('AA103P Kurs 3 26-27.pdf'), plan('AA104P Kurs 4 25-26.pdf'), plan('BI201P Ny kurs i mappen 26-27.pdf'), plan('BI201P Ny kurs i mappen 25-26.pdf')];
+  const r = await h.synkaKurserMedKursplaner();
+  assert.deepEqual(r, { dolda: 1, visade: 0, nya: 1, kursplaner: 4 });
+  const k = lag._katalog.kurser;
+  assert.equal(k[0][9], 'Ja', 'har kursplan – orörd');
+  assert.equal(k[1][9], 'Nej', 'saknar kursplan – dold');
+  assert.match(k[1][10], /Dold: ingen kursplan/);
+  assert.equal(k[2][9], 'Nej', 'dold för hand lämnas');
+  assert.equal(k[2][10], 'dold för hand');
+  assert.equal(k[4][0], 'BI201P');
+  assert.equal(k[4][1], 'Ny kurs i mappen');
+  assert.equal(k[4][9], 'Ja');
+  // kursplanen kommer tillbaka -> raden visas igen, och en ny körning ändrar inget
+  lag._katalog.kursplaner.push(plan('AA102P Kurs 2 26-27.pdf'));
+  assert.deepEqual(await h.synkaKurserMedKursplaner(), { dolda: 0, visade: 1, nya: 0, kursplaner: 5 });
+  assert.equal(k[1][9], 'Nej'.replace('Nej', 'Ja'));
+  assert.equal(k[1][10], '');
+  assert.deepEqual(await h.synkaKurserMedKursplaner(), { dolda: 0, visade: 0, nya: 0, kursplaner: 5 });
+});
+
+test('synken rör inget när mappen är tom eller skulle dölja för många', async () => {
+  lag._katalog.kurser = [kursrad(1), kursrad(2), kursrad(3)];
+  assert.equal((await h.synkaKurserMedKursplaner()).andrat, 0);
+  lag._katalog.kursplaner = [{ id: 'x', namn: 'AA101P Kurs 1 26-27.pdf', mapp: '', andrad: igar, data: Buffer.from('%PDF') }];
+  await assert.rejects(h.synkaKurserMedKursplaner(), /skulle dölja 2 av 3/);
+  assert.deepEqual(lag._katalog.kurser.map((r) => r[9]), ['Ja', 'Ja', 'Ja']);
+});
+
 test('kursöversikten skickas som PDF', async () => {
   assert.equal((await h.hamtaKursoversikt({})).status, 404);
   lag._katalog.pdf = { namn: 'Högskolekurser 2026-2027.pdf', andrad: igar, data: Buffer.from('%PDF') };
