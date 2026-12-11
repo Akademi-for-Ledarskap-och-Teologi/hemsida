@@ -107,6 +107,17 @@
     "1PltESbqvsdvsHcJLUqbSU1WvVwleurLT": "Modernitet, teologi och tolerans",
     "1nTWXch8QeVAxl_UlXc7YmFFZB_cbgJu7": "Personligare tro – inte sedan utan nu"
   };
+  // Samma titlar efter filnamn (gäller i SharePoint, där filerna får nya id).
+  // Enklast för nya titlar: skriv titeln i kolumnen Rubrik vid filen i Webbfiler/Uppsatser.
+  var TITLAR_FIL = {
+    "Bernberg_Andreas_I_varje_gudstjanst_ovar_vi_pa_det_masteruppsats_2020.pdf": "I varje gudstjänst övar vi på det",
+    "Berle_Rickard_Vem_blir_fralst_kandidatuppsats_2020.pdf": "Vem blir frälst?",
+    "Bernberg_Lovisa_Mina_sanger_vara_sanger_hjartesanger_kandidatuppsats_2022.pdf": "Mina sånger, våra sånger, Hjärtesånger!?",
+    "Bernberg_Andreas_Modernitet_teologi_och_tolerans_kandidatuppsats_2011.pdf": "Modernitet, teologi och tolerans",
+    "Bergman_Carina_Personligare_tro_inte_sedan_utan_nu_kandidatuppsats_2015.pdf": "Personligare tro – inte sedan utan nu"
+  };
+  // Hemsidans backend (SharePoint-webbplatsen Hemsida, mappen Webbfiler/Uppsatser). Drive är reserv.
+  var WEBB_API = "https://alt-antagning-api.azurewebsites.net/api/webb";
 
   var TYPER = [
     {key:"kandidat", label:"Kandidat", full:"Kandidatuppsats"},
@@ -139,13 +150,13 @@
     var efternamn = parts[0] || "", fornamn = parts[1] || "";
     var titel = tIdx > 2 ? parts.slice(2,tIdx).join(" ") : parts.slice(2, year ? -1 : undefined).join(" ");
     var desc = (f.description || "").trim();
-    titel = TITLAR[f.id] || desc || cap(titel) || base.replace(/_/g," ");
+    titel = TITLAR[f.id] || TITLAR_FIL[f.name] || desc || cap(titel) || base.replace(/_/g," ");
     var t = TYPER.filter(function(x){return x.key===typ;})[0];
     return {
       id:f.id, efternamn:efternamn, fornamn:fornamn, titel:titel,
       typ:typ, typFull:t ? t.full : "Uppsats", typLabel:t ? t.label : "Uppsats",
       year:year,
-      url:"https://drive.google.com/file/d/"+f.id+"/view",
+      url:f.url || "https://drive.google.com/file/d/"+f.id+"/view",
       hay:norm([efternamn,fornamn,fornamn+" "+efternamn,titel].join(" "))
     };
   }
@@ -239,7 +250,11 @@
 
   if(window.ALT_UA_DEMO){ start(window.ALT_UA_DEMO); }
   else {
-    load(null, []).then(start).catch(function(){
+    fetch(WEBB_API + "/filer/uppsatser")
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ var f = (d.files||[]).filter(function(x){ return /\.pdf$/i.test(x.name) && !x.mapp; }); if(!f.length) throw new Error("tom mapp"); return f; })
+      .catch(function(e){ console.warn("[Uppsatser] Backend svarade inte, läser Drive:", e); return load(null, []); })
+      .then(start).catch(function(){
       out.innerHTML = '<p class="status">Uppsatsarkivet kunde inte laddas just nu. Försök igen om en stund.</p>';
     });
   }

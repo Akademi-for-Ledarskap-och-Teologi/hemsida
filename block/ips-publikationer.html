@@ -155,6 +155,9 @@
   /* ================= INSTÄLLNINGAR ================= */
   var CFG = {
     // Webbappens adress från Apps Script (Distribuera → Hantera distributioner → Webbapp-URL)
+    // Hemsidans backend (SharePoint-webbplatsen Hemsida: Webbfiler/IPS-publikationer + listan IPS-publikationer)
+    api: 'https://alt-antagning-api.azurewebsites.net/api/webb/ips',
+    // Reserv om backend inte svarar: den gamla Apps Script-webbappen
     endpoint: 'https://script.google.com/macros/s/AKfycbzQlGy7Ei8bQWdgr0vhswjt4pmkErm2tUZmk1AspsqNVx5b8Z72VtMQBCYAEcH9JfRD/exec',
     driveFolder: 'https://drive.google.com/drive/folders/1I7Oe6mVpwjJ4ATQlq6O9icGMJNWON2ml',
 
@@ -246,8 +249,8 @@
       if (!groups[key]) { groups[key] = { key: key, chip: s.name, title: s.name, text: s.description || '', items: [] }; order.push(key); }
       s.items.forEach(function (i) {
         groups[key].items.push(Object.assign({}, i, {
-          pdf: 'https://drive.google.com/file/d/' + i.id + '/view',
-          dl: 'https://drive.google.com/uc?export=download&id=' + i.id
+          pdf: i.pdf || 'https://drive.google.com/file/d/' + i.id + '/view',
+          dl: i.dl || 'https://drive.google.com/uc?export=download&id=' + i.id
         }));
       });
     });
@@ -385,8 +388,13 @@
   try { cached = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
   if (cached && cached.series) use(cached);
 
-  fetch(CFG.endpoint, { redirect: 'follow' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  function hamta(url) {
+    return fetch(url, { redirect: 'follow' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (cat) { if (!cat || !cat.series || !cat.series.length) throw new Error('tom katalog'); return cat; });
+  }
+  hamta(CFG.api)
+    .catch(function (e) { console.warn('IPS-publikationer: backend svarade inte, läser Apps Script:', e); return hamta(CFG.endpoint); })
     .then(function (cat) {
       if (!cat || !cat.series) throw new Error('tom katalog');
       try { localStorage.setItem(LS, JSON.stringify(cat)); } catch (e) {}

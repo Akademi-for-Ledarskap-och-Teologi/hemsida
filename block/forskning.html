@@ -489,15 +489,25 @@
     if(cur !== '' || row.length){ row.push(cur); rows.push(row); }
     return rows;
   }
+  /* Hemsidans backend (SharePoint-webbplatsen Hemsida: listan Forskningstexter och Webbfiler/Forskning).
+     Google-arket och Drive-mapparna används bara som reserv om backend inte svarar. */
+  var WEBB_API = 'https://alt-antagning-api.azurewebsites.net/api/webb';
+  var API_MAPP = { 'forskningsstrategi':'strategi', 'forskningsrapporter':'rapport', 'övriga pdf:er':'ovrigt' };
+  function apiJson(path){ return fetch(WEBB_API + path).then(function(r){ if(!r.ok) throw new Error('api ' + r.status); return r.json(); }); }
   function getSheet(){
-    var url = 'https://docs.google.com/spreadsheets/d/' + CFG.sheetId + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(CFG.sheetTab);
-    return fetch(url).then(function(r){ if(!r.ok) throw new Error('ark ' + r.status); return r.text(); }).then(function(txt){
-      var rows = parseCSV(txt), head = (rows.shift() || []).map(function(h){ return h.trim().toLowerCase(); });
-      var cK = head.indexOf('nyckel'), cT = head.indexOf('text'), o = {};
-      if(cK < 0) cK = 0; if(cT < 0) cT = 2;
-      rows.forEach(function(r){ var k = (r[cK] || '').trim(); if(k && (r[cT] || '').trim()) o[k] = r[cT].trim(); });
-      return o;
-    });
+    return apiJson('/forskning').then(function(d){ if(!d.rader || d.rader.length < 2) throw new Error('tom lista'); return textsFrom(d.rader); })
+      .catch(function(e){
+        console.warn('[Forskning] Backend svarade inte, läser Google-arket:', e);
+        var url = 'https://docs.google.com/spreadsheets/d/' + CFG.sheetId + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(CFG.sheetTab);
+        return fetch(url).then(function(r){ if(!r.ok) throw new Error('ark ' + r.status); return r.text(); }).then(function(txt){ return textsFrom(parseCSV(txt)); });
+      });
+  }
+  function textsFrom(rows){
+    rows = rows.slice(); var head = (rows.shift() || []).map(function(h){ return h.trim().toLowerCase(); });
+    var cK = head.indexOf('nyckel'), cT = head.indexOf('text'), o = {};
+    if(cK < 0) cK = 0; if(cT < 0) cT = 2;
+    rows.forEach(function(r){ var k = (r[cK] || '').trim(); if(k && (r[cT] || '').trim()) o[k] = r[cT].trim(); });
+    return o;
   }
   function listFolder(id, token){
     var p = new URLSearchParams({ q:"'" + id + "' in parents and trashed=false and mimeType='application/pdf'", fields:'nextPageToken,files(id,name)', pageSize:'1000', key:CFG.apiKey });
@@ -508,22 +518,31 @@
     });
   }
   function getPdfs(){
-    var kinds = Object.keys(CFG.folders);
-    return Promise.all(kinds.map(function(k){ return listFolder(CFG.folders[k]).catch(function(e){ console.warn('[Forskning] Drive:', e); return []; }); }))
-      .then(function(res){
-        var found = [];
-        res.forEach(function(files, i){ files.forEach(function(f){
-          var url = 'https://drive.google.com/file/d/' + f.id + '/view';
-          pdfs[f.name.toLowerCase()] = url;
-          if(kinds[i] !== 'ovrigt') found.push({ name:f.name.replace(/\.pdf$/i, ''), kind:kinds[i], url:url });
-        }); });
-        /* Per mapp: finns PDF:er i Drive används de, annars de gamla länkarna */
-        ['strategi', 'rapport'].forEach(function(k){
-          if(!found.some(function(d){ return d.kind === k; })) found = found.concat(FALLBACK_DOCS.filter(function(d){ return d.kind === k; }));
-        });
-        found.sort(function(a, b){ return a.kind === b.kind ? period(b.name).localeCompare(period(a.name)) : (a.kind === 'strategi' ? -1 : 1); });
-        docs = found;
+    return apiJson('/filer/forskning').then(function(d){
+      var lists = {}; Object.keys(CFG.folders).forEach(function(k){ lists[k] = []; });
+      (d.files || []).forEach(function(f){
+        var k = API_MAPP[String(f.mapp || '').toLowerCase()]; if(!k || !/\.pdf$/i.test(f.name)) return;
+        lists[k].push({ name:f.name, url:f.url });
       });
+      return lists;
+    }).catch(function(e){
+      console.warn('[Forskning] Backend svarade inte, läser Drive:', e);
+      var kinds = Object.keys(CFG.folders);
+      return Promise.all(kinds.map(function(k){ return listFolder(CFG.folders[k]).catch(function(e){ console.warn('[Forskning] Drive:', e); return []; }); }))
+        .then(function(res){ var lists = {}; res.forEach(function(files, i){ lists[kinds[i]] = files.map(function(f){ return { name:f.name, url:'https://drive.google.com/file/d/' + f.id + '/view' }; }); }); return lists; });
+    }).then(function(lists){
+      var found = [];
+      Object.keys(CFG.folders).forEach(function(kind){ (lists[kind] || []).forEach(function(f){
+        pdfs[f.name.toLowerCase()] = f.url;
+        if(kind !== 'ovrigt') found.push({ name:f.name.replace(/\.pdf$/i, ''), kind:kind, url:f.url });
+      }); });
+      /* Per mapp: finns PDF:er används de, annars de gamla länkarna */
+      ['strategi', 'rapport'].forEach(function(k){
+        if(!found.some(function(d){ return d.kind === k; })) found = found.concat(FALLBACK_DOCS.filter(function(d){ return d.kind === k; }));
+      });
+      found.sort(function(a, b){ return a.kind === b.kind ? period(b.name).localeCompare(period(a.name)) : (a.kind === 'strategi' ? -1 : 1); });
+      docs = found;
+    });
   }
 
   showSub('bi');
