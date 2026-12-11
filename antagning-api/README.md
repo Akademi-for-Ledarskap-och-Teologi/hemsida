@@ -23,6 +23,7 @@ identiteten `id-alt-antagning` via en federerad autentiseringsuppgift på appreg
 | POST | `/api/ansokningar` | Ny ansökan (utkast) |
 | PATCH | `/api/ansokningar/{id}` | Spara ändringar (bara utkast och komplettering) |
 | POST | `/api/ansokningar/{id}/skicka` | Skicka in |
+| POST | `/api/ansokningar/{id}/svar` | Antagen sökande tackar ja eller nej (`{"svar":"ja"|"nej"}`); sparas i kolumnen Svar, antagning@ får mejl |
 | POST | `/api/ansokningar/{id}/aterta` | Ta bort utkast eller återkalla: ansökan och dess dokument raderas helt |
 | POST | `/api/ansokningar/{id}/dokument?typ=betyg&filnamn=x.pdf` | Ladda upp (PDF/JPG/PNG, högst 10 MB, typen kontrolleras på innehållet) |
 | POST | `/api/drift/installera` | Skapar listor och bibliotek i SharePoint. Kräver Function Appens master key. |

@@ -12,6 +12,7 @@ app.http('skapa-ansokan', { route: 'ansokningar', methods: ['POST'], authLevel: 
 app.http('uppdatera-ansokan', { route: 'ansokningar/{id}', methods: ['PATCH'], authLevel: 'anonymous', handler: h.uppdateraAnsokan });
 app.http('skicka-in', { route: 'ansokningar/{id}/skicka', methods: ['POST'], authLevel: 'anonymous', handler: h.skickaIn });
 app.http('aterta', { route: 'ansokningar/{id}/aterta', methods: ['POST'], authLevel: 'anonymous', handler: h.aterta });
+app.http('svara', { route: 'ansokningar/{id}/svar', methods: ['POST'], authLevel: 'anonymous', handler: h.svaraPaErbjudande });
 app.http('dokument', { route: 'ansokningar/{id}/dokument', methods: ['POST'], authLevel: 'anonymous', handler: h.laddaUppDokument });
 
 // Bara med Function Appens admin-nyckel (master key)

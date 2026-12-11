@@ -18,6 +18,8 @@ export const STATUSAR = [
 export const MEJLSTATUSAR = ['Komplettering begärs', 'Antagen', 'Reserv', 'Ej antagen'];
 // Statusar där sökanden inte längre kan ändra något
 export const LASTA = ['Antagen', 'Reserv', 'Ej antagen', 'Återtagen'];
+// Antagnas svar på erbjudandet (kolumnen Svar)
+export const SVAR = { ja: 'Tackat ja', nej: 'Tackat nej' };
 // En inloggning får ha högst så här många ansökningar som inte är färdigbehandlade
 export const MAX_AKTIVA = 3;
 // Utkast som inte skickats in raderas så här många dagar efter att de skapades
@@ -48,7 +50,7 @@ export const LISTOR = {
   },
   ansokningar: {
     displayName: 'Ansokningar', // ASCII ger en enkel adress; visningsnamnet kan ändras i SharePoint
-    description: 'Ansökningar från webbsidan. Ändra Status för att handlägga. Sökanden får mejl när status blir Komplettering begärs, Antagen, Reserv eller Ej antagen.',
+    description: 'Ansökningar från webbsidan. Ändra Status för att handlägga. Sökanden får mejl när status blir Komplettering begärs, Antagen, Reserv eller Ej antagen. Antagna tackar ja eller nej när de loggar in (kolumnen Svar).',
     columns: [
       text('AnvandarId', 'Användar-id', { indexed: true }),
       text('Epost', 'E-post'),
@@ -72,6 +74,8 @@ export const LISTOR = {
       text('Dokument', 'Dokument'),
       text('MejladStatus', 'Senast mejlad status'),
       datum('SvarSkickatDatum', 'Senaste mejl skickat'),
+      val('Svar', 'Svar från antagen', ['Tackat ja', 'Tackat nej']),
+      datum('SvarDatum', 'Svarade'),
     ],
   },
 };

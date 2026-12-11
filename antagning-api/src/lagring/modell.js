@@ -30,7 +30,7 @@ const FALT = {
   utbildning: 'Utbildning', termin: 'Termin', val: 'Val', studieort: 'Studieort',
   studietakt: 'Studietakt', ovrigt: 'Ovrigt', status: 'Status', inskickad: 'Inskickad',
   meddelande: 'Meddelande', mejladStatus: 'MejladStatus', svarSkickatDatum: 'SvarSkickatDatum',
-  anvandarId: 'AnvandarId',
+  anvandarId: 'AnvandarId', svar: 'Svar', svarDatum: 'SvarDatum',
 };
 
 export function ansokanFranFalt(id, f, andrad, skapad) {
@@ -39,6 +39,7 @@ export function ansokanFranFalt(id, f, andrad, skapad) {
   a.valIds = (f.ValIds || '').split(',').filter(Boolean);
   a.inskickad ||= null;
   a.svarSkickatDatum ||= null;
+  a.svarDatum ||= null;
   return a;
 }
 

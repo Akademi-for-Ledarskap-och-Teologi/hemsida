@@ -256,3 +256,31 @@ test('kursplanerna listas i Drive-format och PDF:en lämnas ut', async () => {
   assert.equal((await h.hamtaKursplan({ params: { id: 'finnsinte' } })).status, 404);
 });
 
+
+test('antagen tackar ja en gång, antagningen får mejl', async () => {
+  const id = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: KOMPLETT }))).jsonBody.id;
+  const svara = (svar, token = 'anna') => h.svaraPaErbjudande(req({ token, method: 'POST', params: { id }, body: { svar } }));
+  assert.equal((await svara('ja')).status, 409, 'inte antagen än');
+  await lag.uppdateraAnsokan(id, { status: 'Antagen' });
+  const fore = (await h.minaAnsokningar(req({ token: 'anna' }))).jsonBody.ansokningar[0];
+  assert.equal(fore.kanSvara, true);
+  assert.equal((await svara('ja', 'bo')).status, 404);
+  assert.equal((await svara('kanske')).status, 400);
+  const r = await svara('ja');
+  assert.equal(r.status, 200);
+  assert.equal(r.jsonBody.svar, 'Tackat ja');
+  assert.equal(r.jsonBody.kanSvara, false);
+  assert.ok(r.jsonBody.svarDatum);
+  assert.equal(mejl.at(-1).till, 'antagning@altutbildning.se');
+  assert.match(mejl.at(-1).amne, /^Tackat ja: nr \d+ Anna Ek$/);
+  assert.equal((await svara('nej')).status, 409, 'svaret låses');
+  assert.equal((await lag.hamtaAnsokan(id)).svar, 'Tackat ja');
+});
+
+test('antagen kan tacka nej', async () => {
+  const id = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: KOMPLETT }))).jsonBody.id;
+  await lag.uppdateraAnsokan(id, { status: 'Antagen' });
+  const r = await h.svaraPaErbjudande(req({ token: 'anna', method: 'POST', params: { id }, body: { svar: 'nej' } }));
+  assert.equal(r.jsonBody.svar, 'Tackat nej');
+  assert.match(mejl.at(-1).amne, /^Tackat nej/);
+});

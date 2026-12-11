@@ -2,9 +2,9 @@
 import { sokande, EjInloggad } from './auth.js';
 import { lagring } from './lagring/index.js';
 import { arOppet } from './lagring/modell.js';
-import { LASTA, MEJLSTATUSAR, MAX_AKTIVA, UTKAST_DAGAR } from './lagring/schema.js';
+import { LASTA, MEJLSTATUSAR, MAX_AKTIVA, UTKAST_DAGAR, SVAR } from './lagring/schema.js';
 import * as v from './validering.js';
-import { skicka, meddelaPersonalen } from './mejl.js';
+import { skicka, meddelaPersonalen, meddelaSvar } from './mejl.js';
 import { config } from './config.js';
 
 const UTBILDNINGAR = ['teologi', 'pastor', 'diakoni', 'mission', 'master', 'fristaende'];
@@ -45,6 +45,8 @@ function publik(a, dokument) {
     adress: a.adress, postnummer: a.postnummer, postort: a.postort, studieort: a.studieort, studietakt: a.studietakt,
     ovrigt: a.ovrigt, inskickad: a.inskickad, andrad: a.andrad,
     raderas: a.status === 'Utkast' ? raderasDatum(a) : null,
+    svar: a.status === 'Antagen' ? a.svar : '', svarDatum: a.status === 'Antagen' ? a.svarDatum : null,
+    kanSvara: a.status === 'Antagen' && !a.svar,
     meddelande: a.status === 'Komplettering begärs' || LASTA.includes(a.status) ? a.meddelande : '',
     kanAndras: kanAndras(a), kanLaddaUpp: !LASTA.includes(a.status),
     ...(dokument ? { dokument } : {}),
@@ -327,6 +329,20 @@ export async function rensaHttp(request, context) {
     return fel(500, String(e.message || e));
   }
 }
+
+// Antagen sökande tackar ja eller nej till sin plats. Svaret går inte att ändra här.
+export const svaraPaErbjudande = skyddad(async (request, context, anv) => {
+  const a = await egenAnsokan(request.params.id, anv);
+  if (!a) return fel(404, 'Ansökan finns inte.');
+  if (a.status !== 'Antagen') return fel(409, 'Du kan bara svara på en ansökan där du är antagen.');
+  if (a.svar) return fel(409, `Du har redan svarat (${a.svar.toLowerCase()}). Mejla antagning@altutbildning.se om du vill ändra det.`);
+  const body = await request.json().catch(() => ({}));
+  const val = SVAR[body.svar];
+  if (!val) return fel(400, 'Svara ja eller nej.');
+  const ny = await lagring().uppdateraAnsokan(a.id, { svar: val, svarDatum: new Date().toISOString() });
+  try { await meddelaSvar(ny); } catch (e) { context?.warn?.('Mejl om svaret gick inte iväg', e); }
+  return svar(200, publik(ny, await lagring().listaDokument(a.id)));
+});
 
 export const DOKUMENTTYPER = ['betyg', 'hogskola', 'funktion', 'cv', 'brev', 'personbevis', 'bibelskola', 'kandidat', 'ovrigt'];
 
