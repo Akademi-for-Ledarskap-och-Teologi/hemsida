@@ -9,7 +9,7 @@ export function skapaMinneslagring() {
   const dokument = new Map();
   const katalog = { kurser: [], texter: [], pdf: null, importfil: null, arkiv: [], kursplaner: [] };
   const kopia = (o) => structuredClone(o);
-  const ut = (id) => ansokanFranFalt(id, kopia(ansokningar.get(id).falt), ansokningar.get(id).andrad);
+  const ut = (id) => ansokanFranFalt(id, kopia(ansokningar.get(id).falt), ansokningar.get(id).andrad, ansokningar.get(id).skapad);
 
   return {
     _utbud: utbud,
@@ -28,7 +28,8 @@ export function skapaMinneslagring() {
     async hamtaAnsokan(id) { return ansokningar.has(id) ? ut(id) : null; },
     async skapaAnsokan(a) {
       const id = String(nasta++);
-      ansokningar.set(id, { falt: faltFranAnsokan(kopia(a)), andrad: new Date().toISOString() });
+      const nu = new Date().toISOString();
+      ansokningar.set(id, { falt: faltFranAnsokan(kopia(a)), andrad: nu, skapad: nu });
       return ut(id);
     },
     async uppdateraAnsokan(id, andr) {
@@ -37,6 +38,8 @@ export function skapaMinneslagring() {
       r.andrad = new Date().toISOString();
       return ut(id);
     },
+    async raderaAnsokan(id) { ansokningar.delete(id); dokument.delete(id); },
+    _sattSkapad(id, iso) { ansokningar.get(id).skapad = iso; },
     async listaDokument(id) { return kopia(dokument.get(id) || []); },
     async laggTillDokument(id, { filnamn, typ, data }) {
       const lista = dokument.get(id) || [];

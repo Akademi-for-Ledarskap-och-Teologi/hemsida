@@ -18,6 +18,10 @@ export const STATUSAR = [
 export const MEJLSTATUSAR = ['Komplettering begärs', 'Antagen', 'Reserv', 'Ej antagen'];
 // Statusar där sökanden inte längre kan ändra något
 export const LASTA = ['Antagen', 'Reserv', 'Ej antagen', 'Återtagen'];
+// En inloggning får ha högst så här många ansökningar som inte är färdigbehandlade
+export const MAX_AKTIVA = 3;
+// Utkast som inte skickats in raderas så här många dagar efter att de skapades
+export const UTKAST_DAGAR = 30;
 
 const text = (name, displayName, extra = {}) => ({ name, displayName, text: {}, ...(extra.indexed ? { indexed: true } : {}) });
 const lang = (name, displayName) => ({ name, displayName, text: { allowMultipleLines: true, linesForEditing: 6 } });

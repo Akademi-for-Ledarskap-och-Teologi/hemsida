@@ -35,3 +35,12 @@ app.timer('besked', {
     if (n) context.log(`Skickade ${n} besked`);
   },
 });
+
+// Varje natt 03:15 (UTC): radera utkast som inte skickats in inom 30 dagar
+app.timer('rensa-utkast', {
+  schedule: '0 15 3 * * *',
+  handler: async (timer, context) => {
+    const n = await h.rensaUtkast(context);
+    if (n) context.log(`Raderade ${n} gamla utkast`);
+  },
+});
