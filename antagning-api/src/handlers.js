@@ -4,7 +4,7 @@ import { lagring } from './lagring/index.js';
 import { arOppet } from './lagring/modell.js';
 import { LASTA, MEJLSTATUSAR, MAX_AKTIVA, UTKAST_DAGAR } from './lagring/schema.js';
 import * as v from './validering.js';
-import { skicka } from './mejl.js';
+import { skicka, meddelaPersonalen } from './mejl.js';
 import { config } from './config.js';
 
 const UTBILDNINGAR = ['teologi', 'pastor', 'diakoni', 'mission', 'master', 'fristaende'];
@@ -276,7 +276,12 @@ export const aterta = skyddad(async (request, context, anv) => {
   if (!a) return fel(404, 'Ansökan finns inte.');
   if (LASTA.includes(a.status)) return fel(409, 'Ansökan är redan färdigbehandlad.');
   // Återkallad eller borttagen ansökan raderas helt, med dokumenten
+  const antalDokument = (await lagring().listaDokument(a.id)).length;
   await lagring().raderaAnsokan(a.id);
+  // Personalen får veta när en inskickad ansökan återkallas (utkast har de aldrig sett)
+  if (a.status !== 'Utkast') {
+    try { await meddelaPersonalen(a, antalDokument); } catch (e) { context?.warn?.('Mejl till antagningen om återkallad ansökan gick inte iväg', e); }
+  }
   context?.log?.(`Ansökan ${a.id} (${a.status}) raderad av sökanden`);
   return svar(200, { raderad: true, id: a.id });
 });

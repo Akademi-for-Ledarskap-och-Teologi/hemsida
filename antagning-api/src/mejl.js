@@ -145,3 +145,33 @@ export async function skicka(typ, a) {
   const [amne, html] = MEJL[typ](a);
   await skickare(a.epost, amne, html);
 }
+
+// Till personalen (antagningens brevlåda) när en sökande själv återkallar en inskickad ansökan.
+// Ansökan och dokumenten är redan raderade, så mejlet är det enda spåret av den.
+export function aterkallad(a, antalDokument = 0) {
+  const rad = (k, v) => (v ? `<tr><td style="padding:4px 16px 4px 0;color:${MUTED};vertical-align:top">${k}</td><td style="padding:4px 0">${v}</td></tr>` : '');
+  const prog = (PROGRAM[a.utbildning] || [a.utbildning || ''])[0];
+  const datum = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Europe/Stockholm', dateStyle: 'long', timeStyle: 'short' }) : '');
+  const amne = `Ansökan nr ${a.id} återkallad av sökanden`;
+  const html = `<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>${esc(amne)}</title></head>
+<body style="margin:0;padding:24px;background:${BG};font-family:${BODY};font-size:17px;line-height:1.5;color:${INK}">
+<div style="max-width:600px;margin:0 auto;background:${CARD};border-radius:16px;padding:28px 32px">
+<div style="font-family:${HEAD};font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:${ACCENT}">Ansökan återkallad</div>
+<h1 style="margin:8px 0 14px;font-family:${HEAD};font-weight:400;font-size:24px;text-transform:uppercase">Nr ${esc(a.id)} · ${esc(`${a.fornamn} ${a.efternamn}`.trim())}</h1>
+<p style="margin:0 0 16px">Sökanden har själv återkallat ansökan. Den och ${antalDokument} uppladdade dokument är raderade från SharePoint (de ligger i webbplatsens papperskorg i 93 dagar).</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font-size:16px">
+${rad('Status före', esc(a.status))}
+${rad('E-post', esc(a.epost))}
+${rad('Utbildning', esc(prog))}
+${rad('Termin', esc(a.termin))}
+${rad('Sökt', fritext(a.val))}
+${rad('Inskickad', esc(datum(a.inskickad)))}
+${rad('Återkallad', esc(datum(new Date().toISOString())))}
+</table></div></body></html>`;
+  return [amne, html];
+}
+
+export async function meddelaPersonalen(a, antalDokument) {
+  const [amne, html] = aterkallad(a, antalDokument);
+  await skickare(config.avsandare, amne, html);
+}

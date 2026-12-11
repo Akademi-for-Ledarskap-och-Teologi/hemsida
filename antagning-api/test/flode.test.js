@@ -159,6 +159,7 @@ test('återkallad ansökan raderas helt, med dokument', async () => {
   assert.equal((await h.aterta(req({ token: 'bo', method: 'POST', params: { id } }))).status, 404, 'bara den egna');
   const r = await h.aterta(req({ token: 'anna', method: 'POST', params: { id } }));
   assert.equal(r.status, 200);
+  assert.deepEqual(mejl.at(-1), { till: 'antagning@altutbildning.se', amne: `Ansökan nr ${id} återkallad av sökanden` });
   assert.equal(await lag.hamtaAnsokan(id), null);
   assert.deepEqual(await lag.listaDokument(id), []);
   assert.equal((await h.minaAnsokningar(req({ token: 'anna' }))).jsonBody.ansokningar.length, 0);
@@ -169,6 +170,12 @@ test('beslutad ansökan kan inte raderas av sökanden', async () => {
   await lag.uppdateraAnsokan(s.jsonBody.id, { status: 'Antagen' });
   assert.equal((await h.aterta(req({ token: 'anna', method: 'POST', params: { id: s.jsonBody.id } }))).status, 409);
   assert.ok(await lag.hamtaAnsokan(s.jsonBody.id));
+});
+
+test('borttaget utkast mejlas inte till personalen', async () => {
+  const id = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }))).jsonBody.id;
+  assert.equal((await h.aterta(req({ token: 'anna', method: 'POST', params: { id } }))).status, 200);
+  assert.equal(mejl.length, 0);
 });
 
 test('utkast raderas efter 30 dagar, inskickade ligger kvar', async () => {
