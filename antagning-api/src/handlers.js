@@ -286,20 +286,46 @@ export const aterta = skyddad(async (request, context, anv) => {
   return svar(200, { raderad: true, id: a.id });
 });
 
-// ---------- Rensning: utkast som inte skickats in inom 30 dagar ----------
-export async function rensaUtkast(context, nu = new Date()) {
-  const gamla = (await lagring().allaAnsokningar())
-    .filter((a) => a.status === 'Utkast' && a.skapad && Date.parse(a.skapad) + UTKAST_DAGAR * DAG <= nu.getTime());
-  let raderade = 0;
-  for (const a of gamla) {
+// ---------- Rensning varje natt ----------
+// 1. Utkast som inte skickats in inom 30 dagar raderas.
+// 2. Rader med status Återtagen (från före raderingsregeln) raderas.
+// 3. Dokumentmappar som inte hör till någon ansökan längre raderas.
+export async function rensa(context, nu = new Date(), torr = false) {
+  const alla = await lagring().allaAnsokningar();
+  const bort = alla.filter((a) => a.status === 'Återtagen'
+    || (a.status === 'Utkast' && a.skapad && Date.parse(a.skapad) + UTKAST_DAGAR * DAG <= nu.getTime()));
+  const r = { utkast: 0, atertagna: 0, mappar: 0, ...(torr ? { ids: [] } : {}) };
+  for (const a of bort) {
+    if (torr) { r.ids.push(`ansökan ${a.id} (${a.status})`); r[a.status === 'Utkast' ? 'utkast' : 'atertagna']++; continue; }
     try {
       await lagring().raderaAnsokan(a.id);
-      raderade++;
+      r[a.status === 'Utkast' ? 'utkast' : 'atertagna']++;
     } catch (e) {
-      context?.error?.(`Kunde inte radera utkast ${a.id}`, e);
+      context?.error?.(`Kunde inte radera ansökan ${a.id}`, e);
     }
   }
-  return raderade;
+  const kvar = new Set(alla.filter((a) => !bort.includes(a)).map((a) => a.id));
+  // Bara mappar som heter som ett ansökningsnummer, så att personalens egna mappar får vara
+  for (const namn of await lagring().listaDokumentmappar()) {
+    if (!/^\d{1,12}$/.test(namn) || kvar.has(namn)) continue;
+    if (torr) { r.ids.push(`mapp ${namn}`); r.mappar++; continue; }
+    try {
+      await lagring().raderaDokumentmapp(namn);
+      r.mappar++;
+    } catch (e) {
+      context?.error?.(`Kunde inte radera dokumentmapp ${namn}`, e);
+    }
+  }
+  return r;
+}
+
+export async function rensaHttp(request, context) {
+  try {
+    return svar(200, await rensa(context, new Date(), request.query.get('torr') === '1'));
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, String(e.message || e));
+  }
 }
 
 export const DOKUMENTTYPER = ['betyg', 'hogskola', 'funktion', 'cv', 'brev', 'personbevis', 'bibelskola', 'kandidat', 'ovrigt'];

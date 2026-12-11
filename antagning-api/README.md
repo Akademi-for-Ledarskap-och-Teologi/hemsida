@@ -33,7 +33,8 @@ Var tionde minut mejlar backend sökande vars status personalen ändrat till *Ko
 Regler för sökande: högst tre ansökningar igång samtidigt (allt som inte är *Antagen*, *Reserv* eller *Ej antagen*).
 En ansökan som sökanden tar bort eller återkallar raderas helt, med dokumentmappen (den hamnar i webbplatsens papperskorg).
 Är den inskickad får antagning@ ett mejl med nummer, namn, e-post och vad som söktes.
-Varje natt kl. 03:15 UTC raderas utkast som inte skickats in inom 30 dagar från att de skapades.
+Varje natt kl. 03:15 UTC raderas utkast som inte skickats in inom 30 dagar från att de skapades, gamla rader med status Återtagen och
+dokumentmappar (namngivna med ett ansökningsnummer) som inte längre hör till någon ansökan. Kör direkt med `POST /api/drift/rensa` (master key, `?torr=1` visar bara vad som skulle raderas).
 
 ## Appinställningar
 

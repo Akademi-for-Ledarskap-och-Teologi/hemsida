@@ -178,7 +178,7 @@ test('borttaget utkast mejlas inte till personalen', async () => {
   assert.equal(mejl.length, 0);
 });
 
-test('utkast raderas efter 30 dagar, inskickade ligger kvar', async () => {
+test('nattlig rensning: gamla utkast, återtagna och övergivna mappar', async () => {
   const gammal = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }))).jsonBody.id;
   const ny = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }))).jsonBody.id;
   const inskickad = (await h.skapaAnsokan(req({ token: 'anna', method: 'POST', body: {} }))).jsonBody.id;
@@ -189,7 +189,13 @@ test('utkast raderas efter 30 dagar, inskickade ligger kvar', async () => {
   const lista = (await h.minaAnsokningar(req({ token: 'anna' }))).jsonBody.ansokningar;
   assert.ok(lista.find((a) => a.id === ny).raderas > new Date().toISOString());
   assert.equal(lista.find((a) => a.id === inskickad).raderas, null);
-  assert.equal(await h.rensaUtkast(), 1);
+  lag._laggTillMapp('99');
+  lag._laggTillMapp('Personalens mapp');
+  const atertagen = (await h.skapaAnsokan(req({ token: 'bo', method: 'POST', body: {} }))).jsonBody.id;
+  await lag.uppdateraAnsokan(atertagen, { status: 'Återtagen' });
+  assert.deepEqual(await h.rensa(), { utkast: 1, atertagna: 1, mappar: 1 });
+  assert.equal(await lag.hamtaAnsokan(atertagen), null);
+  assert.deepEqual(await lag.listaDokumentmappar(), ['Personalens mapp']);
   assert.equal(await lag.hamtaAnsokan(gammal), null);
   assert.ok(await lag.hamtaAnsokan(ny));
   assert.ok(await lag.hamtaAnsokan(inskickad));

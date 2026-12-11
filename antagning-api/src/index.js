@@ -36,11 +36,11 @@ app.timer('besked', {
   },
 });
 
-// Varje natt 03:15 (UTC): radera utkast som inte skickats in inom 30 dagar
-app.timer('rensa-utkast', {
+// Varje natt 03:15 (UTC): radera gamla utkast, återtagna ansökningar och övergivna dokumentmappar
+app.timer('rensa', {
   schedule: '0 15 3 * * *',
   handler: async (timer, context) => {
-    const n = await h.rensaUtkast(context);
-    if (n) context.log(`Raderade ${n} gamla utkast`);
+    context.log('Rensning', JSON.stringify(await h.rensa(context)));
   },
 });
+app.http('rensa-nu', { route: 'drift/rensa', methods: ['POST'], authLevel: 'admin', handler: h.rensaHttp });

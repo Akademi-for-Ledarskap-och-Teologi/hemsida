@@ -38,6 +38,9 @@ export function skapaMinneslagring() {
       r.andrad = new Date().toISOString();
       return ut(id);
     },
+    async listaDokumentmappar() { return [...dokument.keys()]; },
+    async raderaDokumentmapp(namn) { dokument.delete(namn); },
+    _laggTillMapp(namn) { dokument.set(namn, []); },
     async raderaAnsokan(id) { ansokningar.delete(id); dokument.delete(id); },
     _sattSkapad(id, iso) { ansokningar.get(id).skapad = iso; },
     async listaDokument(id) { return kopia(dokument.get(id) || []); },

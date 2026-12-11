@@ -132,6 +132,26 @@ export const sharepoint = {
     }
   },
 
+  // Namnen på alla mappar i dokumentbiblioteket (en per ansökan, namnet är ansökans id)
+  async listaDokumentmappar() {
+    let url = `/drives/${await driveId()}/root/children?$select=name,folder&$top=999`;
+    const namn = [];
+    while (url) {
+      const svar = await graph('GET', url);
+      namn.push(...svar.value.filter((f) => f.folder).map((f) => f.name));
+      url = svar['@odata.nextLink'];
+    }
+    return namn;
+  },
+
+  async raderaDokumentmapp(namn) {
+    try {
+      await graph('DELETE', `/drives/${await driveId()}/root:/${encodeURIComponent(namn)}`);
+    } catch (e) {
+      if (!(e instanceof GraphFel && e.status === 404)) throw e;
+    }
+  },
+
   async listaDokument(ansokanId) {
     try {
       const svar = await graph('GET', `/drives/${await driveId()}/root:/${encodeURIComponent(ansokanId)}:/children?$select=id,name,size,createdDateTime&$top=200`);
