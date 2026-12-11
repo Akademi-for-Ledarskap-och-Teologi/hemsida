@@ -14,7 +14,16 @@ export function utbudFranFalt(id, f) {
     oppnar: f.Oppnar || null,
     stanger: f.Stanger || null,
     publicerad: f.Publicerad === true,
+    kalla: f.Kalla || '',
   };
+}
+
+export function faltFranUtbud(u) {
+  const karta = { namn: 'Title', kurskod: 'Kurskod', utbildning: 'Utbildning', termin: 'Termin', studieort: 'Studieort',
+    studietakt: 'Studietakt', hp: 'Hp', oppnar: 'Oppnar', stanger: 'Stanger', publicerad: 'Publicerad', kalla: 'Kalla' };
+  const f = {};
+  for (const [k, kol] of Object.entries(karta)) if (u[k] !== undefined) f[kol] = u[k];
+  return f;
 }
 
 export function arOppet(u, nu = new Date()) {

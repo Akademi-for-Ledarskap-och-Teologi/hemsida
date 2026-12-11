@@ -35,7 +35,7 @@ const val = (name, displayName, choices) => ({ name, displayName, choice: { allo
 export const LISTOR = {
   utbud: {
     displayName: 'Utbud',
-    description: 'Det som går att söka. En rad per kurs eller program och termin. Sökande ser bara rader som är publicerade och har öppen ansökan.',
+    description: 'Det som går att söka. En rad per kurs eller program och termin. Sökande ser bara rader som är publicerade och har öppen ansökan. Rader med Källa kommer från Excel-filen i Katalogdata/Utbud och skrivs över därifrån (utom ansökningsdatum som ändrats här).',
     columns: [
       text('Kurskod', 'Kurskod'),
       val('Utbildning', 'Utbildning', ['teologi', 'pastor', 'diakoni', 'mission', 'master', 'fristaende']),
@@ -46,6 +46,7 @@ export const LISTOR = {
       datum('Oppnar', 'Ansökan öppnar'),
       datum('Stanger', 'Ansökan stänger'),
       bool('Publicerad', 'Publicerad'),
+      text('Kalla', 'Källa (fil)'),
     ],
   },
   ansokningar: {
@@ -116,4 +117,4 @@ export const BIBLIOTEK = {
   katalogdata: { displayName: 'Katalogdata', description: 'Kurskatalogens underlag. Lägg kursöversikten (PDF) i mappen Kursoversikt – den nyaste visas på hemsidan och läses in i listan Kurser. Kursplanerna (PDF, filnamnet börjar med kurskoden) ligger i mappen Kursplaner, gärna i undermappar per ämne.' },
 };
 // Mappar och filer i Katalogdata
-export const KATALOG = { pdfMapp: 'Kursoversikt', importfil: 'kursoversikt.json', inlastaMapp: 'Inlasta', kursplanMapp: 'Kursplaner' };
+export const KATALOG = { pdfMapp: 'Kursoversikt', importfil: 'kursoversikt.json', inlastaMapp: 'Inlasta', kursplanMapp: 'Kursplaner', utbudMapp: 'Utbud' };

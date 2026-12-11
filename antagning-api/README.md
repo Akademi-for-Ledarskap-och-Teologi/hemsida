@@ -45,6 +45,20 @@ En ansökan som sökanden tar bort eller återkallar raderas helt, med dokumentm
 Varje natt kl. 03:15 UTC raderas utkast som inte skickats in inom 30 dagar från att de skapades, gamla rader med status Återtagen och
 dokumentmappar (namngivna med ett ansökningsnummer) som inte längre hör till någon ansökan. Kör direkt med `POST /api/drift/rensa` (master key, `?torr=1` visar bara vad som skulle raderas).
 
+## Utbudet styrs av Excel-filen i Katalogdata/Utbud
+
+Lägg "Utbud och instruktioner"-filen (xlsx) i biblioteket Katalogdata, mappen Utbud. Var 15:e minut läser backend fliken
+"Översikt sökbara kurser & prgm" (eller första fliken) och uppdaterar listan Utbud:
+
+- terminen tas ur rubriken ("... ht26" blir HT 2026),
+- en rad per markerad ort: `AA101P-X` med G och Ö blir `AA101P-G` (Göteborg) och `AA101P-Ö` (Örebro); Norr/Syd blir `-NO`/`-SY`,
+- utbildning från koden (60TEO/180TP teologi, 180PP pastor, MBV/MST master, DT diakoni, MT mission, annars fristående),
+- hp ur namnet, studietakt ur Rubrik, Publicerad = x i kolumnen Publicerad,
+- ansökan öppnar 15 mars (HT) / 15 oktober (VT) och stänger 15 april / 15 november, om inte datumen ändrats i listan.
+
+Raderna matchas på kurskod + termin, så id:n som ansökningarna pekar på ligger kvar. Rader som filen lagt in men som
+försvunnit ur filen avpubliceras. Rader utan Källa (handskrivna) rörs inte. Kör direkt med `POST /api/drift/las-in-utbud` (master key).
+
 ## Appinställningar
 
 `TENANT_ID`, `BACKEND_APP_ID`, `MI_CLIENT_ID`, `SP_SITE_ID` (ALT:s Microsoft 365 och webbplatsen),

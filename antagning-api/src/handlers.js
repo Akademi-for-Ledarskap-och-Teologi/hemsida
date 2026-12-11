@@ -5,6 +5,7 @@ import { arOppet } from './lagring/modell.js';
 import { LASTA, MEJLSTATUSAR, MAX_AKTIVA, UTKAST_DAGAR, SVAR } from './lagring/schema.js';
 import * as v from './validering.js';
 import { planeraSynk } from './kurssynk.js';
+import { tolkaUtbud, planeraUtbud } from './utbud-excel.js';
 import { skicka, meddelaPersonalen, meddelaSvar } from './mejl.js';
 import { config } from './config.js';
 
@@ -197,6 +198,39 @@ const stampel = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'
 export async function lasInKursoversiktHttp(request, context) {
   try {
     return svar(200, await lasInKursoversikt(context));
+  } catch (e) {
+    context?.error?.(e);
+    return fel(500, String(e.message || e));
+  }
+}
+
+// ---------- Utbudet från Excel-filen i Katalogdata/Utbud ----------
+export async function lasInUtbud(context) {
+  const filer = await lagring().utbudsfiler();
+  if (!filer.length) return { filer: 0 };
+  const rader = [];
+  const kallor = [];
+  for (const f of filer) {
+    const t = tolkaUtbud(f.values);
+    if (!t.termin) throw new Error(`${f.namn}: hittar ingen termin (t.ex. "ht26") i rubriken`);
+    if (!t.rader.length) throw new Error(`${f.namn}: inga kurser hittades – listan Utbud lämnades orörd`);
+    rader.push(...t.rader.map((r) => ({ ...r, kalla: f.namn })));
+    kallor.push(`${f.namn}: ${t.rader.length} rader (${t.termin})`);
+  }
+  const plan = planeraUtbud(rader, await lagring().listaUtbud());
+  if (plan.nya.length || plan.uppdatera.length || plan.dolj.length) {
+    await lagring().skrivUtbud(plan);
+    utbudCache = { tid: 0, data: null };
+    katalogCache = { tid: 0, data: null };
+  }
+  const r = { filer: kallor, nya: plan.nya.length, uppdaterade: plan.uppdatera.length, avpublicerade: plan.dolj.length };
+  context?.log?.('Utbud från Excel', JSON.stringify(r));
+  return r;
+}
+
+export async function lasInUtbudHttp(request, context) {
+  try {
+    return svar(200, await lasInUtbud(context));
   } catch (e) {
     context?.error?.(e);
     return fel(500, String(e.message || e));

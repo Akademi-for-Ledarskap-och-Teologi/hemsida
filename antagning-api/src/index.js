@@ -39,6 +39,15 @@ app.timer('kurser-mot-kursplaner', {
   },
 });
 
+// Varje kvart: läs utbudet från Excel-filen i Katalogdata/Utbud till listan Utbud
+app.timer('utbud-inlasning', {
+  schedule: '0 2,17,32,47 * * * *',
+  handler: async (timer, context) => {
+    try { await h.lasInUtbud(context); } catch (e) { context.error(e); }
+  },
+});
+app.http('las-in-utbud', { route: 'drift/las-in-utbud', methods: ['POST'], authLevel: 'admin', handler: h.lasInUtbudHttp });
+
 // Varje kvart: läs in en ny kursöversikt om den schemalagda tolkningen lagt en kursoversikt.json i Katalogdata
 app.timer('kursoversikt-inlasning', {
   schedule: '0 5,20,35,50 * * * *',
