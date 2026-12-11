@@ -10,9 +10,9 @@
   Design: samma formspråk som ansökningsguiden (/ansokan).
 
   UPPDATERA KURSER
-  Block, veckor, veckodag och hp hämtas vid varje sidladdning från arket
-  "Kurskatalog – kursdata från kursöversikten" (Drive, mappen ALT), som fylls
-  från PDF:en i mappen KURSÖVERSIKT HEMSIDA. Det som står där går före listan
+  Block, veckor, veckodag och hp hämtas vid varje sidladdning från SharePoint-listan
+  Kurser (via /api/katalog), som fylls från kursöversikts-PDF:en i SharePoint
+  (Antagning › Katalogdata › Kursoversikt). Det som står där går före listan
   COURSES nedan, som bara används som reserv och för extra uppgifter
   (grupper, förkunskaper, programtillhörighet).
   Varje rad: [kurskod(er), namn, hp, period, veckodag, {extra}]
@@ -376,14 +376,12 @@ var LINKS = {
   vagledning: 'https://altutbildning.se/studievagledning',
   kursutbud: ''   // hämtas från sidan /kursplaner (länken "Kursöversikt")
 };
-/* Kursplaner: hämtas live från Drive-mappen "KURSPLANER HEMSIDA" – samma källa
-   som sidan /kursplaner. Inga PDF-länkar är inbyggda i koden. */
-var DRIVE_KEY = 'AIzaSyAEunCE3KQD22E1s5goQSIj6G29QB_-Npc'; // projekt alt-hemsida-kursplaner (begränsad till altutbildning.se)
-var DRIVE_FOLDER = '1-zFMbyd_e1Odf_ps7N1qdqigWWG2nH0Z';
-/* Kursplanerna ligger i SharePoint (Antagning › Katalogdata › Kursplaner) och hämtas via ALT:s API.
-   Svarar inte API:t läses Drive-mappen ovan som reserv. Id:n från SharePoint börjar med "sp:". */
+/* Kursplaner: samma källa som sidan /kursplaner. Inga PDF-länkar är inbyggda i koden.
+   De ligger i SharePoint (Antagning › Katalogdata › Kursplaner) och hämtas via ALT:s API.
+   Id:n från SharePoint börjar med "sp:". */
+var DRIVE_FOLDER = 'kursplaner';   // namnet på listan; kursplanerna kommer från API:t
 var KP_API = 'https://alt-antagning-api.azurewebsites.net/api/kursplaner';
-function kpHref(id){ return String(id).indexOf('sp:') === 0 ? KP_API + '/' + String(id).slice(3) : 'https://drive.google.com/file/d/' + id + '/view'; }
+function kpHref(id){ return KP_API + '/' + String(id).replace(/^sp:/, ''); }
 var KURSPLAN = {};
 
 var COURSES = [
@@ -564,15 +562,13 @@ function linkFl(){
 linkFl();
 
 /* ---------- Kursöversikten (block, veckor, veckodag, hp) ----------
-   Arket "Kurskatalog – kursdata från kursöversikten" fylls automatiskt från den
-   senaste PDF:en i Drive-mappen KURSÖVERSIKT HEMSIDA. Det som står där går före
-   uppgifterna i COURSES ovan, som bara är reserv om arket inte går att nå. */
-var OV_SHEET = '1bwXx8vTtZfG_3_Q0JOiqFnMaanOICUZf8XubbAgE4iw', OV_KEY = 'altk-ov', OV_ROWS = null;
+   SharePoint-listan Kurser fylls automatiskt från kursöversikts-PDF:en. Det som står
+   där går före uppgifterna i COURSES ovan, som bara är reserv om backend inte svarar. */
+var OV_KEY = 'altk-ov', OV_ROWS = null;
 
 /* ---------- ALT:s backend (SharePoint-webbplatsen Antagning) ----------
    Kurser (listan Kurser), programtexter (listan Katalogtexter), kursöversikten (PDF)
-   och det som går att söka just nu hämtas härifrån i ett enda anrop. Google-arken
-   ovan används bara som reserv om backend inte svarar. */
+   och det som går att söka just nu hämtas härifrån i ett enda anrop. */
 var KATALOG_API = 'https://alt-antagning-api.azurewebsites.net/api/katalog';
 var SOKBART = {};   // kurskod -> rader ur utbudet som går att söka nu
 var katalogP = null;
@@ -633,14 +629,7 @@ function syncOverview(){
     try { localStorage.setItem(OV_KEY, JSON.stringify(rows)); } catch (e) {}
     applyOverview(rows);
   }
-  katalogData().then(function(d){ spara(d.kurser || []); }).catch(function(){
-    /* Reserv: Google-arket (används tills allt ligger i SharePoint) */
-    if (!window.fetch) return;
-    fetch('https://www.googleapis.com/drive/v3/files/' + OV_SHEET + '/export?mimeType=text/csv&key=' + DRIVE_KEY)
-      .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.text(); })
-      .then(function(csv){ spara(parseCSV(csv).slice(1)); })
-      .catch(function(){ /* behåll uppgifterna i koden */ });
-  });
+  katalogData().then(function(d){ spara(d.kurser || []); }).catch(function(){ /* behåll uppgifterna i koden */ });
 }
 /* Programmens kurser: "Kurskoder" är kurskoder och/eller samlingsorden
    "ledarkurser", "avancerad nivå" och "alla högskolekurser". */
@@ -755,7 +744,7 @@ function renderPrograms(){
   }).join('');
   gradTiles();
 }
-/* ---------- Gradientbilder från Drive (gradientbilder.js) – vinner över övriga bildkällor ---------- */
+/* ---------- Gradientbilder från SharePoint (gradientbilder.js) – vinner över övriga bildkällor ---------- */
 var GB = 'kurskatalog';
 function withGrad(fn){
   if (window.ALTGrad) return fn();
@@ -1032,10 +1021,8 @@ $('.altk-fits').addEventListener('change', function(e){ state.fits = e.target.ch
 $('.altk-sortsel').addEventListener('change', function(e){ state.sort = e.target.value; render(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') root.classList.remove('altk-open'); });
 
-/* ---------- Texter från Google-arket "Kurskatalog – texter (hemsidan)" ----------
-   Arket ligger i mappen ALT på Drive. Fliken "Texter" läses som CSV via Drive-API:t.
+/* ---------- Texter från SharePoint-listan Katalogtexter (via /api/katalog) ----------
    Tomma celler betyder att texten i koden nedan används. */
-var TEXT_SHEET = '1N7jM6AT1bLa8KSSSG-qwQTUOKHOvQ9RBadcT49aGxkU';
 var TX_KEY = 'altk-texter';
 function parseCSV(str){
   var rows = [], row = [], cell = '', q = false;
@@ -1114,31 +1101,17 @@ function syncTexts(){
     try { localStorage.setItem(TX_KEY, JSON.stringify(rows)); } catch (e) {}
     applyTexts(rows);
   }
-  katalogData().then(function(d){ spara(d.texter || []); }).catch(function(){
-    if (!window.fetch) return;
-    fetch('https://www.googleapis.com/drive/v3/files/' + TEXT_SHEET + '/export?mimeType=text/csv&key=' + DRIVE_KEY)
-      .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.text(); })
-      .then(function(csv){ spara(parseCSV(csv).slice(1)); })
-      .catch(function(){ /* behåll texterna i koden */ });
-  });
+  katalogData().then(function(d){ spara(d.texter || []); }).catch(function(){ /* behåll texterna i koden */ });
 }
 
-/* ---------- Kursplaner från Google Drive ---------- */
-function kpId(k){ return KURSPLAN[k] || KURSPLAN[k + 'S'] || ''; }   // ledarkurserna heter t.ex. FL03S i Drive
+/* ---------- Kursplaner (SharePoint via API:t) ---------- */
+function kpId(k){ return KURSPLAN[k] || KURSPLAN[k + 'S'] || ''; }   // ledarkurserna heter t.ex. FL03S i SharePoint
 var KP_KEY = 'altk-kp';
-function driveList(folderId, pageToken){
-  if (folderId === DRIVE_FOLDER && !pageToken && !driveList.reserv) return fetch(KP_API)
+function driveList(folderId){
+  if (folderId !== DRIVE_FOLDER) return Promise.resolve([]);
+  return fetch(KP_API)
     .then(function(r){ if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
-    .then(function(d){ if (!d.files || !d.files.length) throw new Error('tomt'); return d.files; })
-    .catch(function(){ driveList.reserv = true; return driveList(folderId); });
-  var q = encodeURIComponent("'" + folderId + "' in parents and trashed=false");
-  var url = 'https://www.googleapis.com/drive/v3/files?q=' + q + '&key=' + DRIVE_KEY +
-    '&pageSize=1000&orderBy=name&fields=nextPageToken,files(id,name,mimeType)' + (pageToken ? '&pageToken=' + pageToken : '');
-  return fetch(url).then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.json(); })
-    .then(function(d){
-      if (!d.nextPageToken) return d.files || [];
-      return driveList(folderId, d.nextPageToken).then(function(m){ return (d.files || []).concat(m); });
-    });
+    .then(function(d){ return d.files || []; });
 }
 /* Mappen avgör vilka kurser som finns:
    - kurs med kursplan i mappen  -> visas (block, veckodag m.m. från kursdatan i koden)
@@ -1195,7 +1168,7 @@ function syncKursplaner(){
     var data = { ids:map, names:names };
     try { localStorage.setItem(KP_KEY, JSON.stringify(data)); } catch (e) {}
     applyKp(data);
-  }).catch(function(){ /* Drive svarar inte: senast hämtade lista (om någon) används */ });
+  }).catch(function(){ /* API:t svarar inte: senast hämtade lista (om någon) används */ });
 }
 
 /* ---------- Kursöversikten (PDF) från sidan /kursplaner ---------- */

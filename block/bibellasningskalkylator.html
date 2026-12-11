@@ -472,7 +472,7 @@ start.addEventListener('change', function(){ renderResult(false); });
       if (src) { try { localStorage.setItem(KEY_IMG, src); } catch (e) {} use(src); }
     })
     .catch(function(){ /* behåll bilden i koden */ });
-  /* Bild från Drive-arket "Gradientbilder" vinner (gradientbilder.js) */
+  /* Bild från listan Gradientbilder (SharePoint Hemsida) vinner (gradientbilder.js) */
   function withGrad(fn){
     if (window.ALTGrad) return fn();
     var s = document.querySelector('script[data-altg]');

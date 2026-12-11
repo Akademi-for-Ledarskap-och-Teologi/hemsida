@@ -5,8 +5,6 @@
    (altutbildning.sharepoint.com/sites/Hemsida):
      Mapp:   Webbfiler / Gradientbilder
      Lista:  Gradientbilder
-   (Förr Google Drive: mappen ALT / Gradientbilder och arket "Gradientbilder –
-   koppling till block". De läses bara om backend inte svarar.)
        Block | Ruta | Bild | Gradientfärg | Sidled ruta | Höjdled ruta |
        Sidled stor ruta | Höjdled stor ruta | Zoom ruta | Zoom stor ruta | Kommentar
 
@@ -28,11 +26,7 @@
 (function(){
   if (window.ALTGrad) return;
 
-  var FOLDER = '1HSa_eDz1CJZTbTLAxUAIY2vPTndCvyB2';
-  var SHEET  = '1NxxOzC46kYvwhVmjVyvE1ytPPdCqYrF83Cu2NbeqUQ8';
-  var TAB    = 'Koppling';
-  var KEY    = 'AIzaSyAEunCE3KQD22E1s5goQSIj6G29QB_-Npc';
-  var CACHE  = 'alt-grad-v1';
+  var CACHE  = 'alt-grad-v2';
   var API    = 'https://alt-antagning-api.azurewebsites.net/api/webb/gradientbilder';
 
   var DATA = null, subs = [], started = false;
@@ -66,16 +60,10 @@
     if (cur !== '' || row.length){ row.push(cur); rows.push(row); }
     return rows;
   }
-  function driveList(pageToken){
-    var q = encodeURIComponent("'" + FOLDER + "' in parents and trashed=false");
-    return fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&key=' + KEY + '&pageSize=1000&fields=nextPageToken,files(id,name,mimeType)' + (pageToken ? '&pageToken=' + pageToken : ''))
-      .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.json(); })
-      .then(function(d){ if (!d.nextPageToken) return d.files || []; return driveList(d.nextPageToken).then(function(m){ return (d.files || []).concat(m); }); });
-  }
 
   function notify(){ subs.forEach(function(fn){ try { fn(); } catch (e) { console.error('[ALT] Gradientbilder:', e); } }); }
 
-  function build(rows, files){
+  function build(rows){
     var head = (rows[0] || []).map(norm), data = {};
     function col(word, fb){ for (var i = 0; i < head.length; i++) if (head[i].indexOf(word) === 0) return i; return fb; }
     var cB = col('block', 0), cR = col('ruta', 1), cI = col('bild', 2), cC = col('gradientfarg', 3),
@@ -85,7 +73,6 @@
       var b = norm(r[cB]), k = norm(r[cR]), v = String(r[cI] || '').trim(); if (!b || !k || !v) return;
       var img = null;
       if (/^https?:\/\//i.test(v)) img = /squarespace-cdn\.com/.test(v) ? v.split('?')[0] + '?format=1500w' : v;
-      else { var id = files[norm(v)]; if (id) img = 'https://lh3.googleusercontent.com/d/' + id + '=w2000'; }
       if (!img) return;
       var c = String(r[cC] || '').trim(); if (c && c[0] !== '#') c = '#' + c;
       (data[b] = data[b] || {})[k] = {
@@ -102,23 +89,10 @@
     if (DATA) setTimeout(notify, 0);
     if (!window.fetch) return;
     /* Hemsidans backend (SharePoint-webbplatsen Hemsida: listan Gradientbilder och Webbfiler/Gradientbilder).
-       Där är bildnamnen redan utbytta mot adresser. Google-arket och Drive är reserv. */
-    var api = fetch(API).then(function(r){ if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
-      .then(function(d){ if (!d.rader || d.rader.length < 2) throw new Error('tom lista'); return [d.rader, []]; });
-    api.catch(function(e){
-      console.warn('[ALT] Gradientbilder: backend svarade inte, läser Google-arket:', e);
-      var sheet = fetch('https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(TAB))
-        .then(function(r){ if (!r.ok) throw new Error('Sheet ' + r.status); return r.text(); }).then(parseCSV);
-      var drive = driveList().catch(function(){ return []; });   // utan Drive fungerar fortfarande bildlänkar
-      return Promise.all([sheet, drive]);
-    }).then(function(res){
-      var files = {};
-      res[1].forEach(function(f){
-        if (!/^image\//.test(f.mimeType || '')) return;
-        var n = f.name.normalize ? f.name.normalize('NFC') : f.name;
-        files[norm(n)] = f.id; files[norm(n.replace(/\.[a-z0-9]+$/i, ''))] = f.id;
-      });
-      DATA = build(res[0], files);
+       Där är bildnamnen redan utbytta mot adresser. */
+    fetch(API).then(function(r){ if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
+      .then(function(d){ if (!d.rader || d.rader.length < 2) throw new Error('tom lista'); return d.rader; }).then(function(rader){
+      DATA = build(rader);
       try { localStorage.setItem(CACHE, JSON.stringify(DATA)); } catch (e) {}
       notify(); if (ED) edBuild();
     }).catch(function(e){ console.warn('[ALT] Gradientbilder kunde inte hämtas:', e); });
@@ -218,7 +192,7 @@
         '<label>Zoom <i data-e="zv"></i><input type="range" name="z" min="100" max="300" step="1"></label>' +
         '<p class="tip">Dra i den stora rutan för att flytta bilden. Piltangenter flyttar 1 % åt gången.</p>' +
         '<div class="out" data-e="out"></div>' +
-        '<div class="act"><button type="button" data-e="copy">Kopiera till arket</button><button type="button" class="ghost" data-e="reset">Återställ</button></div></div>';
+        '<div class="act"><button type="button" data-e="copy">Kopiera till listan</button><button type="button" class="ghost" data-e="reset">Återställ</button></div></div>';
       document.body.appendChild(panel);
       panel.addEventListener('click', function(ev){
         var b = ev.target.closest('button'); if (!b) return;

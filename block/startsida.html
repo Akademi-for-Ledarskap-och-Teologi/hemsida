@@ -8,7 +8,7 @@
        • Ansökningsperioderna (CONFIG.periods) styr både Ansökan-bågen och slutrutan.
        • "Läs grekiska hos oss" på dagens ord leder till Teologiåret (CONFIG.learnUrl).
        • Det som händer idag/nyss får en markering i kalendern och nyheterna.
-     Bilderna i bågarna kan bytas i Drive-arket "Gradientbilder – koppling till block":
+     Bilderna i bågarna kan bytas i SharePoint-listan Gradientbilder (webbplatsen Hemsida):
        Block = startsida, Ruta = Om oss / Utbildning / Ansökan.
      Allt är avgränsat under #alt-start och påverkar inte resten av sidan.
      ============================================================ -->
@@ -393,12 +393,10 @@ var CONFIG = {
   indexUrl: "https://akademi-for-ledarskap-och-teologi.github.io/hemsida/sokindex.json",
   // Instagram: backendens flöde (antagning-api, nyckeln i Key Vault). Tom = bara rubrik och följ-knapp.
   instagramUrl: "https://alt-antagning-api.azurewebsites.net/api/instagram",
-  // Reserv tills Azure-flödet är verifierat: det gamla Apps Script-projektet (apps-script/instagram.gs)
-  instagramReserv: "https://script.google.com/macros/s/AKfycbwIEGchz496UavMbinRIlHaOb5YMZFUlFK4OidgM0X9XmBK0TTHYuS9RV70I9LxSEQS/exec",
   instagramCount: 8,
   gradBlock: "startsida",
-  wordRuta: "Dagens grekiska ord",       // raden i Gradientbilder-arket för ordkortet
-  wordColor: "#24422c"                    // färg om arket inte anger någon                  // namnet i Drive-arket Gradientbilder
+  wordRuta: "Dagens grekiska ord",       // raden i listan Gradientbilder för ordkortet
+  wordColor: "#24422c"                    // färg om listan inte anger någon
 };
 var TZ = "Europe/Stockholm";
 
@@ -762,14 +760,14 @@ $("flip").addEventListener("click",function(e){
   if(s.n>=2) $("streak").innerHTML="Du har kollat dagens ord <b>"+s.n+" dagar i rad</b>"+(s.n>=40?" – längre än Jesus i öknen!":s.n>=7?" – en hel skapelsevecka!":"");
 })();
 
-/* ================= Bilder i bågarna från Drive (gradientbilder.js) ================= */
+/* ================= Bilder i bågarna från SharePoint (gradientbilder.js) ================= */
 function withGrad(fn){
   if(window.ALTGrad) return fn();
   var s=document.querySelector("script[data-altg]");
   if(!s){ s=document.createElement("script"); s.src="https://akademi-for-ledarskap-och-teologi.github.io/hemsida/gradientbilder.js"; s.setAttribute("data-altg","1"); document.head.appendChild(s); }
   s.addEventListener("load",fn);
 }
-/* Ordkortets framsida: bild + toning från arket (Ruta = "Dagens grekiska ord") */
+/* Ordkortets framsida: bild + toning från listan (Ruta = "Dagens grekiska ord") */
 function gradWord(){
   var flip=$("flip"), fr=flip&&flip.querySelector(".front"); if(!fr) return;
   var e=window.ALTGrad?ALTGrad.entry(CONFIG.gradBlock,CONFIG.wordRuta):null, c=(e&&e.c)||CONFIG.wordColor;
@@ -779,7 +777,7 @@ function gradWord(){
 }
 withGrad(function(){ ALTGrad.get(CONFIG.gradBlock,function(){
   gradWord();
-  /* Bild, läge, zoom och (valfritt) färg på linjer och toning styrs från arket */
+  /* Bild, läge, zoom och (valfritt) färg på linjer och toning styrs från listan Gradientbilder */
   [["img-om","Om oss"],["img-utb","Utbildning"],["img-ans","Ansökan"]].forEach(function(r){
     var im=$(r[0]); ALTGrad.img(im,CONFIG.gradBlock,r[1],"tab");
     var e=ALTGrad.entry(CONFIG.gradBlock,r[1]), a=im&&im.closest(".arch");
@@ -808,7 +806,7 @@ function loadInstagram(){
   var grid=$("ig"); if(!CONFIG.instagramUrl||!grid) return;
   if(!grid.children.length){ grid.hidden=false; grid.innerHTML=new Array(CONFIG.instagramCount+1).join('<li><span class="ig-post skel"></span></li>'); }
   function hamtaIg(url){ return fetch(url,{redirect:"follow"}).then(function(r){ return r.json(); }).then(function(d){ if(!d||!d.inlagg||!d.inlagg.length) throw new Error("tomt"); return d; }); }
-  hamtaIg(CONFIG.instagramUrl).catch(function(){ return CONFIG.instagramReserv ? hamtaIg(CONFIG.instagramReserv) : null; }).then(function(d){
+  hamtaIg(CONFIG.instagramUrl).then(function(d){
     var list=(d&&d.inlagg||[]).slice(0,CONFIG.instagramCount);
     if(!list.length){ grid.hidden=true; grid.innerHTML=""; return; }
     grid.hidden=false;

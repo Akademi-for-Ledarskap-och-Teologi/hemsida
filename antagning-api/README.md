@@ -27,12 +27,12 @@ identiteten `id-alt-antagning` via en federerad autentiseringsuppgift på appreg
 | POST | `/api/ansokningar/{id}/aterta` | Ta bort utkast eller återkalla: ansökan och dess dokument raderas helt |
 | POST | `/api/ansokningar/{id}/dokument?typ=betyg&filnamn=x.pdf` | Ladda upp (PDF/JPG/PNG, högst 10 MB, typen kontrolleras på innehållet) |
 | GET | `/api/webb/personal`, `/api/webb/forskning`, `/api/webb/kontakt`, `/api/webb/gradientbilder` | Hemsidans listor på webbplatsen Hemsida, som rader med rubrikrad (samma form som de gamla Google-arken). Bildnamn byts mot adresser. |
-| GET | `/api/webb/filer/uppsatser`, `/api/webb/filer/forskning` | PDF:erna i Webbfiler/Uppsatser och Webbfiler/Forskning (Drive-format, `description` = kolumnen Rubrik) |
+| GET | `/api/webb/filer/uppsatser`, `/api/webb/filer/forskning` | PDF:erna i Webbfiler/Uppsatser och Webbfiler/Forskning (samma format som förut, `description` = kolumnen Rubrik) |
 | GET | `/api/webb/fil/{id}?w=700` | En fil i Webbfiler. `w` ger en nedskalad bild, `ladda=1` laddar ner. |
-| GET | `/api/instagram` | Startsidans Instagramflöde (samma format som gamla Apps Script-webbappen), cache 30 min |
+| GET | `/api/instagram` | Startsidans Instagramflöde (samma JSON-format som förut), cache 30 min |
 | POST | `/api/drift/instagram-fornya` | (master key) Förnya/kontrollera Instagram-nyckeln nu; görs annars måndagar 05:00 UTC |
 | GET | `/api/webb/ips` | IPS-publikationerna: PDF:erna i Webbfiler/IPS-publikationer med uppgifterna ur listan IPS-publikationer |
-| POST | `/api/drift/installera-webb` | Skapar listor, bibliotek och mappar på Hemsida och fyller tomma listor från de gamla Google-arken. Master key. |
+| POST | `/api/drift/installera-webb` | Skapar listor, bibliotek och mappar på Hemsida (bara det som saknas). Master key. |
 | POST | `/api/drift/installera` | Skapar listor och bibliotek i SharePoint. Kräver Function Appens master key. |
 
 Var tionde minut mejlar backend sökande vars status personalen ändrat till *Komplettering begärs*, *Antagen*,

@@ -62,15 +62,5 @@ export function kolumnDef(lista, [name, displayName]) {
   return (lista.langa || []).includes(name) ? lang(name, displayName) : text(name, displayName);
 }
 
-// Varifrån listorna fylls första gången (de gamla Google-arken, öppna för alla med länken).
-// Används bara när listan är tom. Därefter är SharePoint-listan det som gäller.
-const ark = (id, flik) => `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(flik)}`;
-export const STARTKALLOR = {
-  personal: ark('1ce6RIhRtCEgDXdIAxtf36NvnrSMaLk49tU4GfF0feFg', 'Blad1'),
-  forskningstexter: ark('1eN22DEcHLmhTWlmHChqaKYbC5yH9q6XXrTan6fV2HmA', 'Texter'),
-  kontakt: ark('1QG3LY_cdjuMtNEd0V8SAMfMnlsVCnZ8hhNGfU4cq58I', 'Kontakt'),
-  gradientbilder: ark('1NxxOzC46kYvwhVmjVyvE1ytPPdCqYrF83Cu2NbeqUQ8', 'Koppling'),
-  ips: 'https://script.google.com/macros/s/AKfycbzQlGy7Ei8bQWdgr0vhswjt4pmkErm2tUZmk1AspsqNVx5b8Z72VtMQBCYAEcH9JfRD/exec',
-};
 // Bilder vars filnamn inte börjar med personens namn
 export const BILD_UNDANTAG = { 'matthew nowachek': 'Matthew Novachek  VT26.jpg' };

@@ -50,7 +50,7 @@ test('IPS-katalogen: listans uppgifter går före filnamnet', () => {
   assert.equal(b.nr, 3); assert.equal(b.title, 'Vart behov av sanning');
 });
 
-test('filer i Drive-form', async () => {
+test('filer i samma form som förut', async () => {
   h.tomWebbCache();
   Object.assign(webb, { filer: async () => [{ id: 'U1', namn: 'x.pdf', mime: 'application/pdf', rubrik: 'Vem blir frälst?', mapp: '' }] });
   const r = await h.hamtaFiler(req({ mapp: 'uppsatser' }));
@@ -63,13 +63,4 @@ test('fil: bredden rundas upp och nedladdning ger attachment', async () => {
   const r = await h.hamtaFil(req({ id: 'sp:ABCDEFGHIJ' }, '?w=650&ladda=1'));
   assert.deepEqual(fick, ['ABCDEFGHIJ', 700]);
   assert.match(r.headers['content-disposition'], /^attachment/);
-});
-
-test('startdata: arkets kolumner matchas på rubrik, Bild-ID tas bort', async () => {
-  const { franArk } = await import('../src/webb/start.js');
-  const csv = '"Namn","E-post","Verksamhetsledning","Verksamhetsstöd","Samordnare","Bibelvetenskap","Praktisk teologi","Historisk-systematisk teologi","Studieledare","Profilsida","Bild-ID"\n"Matthew Nowachek","m@x","","","","","","Lärare","","https://p","1ZD"\n"Åsa Molin","a@x","","","","","Lärare, ""bra""","","","",""\n';
-  const r = franArk('personal', csv);
-  assert.equal(r.length, 2);
-  assert.equal(r[0][7], 'Lärare'); assert.equal(r[0][9], 'https://p'); assert.equal(r[0][10], 'Matthew Novachek  VT26.jpg');
-  assert.equal(r[1][6], 'Lärare, "bra"'); assert.equal(r[1][10], '');
 });

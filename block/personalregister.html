@@ -1,16 +1,16 @@
 <!-- =====================================================================
      ALT – Personalregister (Squarespace kodblock)
-     Hämtar personal från Google-kalkylarket "ALT Personalregister"
-     och bilder från Drive-mappen "Personalbilder - Hemsida".
+     Hämtar personal från SharePoint-webbplatsen Hemsida: listan Personal
+     och bilderna i Webbfiler › Personalbilder (via ALT:s backend).
      ---------------------------------------------------------------------
-     Kalkylarket: en rad per person.
+     Listan: en rad per person.
        Namn | E-post | <ett arbetslag per kolumn> | Profilsida
      Står det en titel i en arbetslagskolumn visas personen under det
      arbetslaget med den titeln. Ny kolumn = nytt arbetslag (i den ordning
      kolumnerna står). Raderna styr ordningen inom varje arbetslag.
-     Bilder: kolumnen "Bild-ID" (Drive-filens ID) används i första hand.
-     Är API_KEY inklistrad matchas bilder i mappen dessutom automatiskt mot
-     namnet (HT26/VT26 m.m. ignoreras) för personer utan Bild-ID.
+     Bilder: kolumnen Bild (filnamn eller bildlänk) används i första hand.
+     Annars matchas bilder i mappen automatiskt mot namnet (HT26/VT26 m.m.
+     ignoreras).
      ===================================================================== -->
 <div id="alt-pr">
   <div class="tools in" role="search">
@@ -134,11 +134,6 @@
 <script>
 (function(){
   /* ---------- Inställningar ---------- */
-  var API_KEY   = 'AIzaSyAGar9HX_-g7r35VPXiu-xL1s-dyOrvNH8';   // samma nyckel som Kursplaner-blocket
-  var SHEET_ID  = '1ce6RIhRtCEgDXdIAxtf36NvnrSMaLk49tU4GfF0feFg';   // "ALT Personalregister"
-  var SHEET_TAB = 'Blad1';
-  var FOLDER_ID = '1stOth3Eo2LZ57_sRF-AvWgdF0KRfoN7w';              // "Personalbilder - Hemsida"
-  var IMG_WIDTH = 700;
   var SITE      = 'https://www.altutbildning.se';
   /* Kolumner som inte är arbetslag (allt annat räknas som ett arbetslag): */
   var FIXED     = ['namn','e-post','epost','mail','profilsida','profil','länk','bild','bild-id'];
@@ -203,34 +198,11 @@
 
   /* ---------- Hämta data ---------- */
   /* Hemsidans backend (SharePoint-webbplatsen Hemsida, listan Personal och Webbfiler/Personalbilder).
-     Google-arket och Drive-mappen används bara som reserv om backend inte svarar. */
+     Bilderna kommer som färdiga adresser i kolumnen Bild. */
   var WEBB_API='https://alt-antagning-api.azurewebsites.net/api/webb';
-  var fromApi=false;
   function getSheet(){
     return fetch(WEBB_API+'/personal').then(function(r){ if(!r.ok) throw new Error('api '+r.status); return r.json(); })
-      .then(function(d){ if(!d.rader||d.rader.length<2) throw new Error('tom lista'); fromApi=true; return d.rader; })
-      .catch(function(e){ console.warn('[Personalregister] Backend svarade inte, läser Google-arket:',e); return getGoogleSheet(); });
-  }
-  function getGoogleSheet(){
-    var url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(SHEET_TAB);
-    return fetch(url).then(function(r){ if(!r.ok) throw new Error('sheet '+r.status); return r.text(); }).then(parseCSV);
-  }
-  function getImages(){
-    var files=[];
-    if(!API_KEY||/KLISTRA/.test(API_KEY)) return Promise.resolve([]);
-    function page(token){
-      var p=new URLSearchParams({
-        q:"'"+FOLDER_ID+"' in parents and trashed=false and mimeType contains 'image/'",
-        fields:'nextPageToken,files(id,name)',pageSize:'1000',key:API_KEY
-      });
-      if(token) p.set('pageToken',token);
-      return fetch('https://www.googleapis.com/drive/v3/files?'+p).then(function(r){return r.json();}).then(function(j){
-        if(j.error) throw new Error(j.error.message);
-        files=files.concat(j.files||[]);
-        return j.nextPageToken?page(j.nextPageToken):files;
-      });
-    }
-    return page().catch(function(e){ console.warn('[Personalregister] Bilder kunde inte hämtas:',e); return []; });
+      .then(function(d){ if(!d.rader||d.rader.length<2) throw new Error('tom lista'); return d.rader; });
   }
 
   /* ---------- Bygg modellen ---------- */
@@ -258,7 +230,7 @@
     /* Matcha bilder: bästa poäng först, varje bild och person används en gång */
     var nf=files.map(function(f){return {id:f.id,name:f.name,key:normName(f.name)};});
     people.forEach(function(p){
-      if(!p.img) return;                                        // manuell "Bild"-kolumn: filnamn eller Drive-ID
+      if(!p.img) return;                                        // kolumnen Bild: bildadress från backend eller filnamn
       if(/^https?:\/\//i.test(p.img)){ p.photoUrl=p.img; return; }   // från backend: färdig bildadress
       var hit=nf.filter(function(f){return f.name===p.img||f.id===p.img||f.key===normName(p.img);})[0];
       p.photo=hit?hit.id:(/^[\w-]{20,}$/.test(p.img)?p.img:null);
@@ -287,10 +259,6 @@
     var p=e.p, img;
     if(p.photoUrl){
       img='<img src="'+esc(p.photoUrl)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">';
-    } else if(p.photo){
-      var src='https://lh3.googleusercontent.com/d/'+p.photo+'=w'+IMG_WIDTH;
-      var alt='https://drive.google.com/thumbnail?id='+p.photo+'&sz=w'+IMG_WIDTH;
-      img='<img src="'+src+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\''+alt+'\'}">';
     } else {
       img='<span class="pr__init" aria-hidden="true">'+esc(initials(p.name))+'</span>';
     }
@@ -377,7 +345,7 @@
   });
   qEl.addEventListener('input',function(){ state.q=qEl.value; apply(); });
 
-  getSheet().then(function(rows){ return (fromApi?Promise.resolve([]):getImages()).then(function(files){ return [rows,files]; }); }).then(function(r){ render(build(r[0],r[1])); })
+  getSheet().then(function(rows){ render(build(rows,[])); })
     .catch(function(e){
       console.error('[Personalregister]',e);
       out.innerHTML='<div class="empty">Personalregistret kunde inte laddas just nu. Kontakta oss på <a href="mailto:info@altutbildning.se">info@altutbildning.se</a>.</div>';

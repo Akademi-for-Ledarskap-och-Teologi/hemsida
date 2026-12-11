@@ -1,9 +1,9 @@
 <!-- =====================================================================
      ALT · IPS-publikationer  (Squarespace-kodblock för /ips-publikationer)
-     Hämtar katalogen från Apps Script-webbappen, som läser PDF:erna i Drive.
-     Lägg till en publikation: släpp PDF:en i rätt undermapp i Drive – klart.
-     Pappersbok-länk för nya titlar: skriv "Köp: https://..." i filens
-     beskrivning i Drive (högerklick → Filinformation → Beskrivning).
+     Hämtar katalogen från ALT:s backend: PDF:erna i SharePoint Hemsida
+     (Webbfiler › IPS-publikationer › <serie>) och uppgifterna i listan
+     IPS-publikationer. Lägg till en publikation: släpp PDF:en i rätt
+     undermapp – klart. Pappersbok-länk m.m.: fyll i raden i listan.
      ===================================================================== -->
 <div id="alt-ips">
 <style>
@@ -154,15 +154,11 @@
 (function () {
   /* ================= INSTÄLLNINGAR ================= */
   var CFG = {
-    // Webbappens adress från Apps Script (Distribuera → Hantera distributioner → Webbapp-URL)
     // Hemsidans backend (SharePoint-webbplatsen Hemsida: Webbfiler/IPS-publikationer + listan IPS-publikationer)
     api: 'https://alt-antagning-api.azurewebsites.net/api/webb/ips',
-    // Reserv om backend inte svarar: den gamla Apps Script-webbappen
-    endpoint: 'https://script.google.com/macros/s/AKfycbzQlGy7Ei8bQWdgr0vhswjt4pmkErm2tUZmk1AspsqNVx5b8Z72VtMQBCYAEcH9JfRD/exec',
-    driveFolder: 'https://drive.google.com/drive/folders/1I7Oe6mVpwjJ4ATQlq6O9icGMJNWON2ml',
 
-    // Serier: ordning, namn och text. "match" jämförs med mappnamnet i Drive.
-    // En ny undermapp i Drive som inte står här visas sist med mappens namn.
+    // Serier: ordning, namn och text. "match" jämförs med mappnamnet i SharePoint.
+    // En ny undermapp som inte står här visas sist med mappens namn.
     series: [
       { key: 'ips', match: /^IPS|forskningsrapport/i, chip: 'Forskningsrapporter', title: 'IPS Forskningsrapporter',
         text: 'Forskningsrapporter från Institutet för Pentekostala Studier.' },
@@ -173,7 +169,7 @@
     ],
 
     // Pappersbok hos Nya Musik. Nyckel = serie:nummer.
-    // (För nya titlar räcker det att skriva "Köp: https://..." i PDF:ens beskrivning i Drive.)
+    // (För nya titlar räcker det att fylla i Köp i listan IPS-publikationer.)
     buyBase: 'https://www.nyamusik.se/forsamlingsmaterial/pingst/historia-forskning/',
     buy: {
       'ips:1': 'pingst-i-gronland---en-studie-av-den-gronlandska-frikyrkan-inuunerup-nutaap-oqal-406741',
@@ -213,7 +209,7 @@
       'skrifter:24': 'wasti-feldt---forskningsbiografi-om-kvinnligt-forestandarskap-i-pingst-409832'
     },
 
-    // Publikationer som saknar PDF (visas ändå). Läggs en PDF med samma nummer i Drive vinner den.
+    // Publikationer som saknar PDF (visas ändå). Läggs en PDF med samma nummer i mappen vinner den.
     extra: {
       studia: [
         { nr: 1, authors: 'Jan-Åke Alvarsson', title: 'Om Pingströrelsen', subtitle: 'Essäer, översikter och analyser', year: 2014, isbn: '978-91-7580-710-2', publisher: 'Skellefteå: Artos' },
@@ -249,8 +245,8 @@
       if (!groups[key]) { groups[key] = { key: key, chip: s.name, title: s.name, text: s.description || '', items: [] }; order.push(key); }
       s.items.forEach(function (i) {
         groups[key].items.push(Object.assign({}, i, {
-          pdf: i.pdf || 'https://drive.google.com/file/d/' + i.id + '/view',
-          dl: i.dl || 'https://drive.google.com/uc?export=download&id=' + i.id
+          pdf: i.pdf,
+          dl: i.dl || i.pdf
         }));
       });
     });
@@ -394,7 +390,6 @@
       .then(function (cat) { if (!cat || !cat.series || !cat.series.length) throw new Error('tom katalog'); return cat; });
   }
   hamta(CFG.api)
-    .catch(function (e) { console.warn('IPS-publikationer: backend svarade inte, läser Apps Script:', e); return hamta(CFG.endpoint); })
     .then(function (cat) {
       if (!cat || !cat.series) throw new Error('tom katalog');
       try { localStorage.setItem(LS, JSON.stringify(cat)); } catch (e) {}
@@ -404,7 +399,7 @@
       console.warn('IPS-publikationer:', err);
       if (DATA) return;                 // visar senast sparade versionen
       use({ series: [] });              // visar åtminstone de tryckta (Studia)
-      out.insertAdjacentHTML('afterbegin', '<div class="empty">PDF-arkivet kunde inte hämtas just nu. Försök igen om en stund, eller öppna <a href="' + CFG.driveFolder + '" target="_blank" rel="noopener">mappen i Google Drive</a>.</div>');
+      out.insertAdjacentHTML('afterbegin', '<div class="empty">PDF-arkivet kunde inte hämtas just nu. Försök igen om en stund.</div>');
     });
 })();
 </script>

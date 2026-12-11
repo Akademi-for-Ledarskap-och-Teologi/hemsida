@@ -1,6 +1,6 @@
 <!-- ALT – Kontakt (översta kodblocket på /kontakt)
-     Innehållet hämtas från Google-arket "Kontaktsidan – hemsidan" (mappen ALT, jobbkontot).
-     Ändra texterna i arket – inte här. Texten nedan är bara reserv om arket inte går att nå. -->
+     Innehållet hämtas från SharePoint-listan Kontaktsidan (webbplatsen Hemsida) via ALT:s backend.
+     Ändra texterna i listan – inte här. Texten nedan är bara reserv om backend inte svarar. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;display=swap">
@@ -109,8 +109,6 @@
 
 <script>
 (function(){
-  var SHEET_ID = '1QG3LY_cdjuMtNEd0V8SAMfMnlsVCnZ8hhNGfU4cq58I';
-  var TAB = 'Kontakt';
   var root = document.getElementById('alt-kontakt');
   if(!root) return;
   root.classList.add('js');
@@ -199,16 +197,9 @@
   } else els.forEach(function(el){el.classList.add('in')});
 
   // Hämta från hemsidans backend (SharePoint-webbplatsen Hemsida, listan Kontaktsidan).
-  // Google-arket används bara som reserv om backend inte svarar.
-  function franArket(){
-    return fetch('https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(TAB)+'&_='+Date.now())
-      .then(function(r){if(!r.ok) throw 0; return r.text()})
-      .then(function(t){var rows=parseCSV(t); if(rows.length>1) render(rows)});
-  }
   fetch('https://alt-antagning-api.azurewebsites.net/api/webb/kontakt')
     .then(function(r){if(!r.ok) throw 0; return r.json()})
     .then(function(d){if(!d.rader||d.rader.length<2) throw 0; render(d.rader)})
-    .catch(franArket)
     .catch(function(){/* reservtexten ligger kvar */});
 })();
 </script>

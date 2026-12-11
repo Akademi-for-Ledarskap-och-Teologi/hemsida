@@ -9,7 +9,7 @@
   Design: samma formspråk som kurskatalogen och ansökningsguiden.
 
   KURSPLANER
-  Länkarna "Kursplan ↓" hämtas live från Drive-mappen "KURSPLANER HEMSIDA"
+  Länkarna "Kursplan ↓" hämtas live från SharePoint (Antagning › Katalogdata › Kursplaner)
   (samma källa och cache som kurskatalogen). En kurs matchas först på
   kurskod, sedan på kursnamn i filnamnet. Hittas ingen fil länkas /kursplaner.
 
@@ -19,8 +19,8 @@
   i stället för år. Direktlänk: #val=1–2.
 
   GRADIENTBILDER
-  Bilderna i rutorna styrs från Drive (mappen Gradientbilder och kalkylarket
-  "Gradientbilder – koppling till block"), se gradientbilder.js. Block = teologiaret,
+  Bilderna i rutorna styrs från SharePoint Hemsida (Webbfiler › Gradientbilder och
+  listan Gradientbilder), se gradientbilder.js. Block = teologiaret,
   Ruta = Teologiåret / Nästa steg. Finjustera: altutbildning.se/teologiaret#bildfokus
   ============================================================
 -->
@@ -236,13 +236,11 @@ var LINKS = {
   teologi: 'https://altutbildning.se/teologiprogram',
   reell: 'https://altutbildning.se/ansokan'                /* sida med blanketten för reell kompetens */
 };
-/* Samma Drive-mapp och nyckel som kurskatalogen */
-var DRIVE_KEY = 'AIzaSyAEunCE3KQD22E1s5goQSIj6G29QB_-Npc';
-var DRIVE_FOLDER = '1-zFMbyd_e1Odf_ps7N1qdqigWWG2nH0Z';
+var DRIVE_FOLDER = 'kursplaner';   // namnet på listan; kursplanerna kommer från API:t
 /* Kursplanerna ligger i SharePoint (Antagning › Katalogdata › Kursplaner) och hämtas via ALT:s API.
-   Svarar inte API:t läses Drive-mappen ovan som reserv. Id:n från SharePoint börjar med "sp:". */
+   Id:n från SharePoint börjar med "sp:". */
 var KP_API = 'https://alt-antagning-api.azurewebsites.net/api/kursplaner';
-function kpHref(id){ return String(id).indexOf('sp:') === 0 ? KP_API + '/' + String(id).slice(3) : 'https://drive.google.com/file/d/' + id + '/view'; }
+function kpHref(id){ return KP_API + '/' + String(id).replace(/^sp:/, ''); }
 var KP_KEY = 'altk-kp';   // delar cache med kurskatalogen
 
 
@@ -295,11 +293,11 @@ var YEARS = [
 ];
 
 /* ---------- Studiegång: när kurserna går under läsåret ----------
-   Hämtas automatiskt från arket "Kurskatalog – kursdata från kursöversikten" (samma ark
-   som kurskatalogen), som fylls från den senaste PDF:en i Drive-mappen KURSÖVERSIKT HEMSIDA.
-   Så fort en kurs i ett år finns i arket med block (HT1–VT2) visas året som studiegång
-   i stället för som kurslista. Kurser som inte finns i arket hamnar under "Övriga kurser".
-   STUDIEGANG nedan är bara reserv om arket inte går att nå:
+   Hämtas automatiskt från SharePoint-listan Kurser via /api/katalog (samma källa som
+   kurskatalogen), som fylls från kursöversikts-PDF:en i SharePoint (Katalogdata › Kursoversikt).
+   Så fort en kurs i ett år finns i listan med block (HT1–VT2) visas året som studiegång
+   i stället för som kurslista. Kurser som inte finns i listan hamnar under "Övriga kurser".
+   STUDIEGANG nedan är bara reserv om backend inte svarar:
    kurskod: [första block, sista block, dag]  block 0 = HT1, 1 = HT2, 2 = VT1, 3 = VT2
                                               dag: O, T, F, L (ons + fre) eller '' (ingen fast dag) */
 var STUDIEGANG = {
@@ -311,7 +309,7 @@ var STUDIEGANG = {
 var SG_BLOCK = [['HT1','v. 35–44','ht'], ['HT2','v. 45–02','ht'], ['VT1','v. 03–12','vt'], ['VT2','v. 13–22','vt']];
 var SG_DAG = { O:'Onsdagar', T:'Torsdagar', F:'Fredagar', L:'Ons + fre', '':'Ingen fast dag' };
 var SG_ORDER = { O:0, L:1, T:2, F:3, '':4 };
-var OV_SHEET = '1bwXx8vTtZfG_3_Q0JOiqFnMaanOICUZf8XubbAgE4iw', OV_KEY = 'altk-ov';   // delar cache med kurskatalogen
+var OV_KEY = 'altk-ov';   // delar cache med kurskatalogen
 
 /* ---------- Hjälpfunktioner ---------- */
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -326,7 +324,7 @@ function course(r){
 var $ = function(s){ return root.querySelector(s); };
 var ARCHES = '<svg class="altty-arches" viewBox="325 29 1282 1871" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><path d="M351 1900V670A614 614 0 0 1 1579 670V1900"/><path d="M442 1900V670A523 523 0 0 1 1488 670V1900"/><path d="M533 1900V670A432 432 0 0 1 1397 670V1900"/><path d="M624 1900V670A341 341 0 0 1 1306 670V1900"/><path d="M715 1900V670A250 250 0 0 1 1215 670V1900"/><path d="M806 1900V670A159 159 0 0 1 1124 670V1900"/><path d="M897 1900V670A68 68 0 0 1 1033 670V1900"/></svg>';
 
-/* ---------- Kursplaner från Drive ---------- */
+/* ---------- Kursplaner (SharePoint via API:t) ---------- */
 var KP = { ids:{}, names:{} }, KP_BYNAME = {};
 function kpLink(c){
   var id = KP.ids[c.code] || KP.ids[c.code + 'S'] || KP_BYNAME[norm(c.name)];
@@ -339,15 +337,11 @@ function applyKp(data){
   Object.keys(KP.names).forEach(function(k){ var n = norm(KP.names[k]); if (n && !KP_BYNAME[n]) KP_BYNAME[n] = KP.ids[k]; });
   renderList();
 }
-function driveList(folderId, pageToken){
-  if (folderId === DRIVE_FOLDER && !pageToken && !driveList.reserv) return fetch(KP_API)
+function driveList(folderId){
+  if (folderId !== DRIVE_FOLDER) return Promise.resolve([]);
+  return fetch(KP_API)
     .then(function(r){ if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
-    .then(function(d){ if (!d.files || !d.files.length) throw new Error('tomt'); return d.files; })
-    .catch(function(){ driveList.reserv = true; return driveList(folderId); });
-  var q = encodeURIComponent("'" + folderId + "' in parents and trashed=false");
-  return fetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&key=' + DRIVE_KEY + '&pageSize=1000&orderBy=name&fields=nextPageToken,files(id,name,mimeType)' + (pageToken ? '&pageToken=' + pageToken : ''))
-    .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.json(); })
-    .then(function(d){ if (!d.nextPageToken) return d.files || []; return driveList(folderId, d.nextPageToken).then(function(m){ return (d.files || []).concat(m); }); });
+    .then(function(d){ return d.files || []; });
 }
 function kpTitle(fileName){
   var base = (fileName.normalize ? fileName.normalize('NFC') : fileName).replace(/\.pdf$/i, '').replace(/_+/g, ' ').trim();
@@ -374,10 +368,10 @@ function syncKursplaner(){
     var data = { ids:map, names:names };
     try { localStorage.setItem(KP_KEY, JSON.stringify(data)); } catch (e) {}
     applyKp(data);
-  }).catch(function(){ /* Drive svarar inte: länka till /kursplaner */ });
+  }).catch(function(){ /* API:t svarar inte: länka till /kursplaner */ });
 }
 
-/* ---------- Gradientbilder (styrs från Drive, se gradientbilder.js) ---------- */
+/* ---------- Gradientbilder (styrs från SharePoint, se gradientbilder.js) ---------- */
 var GB = 'teologiaret';
 function withGrad(fn){
   if (window.ALTGrad) return fn();
@@ -406,7 +400,7 @@ function legendHtml(list){
   list.forEach(function(c){ if (!c.valbar && seen.indexOf(c.amne) < 0) seen.push(c.amne); });
   return '<div class="altty-legend">' + seen.map(function(a){ return '<span style="--c:' + AMNEN[a][1] + '"><i></i>' + AMNEN[a][0] + '</span>'; }).join('') + '</div>';
 }
-/* Läs arket: block "HT1", "HT1–HT2", "HT2–VT1" ... och veckodag */
+/* Läs kursöversikten: block "HT1", "HT1–HT2", "HT2–VT1" ... och veckodag */
 var SG = {};
 function applyOverview(rows){
   if (!rows || !rows.length) return;
@@ -440,7 +434,7 @@ function parseCSV(str){
   return rows;
 }
 /* Kursöversikten hämtas från ALT:s backend (SharePoint-listan Kurser, samma som kurskatalogen).
-   Google-arket används bara som reserv om backend inte svarar. */
+   Svarar inte backend används STUDIEGANG i koden. */
 var KATALOG_API = 'https://alt-antagning-api.azurewebsites.net/api/katalog';
 function syncOverview(){
   try { applyOverview(JSON.parse(localStorage.getItem(OV_KEY) || 'null')); } catch (e) {}
@@ -454,12 +448,7 @@ function syncOverview(){
   fetch(KATALOG_API)
     .then(function(r){ if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
     .then(function(d){ spara(d.kurser || []); })
-    .catch(function(){
-      fetch('https://www.googleapis.com/drive/v3/files/' + OV_SHEET + '/export?mimeType=text/csv&key=' + DRIVE_KEY)
-        .then(function(r){ if (!r.ok) throw new Error('Drive ' + r.status); return r.text(); })
-        .then(function(csv){ spara(parseCSV(csv).slice(1)); })
-        .catch(function(){ /* behåll reserven i koden */ });
-    });
+    .catch(function(){ /* behåll reserven i koden */ });
 }
 function when(c){
   if (!c.code) return null;
